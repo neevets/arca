@@ -66,7 +66,7 @@ export function EmptyState({
 }: {
   icon: LucideIcon
   title: string
-  text: string
+  text?: string
   action?: ReactNode
   compact?: boolean
 }) {
@@ -76,7 +76,7 @@ export function EmptyState({
         <Icon className="size-6" aria-hidden />
       </div>
       <p className="text-base font-semibold">{title}</p>
-      <p className="text-muted-foreground mt-1 max-w-sm text-sm">{text}</p>
+      {text && <p className="text-muted-foreground mt-1 max-w-sm text-sm">{text}</p>}
       {action && <div className="mt-4">{action}</div>}
     </div>
   )

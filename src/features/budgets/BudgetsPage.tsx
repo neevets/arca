@@ -59,7 +59,7 @@ export function BudgetsPage() {
         <EmptyState
           icon={Gauge}
           title="Aún no tienes presupuestos"
-          text="Elige una categoría de la lista de abajo y fija cuánto quieres gastar al mes. Te avisaremos al llegar al 80 % y al pasarte."
+          text="Te avisamos al llegar al 80 % y al pasarte."
         />
       ) : (
         <div className="mb-8 grid grid-cols-2 gap-6 border-b pb-8 md:grid-cols-4">

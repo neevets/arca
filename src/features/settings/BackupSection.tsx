@@ -157,9 +157,6 @@ function AutoBackupForm({ status }: { status: BackupStatus }) {
             </Button>
           </div>
           {touched && errors.folder && <p className="text-danger mt-1 text-xs">{errors.folder}</p>}
-          <p className="text-muted-foreground mt-1 text-xs">
-            Mejor en OneDrive o en un disco externo.
-          </p>
         </div>
         <label className="flex items-center justify-between gap-4">
           <span>Hacer copias automáticas</span>
@@ -196,7 +193,7 @@ function AutoBackupForm({ status }: { status: BackupStatus }) {
               : 'Contraseña de las copias'
           }
           error={touched ? errors.password : undefined}
-          hint="La necesitarás para restaurar. Apúntala en un lugar seguro."
+          hint="Si la olvidas, no podrás restaurar."
         >
           <Input
             type="password"
@@ -241,7 +238,7 @@ function CreateDialog({ saveAs, onClose }: { saveAs: boolean; onClose(): void })
       open
       onOpenChange={(o) => !o && onClose()}
       title="Contraseña de la copia"
-      description="La copia se cifra con esta contraseña. La necesitarás para restaurarla."
+      description="La necesitarás para restaurarla."
       size="sm"
     >
       <form onSubmit={submit} className="flex flex-col gap-4">
@@ -295,13 +292,10 @@ function RestoreDialog({ onClose }: { onClose(): void }) {
       open
       onOpenChange={(o) => !o && onClose()}
       title="Restaurar una copia de seguridad"
-      description="Todos tus datos actuales se sustituirán por los de la copia. Antes de hacerlo, Arca guarda automáticamente una copia del estado actual por si necesitas volver atrás."
+      description="Tus datos actuales se sustituirán por los de la copia. Antes, Arca guarda una copia de lo que hay ahora."
     >
       <form onSubmit={submit} className="flex flex-col gap-4">
-        <Field
-          label="Contraseña de la copia"
-          hint="Al continuar, elige el archivo de la copia (.arcabackup)."
-        >
+        <Field label="Contraseña de la copia">
           <Input
             type="password"
             autoFocus

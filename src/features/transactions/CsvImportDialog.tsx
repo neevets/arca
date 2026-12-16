@@ -82,7 +82,7 @@ export function CsvImportDialog({ onClose }: { onClose(): void }) {
       open
       onOpenChange={(o) => !o && onClose()}
       title="Importar movimientos desde CSV"
-      description="Descarga un CSV desde la web de tu banco e indica qué contiene cada columna."
+      description="El archivo CSV que descargas de la web de tu banco."
       size="lg"
       footer={
         result ? (
@@ -130,11 +130,7 @@ export function CsvImportDialog({ onClose }: { onClose(): void }) {
         </div>
       ) : !preview || !mapping ? (
         <div className="flex flex-col items-center py-10 text-center">
-          <FileUp className="text-primary mb-3 size-8" aria-hidden />
-          <p className="text-muted-foreground mb-4 max-w-md">
-            Admite archivos separados por punto y coma, coma o tabulador. Podrás revisar las
-            columnas antes de importar.
-          </p>
+          <FileUp className="text-primary mb-4 size-8" aria-hidden />
           <Button onClick={pick} loading={pending}>
             Elegir archivo CSV
           </Button>
@@ -202,7 +198,7 @@ export function CsvImportDialog({ onClose }: { onClose(): void }) {
               />
             </label>
             <label className="flex items-center justify-between gap-4">
-              <span>Omitir movimientos que ya existan (misma fecha, importe y descripción)</span>
+              <span>Omitir los que ya estén anotados</span>
               <Switch
                 checked={skipDuplicates}
                 onCheckedChange={setSkipDuplicates}

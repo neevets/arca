@@ -13,13 +13,12 @@ function watchErrors(page: Page): string[] {
 /** Goes through the onboarding with only a name and one account. */
 async function onboard(page: Page) {
   await page.goto('/')
-  const next = () => page.getByRole('button', { name: /^(Continuar|Empezar a usar Arca)$/ }).click()
+  const next = () => page.getByRole('button', { name: /^(Continuar|Empezar)$/ }).click()
   await page.getByLabel('¿Cómo te llamas?').fill('Carmen')
-  await next()
   await next()
   await page.getByLabel('Saldo actual').nth(0).fill('1.000')
   await next()
-  for (let i = 0; i < 5; i++) await page.getByRole('button', { name: 'Omitir' }).click()
+  for (let i = 0; i < 3; i++) await page.getByRole('button', { name: 'Omitir' }).click()
   await expect(page.getByRole('heading', { name: /, Carmen$/ })).toBeVisible()
 }
 
@@ -198,4 +197,40 @@ test.describe('on a phone', () => {
     expect(overflow).toBe(0)
     expect(errors).toEqual([])
   })
+})
+
+test('installed on the home screen, it opens without a connection', async ({ browser }) => {
+  const context = await browser.newContext({
+    baseURL: 'http://localhost:4174',
+    locale: 'es-ES',
+    serviceWorkers: 'allow',
+  })
+  const page = await context.newPage()
+  const errors = watchErrors(page)
+  await onboard(page)
+
+  const manifest = await page.request.get('/manifest.webmanifest')
+  expect(manifest.ok()).toBe(true)
+  expect((await manifest.json()).display).toBe('standalone')
+  await expect(page.locator('link[rel="apple-touch-icon"]')).toHaveAttribute(
+    'href',
+    '/icons/apple-touch-icon.png',
+  )
+
+  // Once the service worker has kept Arca's files, the network is not needed.
+  await page.evaluate(async () => {
+    await navigator.serviceWorker.ready
+    if (!navigator.serviceWorker.controller)
+      await new Promise((r) => navigator.serviceWorker.addEventListener('controllerchange', r))
+  })
+  const failed: string[] = []
+  page.on('requestfailed', (r) => failed.push(new URL(r.url()).pathname))
+  await context.setOffline(true)
+  await page.reload()
+  await expect(page.getByRole('heading', { name: /, Carmen$/ })).toBeVisible()
+  await expect(page.getByText('Disponible para gastar')).toBeVisible()
+  // Only the question to Google (is sign-in set up?) needs the network.
+  expect(failed.filter((p) => p !== '/api/google-token')).toEqual([])
+  expect(errors.filter((e) => !e.includes('ERR_INTERNET_DISCONNECTED'))).toEqual([])
+  await context.close()
 })

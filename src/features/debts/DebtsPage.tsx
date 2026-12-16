@@ -59,7 +59,7 @@ export function DebtsPage() {
         <EmptyState
           icon={HandCoins}
           title="No tienes deudas registradas"
-          text="Si tienes un préstamo o debes dinero, añádelo para seguir los pagos y ver cuándo lo terminarás de pagar."
+          text="Verás cuándo terminas de pagar."
           action={<Button onClick={() => setEditing('new')}>Nueva deuda</Button>}
         />
       ) : (
@@ -109,8 +109,7 @@ function DebtItem({ debt: d, onEdit }: { debt: DebtDTO; onEdit(): void }) {
   const remove = async () => {
     const ok = await confirm({
       title: `¿Eliminar «${d.name}»?`,
-      message:
-        'Se borrará la deuda y su historial de pagos. Los gastos que ya se anotaron en tus cuentas se conservan.',
+      message: 'Los pagos ya anotados se conservan.',
       confirmLabel: 'Eliminar',
     })
     if (ok) await attempt(() => call('debts.delete', { id: d.id }), 'Deuda eliminada')
@@ -352,7 +351,7 @@ function PaymentDialog({ debt, onClose }: { debt: DebtDTO; onClose(): void }) {
           </p>
         )}
         <label className="flex items-center justify-between gap-4">
-          <span>Indicar los intereses a mano (los ves en el recibo del banco)</span>
+          <span>Indicar los intereses a mano</span>
           <Switch
             checked={manualInterest}
             onCheckedChange={setManualInterest}
@@ -495,7 +494,7 @@ function DebtDialog({ debt, onClose }: { debt: DebtDTO | null; onClose(): void }
           </Field>
         </div>
         <div className="grid grid-cols-3 gap-3">
-          <Field label="Interés anual (TIN, %)" error={show('rate')} hint="0 si no hay intereses.">
+          <Field label="Interés anual (TIN, %)" error={show('rate')}>
             <Input
               inputMode="decimal"
               value={rate}

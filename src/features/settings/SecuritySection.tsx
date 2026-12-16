@@ -161,7 +161,7 @@ function PasswordDialog({
       open
       onOpenChange={(o) => !o && onClose()}
       title={change ? 'Cambiar contraseña maestra' : 'Poner contraseña maestra'}
-      description="Tendrás que escribirla cada vez que abras Arca. Si la olvidas, no hay forma de recuperar los datos salvo restaurar una copia de seguridad."
+      description="Se pedirá al abrir Arca. Si la olvidas, solo podrás volver con una copia de seguridad."
     >
       <form onSubmit={submit} className="flex flex-col gap-4">
         {change && (
@@ -175,11 +175,7 @@ function PasswordDialog({
             />
           </Field>
         )}
-        <Field
-          label="Nueva contraseña"
-          error={touched ? errors.next : undefined}
-          hint="Una frase larga es más fácil de recordar y más segura."
-        >
+        <Field label="Nueva contraseña" error={touched ? errors.next : undefined}>
           <Input
             type="password"
             autoFocus={!change}
@@ -228,7 +224,7 @@ function RemovePasswordDialog({ onClose }: { onClose(): void }) {
       open
       onOpenChange={(o) => !o && onClose()}
       title="Quitar contraseña maestra"
-      description="La clave de cifrado pasará a protegerse con tu cuenta de usuario del sistema y Arca se abrirá sin pedir contraseña."
+      description="Arca se abrirá sin pedir contraseña."
       size="sm"
     >
       <form onSubmit={submit} className="flex flex-col gap-4">

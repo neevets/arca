@@ -99,7 +99,7 @@ export function PotMovementDialog({
       open
       onOpenChange={(o) => !o && onClose()}
       title={title}
-      description="No se mueve dinero entre cuentas: solo cambia cuánto está reservado y cuánto queda disponible para gastar."
+      description="El dinero no sale de tus cuentas."
       size="sm"
     >
       <form onSubmit={submit} className="flex flex-col gap-4">

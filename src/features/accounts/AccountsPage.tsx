@@ -53,8 +53,7 @@ export function AccountsPage() {
   const remove = async (a: AccountDTO) => {
     const ok = await confirm({
       title: `¿Eliminar «${a.name}»?`,
-      message:
-        'Solo se pueden eliminar cuentas sin movimientos. Si ya tiene historial, archívala: dejará de aparecer pero conservarás sus datos.',
+      message: 'Ya tiene movimientos. Archívala para ocultarla sin perderlos.',
       confirmLabel: 'Eliminar',
     })
     if (ok) await run(() => call('accounts.delete', { id: a.id }), 'Cuenta eliminada')
@@ -137,7 +136,7 @@ export function AccountsPage() {
         <EmptyState
           icon={Wallet}
           title="Añade tu primera cuenta"
-          text="Por ejemplo, tu cuenta del banco o el efectivo de la cartera, con el saldo que tienen hoy."
+          text="El banco, el efectivo… con su saldo de hoy."
           action={<Button onClick={() => setEditing('new')}>Nueva cuenta</Button>}
         />
       ) : (
@@ -242,11 +241,7 @@ function AccountDialog({ account, onClose }: { account: AccountDTO | null; onClo
         </Field>
         {!account && (
           <div className="grid grid-cols-2 gap-3">
-            <Field
-              label="Saldo actual"
-              error={touched ? opening.error : undefined}
-              hint="Puede ser negativo si estás en descubierto."
-            >
+            <Field label="Saldo actual" error={touched ? opening.error : undefined}>
               <MoneyInput value={opening.text} onValueChange={opening.setText} />
             </Field>
             <Field label="A fecha de">
@@ -258,7 +253,7 @@ function AccountDialog({ account, onClose }: { account: AccountDTO | null; onClo
           <span>
             <span className="block">Dinero disponible para gastar</span>
             <span className="text-muted-foreground text-sm">
-              Desactívalo en depósitos a plazo o dinero que no puedes usar en el día a día.
+              Desactívalo en depósitos o dinero que no usas a diario.
             </span>
           </span>
           <Switch
@@ -323,7 +318,7 @@ function AdjustDialog({ account, onClose }: { account: AccountDTO; onClose(): vo
       open
       onOpenChange={(o) => !o && onClose()}
       title={`Ajustar saldo de ${account.name}`}
-      description="El ajuste queda registrado en el historial como un movimiento propio. No cuenta como ingreso ni gasto."
+      description="No cuenta como ingreso ni gasto."
     >
       <form onSubmit={submit} className="flex flex-col gap-4">
         <Segmented

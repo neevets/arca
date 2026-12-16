@@ -2,11 +2,10 @@ import { readFileSync } from 'node:fs'
 import { join } from 'node:path'
 import { eur, expect, launch, nav, test } from './fixtures'
 
-test('onboarding sets up accounts, budget, goal and emergency fund', async ({ ctx: { win } }) => {
-  const next = () => win.getByRole('button', { name: /^(Continuar|Empezar a usar Arca)$/ }).click()
+test('onboarding sets up accounts, income and the essentials budget', async ({ ctx: { win } }) => {
+  const next = () => win.getByRole('button', { name: /^(Continuar|Empezar)$/ }).click()
   await win.getByLabel('¿Cómo te llamas?').fill('Carmen')
   await next()
-  await next() // moneda: euro
   const balances = win.getByLabel('Saldo actual')
   await balances.nth(0).fill('2.450,30')
   await balances.nth(1).fill('120')
@@ -14,11 +13,6 @@ test('onboarding sets up accounts, budget, goal and emergency fund', async ({ ct
   await win.getByLabel('Importe al mes').fill('1850')
   await next()
   await win.getByLabel('Alimentación').fill('300')
-  await next()
-  await win.getByLabel('¿Para qué ahorras?').fill('Vacaciones')
-  await win.getByLabel('Cantidad objetivo').fill('1500')
-  await next()
-  await win.getByLabel('¿Cuánto tienes ya apartado?').fill('800')
   await next()
   // Validation: the backup password is required when backups are enabled.
   await next()
@@ -28,14 +22,9 @@ test('onboarding sets up accounts, budget, goal and emergency fund', async ({ ct
   await next()
 
   await expect(win.getByRole('heading', { name: /, Carmen$/ })).toBeVisible()
-  // 2.570,30 en cuentas − 800 apartados = 1.770,30 disponibles.
   const hero = win.getByRole('region', { name: 'Disponible para gastar' })
-  await expect(hero).toContainText(eur('1.770,30 €'))
   await expect(hero).toContainText(eur('2.570,30 €'))
-  await expect(hero).toContainText(eur('800,00 €'))
 
-  await nav(win, 'Objetivos')
-  await expect(win.getByRole('heading', { name: 'Vacaciones' })).toBeVisible()
   await nav(win, 'Presupuestos')
   await expect(win.getByRole('region', { name: 'Esenciales' })).toContainText('Alimentación')
   await nav(win, 'Facturas y recibos')
@@ -46,7 +35,7 @@ test('every step can be skipped and the database is encrypted', async ({
   ctx: { win, close },
   dataDir,
 }) => {
-  for (let i = 0; i < 8; i++) await win.getByRole('button', { name: 'Omitir' }).click()
+  for (let i = 0; i < 5; i++) await win.getByRole('button', { name: 'Omitir' }).click()
   await expect(win.getByText('Anota tu primer movimiento')).toBeVisible()
   await close()
 

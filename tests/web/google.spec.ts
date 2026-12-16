@@ -109,13 +109,12 @@ class FakeGoogle {
 
 async function onboard(page: Page) {
   await page.goto('/')
-  const next = () => page.getByRole('button', { name: /^(Continuar|Empezar a usar Arca)$/ }).click()
+  const next = () => page.getByRole('button', { name: /^(Continuar|Empezar)$/ }).click()
   await page.getByLabel('¿Cómo te llamas?').fill('Carmen')
-  await next()
   await next()
   await page.getByLabel('Saldo actual').nth(0).fill('1.000')
   await next()
-  for (let i = 0; i < 5; i++) await page.getByRole('button', { name: 'Omitir' }).click()
+  for (let i = 0; i < 3; i++) await page.getByRole('button', { name: 'Omitir' }).click()
   await expect(page.getByRole('heading', { name: /, Carmen$/ })).toBeVisible()
 }
 

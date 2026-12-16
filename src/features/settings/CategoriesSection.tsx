@@ -32,8 +32,7 @@ export function CategoriesSection() {
   const remove = async (c: CategoryDTO) => {
     const ok = await confirm({
       title: `¿Eliminar «${c.name}»?`,
-      message:
-        'Solo se pueden eliminar categorías sin movimientos ni subcategorías. Si ya la has usado, archívala para que deje de aparecer.',
+      message: 'Ya tiene movimientos o subcategorías. Archívala para ocultarla.',
       confirmLabel: 'Eliminar',
     })
     if (ok) await attempt(() => call('categories.delete', { id: c.id }), 'Categoría eliminada')
@@ -201,7 +200,7 @@ function CategoryDialog({
           <Input autoFocus value={name} onChange={(e) => setName(e.target.value)} maxLength={60} />
         </Field>
         {!hasChildren && (
-          <Field label="Dentro de" hint="Déjalo vacío para que sea una categoría principal.">
+          <Field label="Dentro de">
             <Select value={parentId} onChange={(e) => setParentId(e.target.value)}>
               <option value="">Ninguna (categoría principal)</option>
               {parents
@@ -219,8 +218,7 @@ function CategoryDialog({
             <span>
               <span className="block">Gasto esencial</span>
               <span className="text-muted-foreground text-sm">
-                Imprescindible para vivir (vivienda, comida…). Se usa para calcular el fondo de
-                emergencia.
+                Cuenta para el fondo de emergencia.
               </span>
             </span>
             <Switch checked={isEssential} onCheckedChange={setIsEssential} label="Gasto esencial" />

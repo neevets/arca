@@ -4,7 +4,6 @@ import { currentMonth } from '@shared/dates'
 import { formatDate, formatPercent } from '@shared/format'
 import { Button } from '@/components/ui/button'
 import { Badge, Progress } from '@/components/ui/misc'
-import { FlowsChart, NetWorthChart } from '@/components/charts'
 import { TweenedMoney } from '@/components/money'
 import {
   CategoryBars,
@@ -65,21 +64,12 @@ export function DashboardPage() {
         >
           <TweenedMoney cents={data.availableCents} />
         </p>
-        <p className="num text-muted-foreground mt-3 text-sm">
-          {data.reservedCents > 0 ? (
-            <>
-              De <span className="text-foreground font-medium">{fmt(data.liquidCents)}</span> en
-              cuentas,{' '}
-              <span className="text-foreground font-medium">{fmt(data.reservedCents)}</span> están
-              apartados.
-            </>
-          ) : (
-            <>
-              <span className="text-foreground font-medium">{fmt(data.liquidCents)}</span> en
-              cuentas.
-            </>
-          )}
-        </p>
+        {data.reservedCents > 0 && (
+          <p className="num text-muted-foreground mt-3 text-sm">
+            <span className="text-foreground font-medium">{fmt(data.reservedCents)}</span> apartados
+            de <span className="text-foreground font-medium">{fmt(data.liquidCents)}</span>
+          </p>
+        )}
         {data.overReserved && (
           <p
             role="alert"
@@ -94,11 +84,7 @@ export function DashboardPage() {
           <Stat
             label="Patrimonio neto"
             value={fmt(data.netWorthCents)}
-            hint={
-              data.debtCents > 0
-                ? `Con ${fmt(data.debtCents)} de deudas`
-                : 'Todo lo que tienes menos lo que debes'
-            }
+            hint={data.debtCents > 0 ? `Con ${fmt(data.debtCents)} de deudas` : undefined}
           />
           <Stat
             label={isCurrent ? 'Ingresos este mes' : 'Ingresos del mes'}
@@ -109,10 +95,9 @@ export function DashboardPage() {
             value={fmt(data.monthExpenseCents)}
           />
           <Stat
-            label="Capacidad de ahorro"
+            label={isCurrent ? 'Ahorro este mes' : 'Ahorro del mes'}
             value={fmt(data.savingCapacityCents)}
             tone={data.savingCapacityCents < 0 ? 'danger' : undefined}
-            hint={`Media de 3 meses: ${fmt(data.avgSavingCapacityCents)}`}
           />
         </div>
       </section>
@@ -121,7 +106,6 @@ export function DashboardPage() {
         <EmptyState
           icon={Wallet}
           title="Anota tu primer movimiento"
-          text="Cada gasto e ingreso que anotes alimenta este resumen. Pulsa N en cualquier momento para anotar un gasto."
           action={<Button onClick={() => openQuickAdd('expense')}>Anotar un gasto</Button>}
           compact
         />
@@ -178,8 +162,7 @@ export function DashboardPage() {
           {data.upcoming.length === 0 ? (
             <div className="text-muted-foreground flex items-center gap-3 py-2 text-sm">
               <CalendarClock className="size-5" aria-hidden />
-              Nada en los próximos 30 días. Añade tus recibos en Facturas y recibos para verlos
-              aquí.
+              Nada en los próximos 30 días
             </div>
           ) : (
             <ul className="flex flex-col divide-y">
@@ -205,15 +188,11 @@ export function DashboardPage() {
         </Panel>
       </div>
 
-      <Panel
-        title="Fondo de emergencia"
-        action={<LinkButton onClick={() => navigate('emergency')}>Abrir</LinkButton>}
-      >
-        {data.emergency.targetCents === 0 ? (
-          <p className="text-muted-foreground text-sm">
-            Indica tus gastos esenciales para calcular el objetivo.
-          </p>
-        ) : (
+      {data.emergency.targetCents > 0 && (
+        <Panel
+          title="Fondo de emergencia"
+          action={<LinkButton onClick={() => navigate('emergency')}>Abrir</LinkButton>}
+        >
           <div className="flex flex-col gap-3">
             <div className="flex flex-wrap items-baseline justify-between gap-2">
               <p>
@@ -223,23 +202,14 @@ export function DashboardPage() {
                 <span className="text-muted-foreground"> de {fmt(data.emergency.targetCents)}</span>
               </p>
               <p className="text-muted-foreground text-sm">
-                Cubre {data.emergency.monthsCovered.toLocaleString('es-ES')}{' '}
-                {data.emergency.monthsCovered === 1 ? 'mes' : 'meses'} de gastos esenciales
+                {data.emergency.monthsCovered.toLocaleString('es-ES')}{' '}
+                {data.emergency.monthsCovered === 1 ? 'mes cubierto' : 'meses cubiertos'}
               </p>
             </div>
             <Progress value={data.emergency.progress} label="Progreso del fondo de emergencia" />
           </div>
-        )}
-      </Panel>
-
-      <div className="grid gap-6 lg:grid-cols-2">
-        <Panel title="Ingresos y gastos">
-          <FlowsChart data={data.monthComparison} />
         </Panel>
-        <Panel title="Evolución del patrimonio">
-          <NetWorthChart data={data.netWorthHistory} />
-        </Panel>
-      </div>
+      )}
 
       <Panel
         title="Gastos por categoría"

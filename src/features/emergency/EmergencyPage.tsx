@@ -15,9 +15,9 @@ import { PotHistory, PotMovementDialog } from './PotMovements'
 
 const SOURCE_TEXT: Record<EssentialSource, string> = {
   manual: 'Cantidad indicada por ti.',
-  history: 'Media de tus gastos en categorías esenciales de los últimos meses.',
+  history: 'Media de tus gastos esenciales.',
   budgets: 'Suma de tus presupuestos en categorías esenciales.',
-  none: 'Todavía no hay datos: anota gastos esenciales o indica la cantidad a mano.',
+  none: 'Aún no hay datos. Indica la cantidad a mano.',
 }
 
 export function EmergencyPage() {
@@ -34,7 +34,6 @@ export function EmergencyPage() {
     <>
       <PageHeader
         title="Fondo de emergencia"
-        description="Para imprevistos. Sigue en tus cuentas, pero no cuenta como disponible para gastar."
         actions={
           <>
             <Button variant="secondary" onClick={() => setConfiguring(true)}>
@@ -93,10 +92,7 @@ export function EmergencyPage() {
 
       <Panel title="Aportaciones y retiradas">
         {data.potId !== null && (
-          <PotHistory
-            potId={data.potId}
-            emptyText="Aún no has apartado dinero. Empieza con lo que puedas: cualquier cantidad cuenta."
-          />
+          <PotHistory potId={data.potId} emptyText="Aún no has apartado dinero." />
         )}
       </Panel>
 
@@ -165,7 +161,7 @@ function ConfigureDialog({ fund, onClose }: { fund: EmergencyFundDTO; onClose():
           <span>
             <span className="block">Indicar los gastos esenciales a mano</span>
             <span className="text-muted-foreground text-sm">
-              Si no, se calculan con tu historial o tus presupuestos esenciales.
+              Si no, se calculan con tu historial.
             </span>
           </span>
           <Switch
@@ -179,7 +175,7 @@ function ConfigureDialog({ fund, onClose }: { fund: EmergencyFundDTO; onClose():
             <MoneyInput value={essential.text} onValueChange={essential.setText} />
           </Field>
         )}
-        <Field label="¿En qué cuenta lo guardas? (opcional)" hint="Solo como referencia para ti.">
+        <Field label="¿En qué cuenta lo guardas? (opcional)">
           <Select value={accountId} onChange={(e) => setAccountId(e.target.value)}>
             <option value="">Sin indicar</option>
             {accounts.data

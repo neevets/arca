@@ -144,19 +144,15 @@ export function CloudSection() {
         </>
       ) : (
         <>
-          <p className="text-muted-foreground mt-2 max-w-xl">
-            Arca guarda sola una copia cifrada en tu Google Drive cada vez que cambias algo. Si
-            cambias de móvil, entra con Google y lo recuperas todo.
-          </p>
+          <p className="text-muted-foreground mt-1">Se guarda sola cada vez que cambias algo.</p>
           <Button className="mt-4" onClick={() => void connect()} loading={busy}>
             <GoogleMark /> Conectar con Google
           </Button>
         </>
       )}
-      <p className="text-muted-foreground mt-4 max-w-xl text-sm">
-        La copia y la llave que la abre se guardan en una carpeta oculta de tu Google Drive que solo
-        usa Arca. Quien entre en tu cuenta de Google podría abrirla: protégela con la verificación
-        en dos pasos.
+      <p className="text-muted-foreground mt-4 text-sm">
+        Quien entre en tu cuenta de Google podría abrir la copia. Actívale la verificación en dos
+        pasos.
       </p>
 
       {choice?.copy && (
@@ -176,13 +172,8 @@ export function CloudSection() {
             </>
           }
         >
-          <p>
-            <span className="font-medium">Traer esa copia</span> cambia los datos de este
-            dispositivo por los de la copia.
-          </p>
-          <p className="mt-2">
-            <span className="font-medium">Usar los datos de aquí</span> sustituye la copia de Google
-            Drive por lo que tienes en este dispositivo.
+          <p className="text-muted-foreground">
+            Si traes esa copia, se sustituyen los datos de este dispositivo.
           </p>
         </Dialog>
       )}
@@ -195,17 +186,15 @@ export function BackupStep() {
   const available = useCloud((s) => s.available)
   if (!available) {
     return (
-      <p className="text-muted-foreground max-w-xl">
-        Si borras los datos del navegador, se pierden. Descarga de vez en cuando una copia cifrada
-        desde Ajustes › Copias de seguridad.
+      <p className="text-muted-foreground">
+        Los datos se guardan en este navegador. Puedes descargar copias desde Ajustes.
       </p>
     )
   }
   return (
     <div className="flex flex-col items-start gap-4">
-      <p className="text-muted-foreground max-w-xl">
-        Conecta tu cuenta de Google y Arca guardará sola una copia cifrada en tu Google Drive. Si
-        cambias de móvil, entra con Google y lo recuperas todo.
+      <p className="text-muted-foreground">
+        Se guarda sola en tu Google Drive. Si cambias de móvil, lo recuperas todo.
       </p>
       <ConnectGoogle />
     </div>
@@ -253,10 +242,7 @@ export function RestoreWithGoogle({ onRestored }: { onRestored(): void }) {
   if (!available) return null
   return (
     <div className="mt-8 border-t pt-6">
-      <p className="font-medium">¿Ya usabas Arca en otro móvil?</p>
-      <p className="text-muted-foreground mt-1 text-sm">
-        Entra con la misma cuenta de Google y recuperas todos tus datos.
-      </p>
+      <p className="text-muted-foreground text-sm">¿Ya usabas Arca?</p>
       <Button
         variant="secondary"
         className="mt-3"
@@ -268,7 +254,7 @@ export function RestoreWithGoogle({ onRestored }: { onRestored(): void }) {
             if (!c.copy) {
               await connectKeepingThisData(c)
               toast('No hay ninguna copia de Arca en esa cuenta de Google', 'warning', {
-                detail: 'Sigue los pasos para empezar. A partir de ahora se guardará sola.',
+                detail: 'A partir de ahora se guardará sola.',
               })
               return
             }

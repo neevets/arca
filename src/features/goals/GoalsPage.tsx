@@ -37,7 +37,6 @@ export function GoalsPage() {
     <>
       <PageHeader
         title="Objetivos de ahorro"
-        description="Lo apartado sigue en tus cuentas, pero no cuenta como disponible para gastar."
         actions={
           <Button onClick={() => setEditing('new')}>
             <Plus /> Nuevo objetivo
@@ -48,7 +47,7 @@ export function GoalsPage() {
         <EmptyState
           icon={Target}
           title="Crea tu primer objetivo"
-          text="Unas vacaciones, la entrada de un piso, un ordenador… Te diremos cuánto apartar al mes y cuándo lo conseguirás."
+          text="Vacaciones, un coche, la entrada de un piso…"
           action={<Button onClick={() => setEditing('new')}>Nuevo objetivo</Button>}
         />
       ) : (
@@ -114,8 +113,7 @@ function GoalItem({ goal: g, onEdit }: { goal: GoalDTO; onEdit(): void }) {
   const remove = async () => {
     const ok = await confirm({
       title: `¿Eliminar «${g.name}»?`,
-      message:
-        'Se borrará el objetivo y su historial. El dinero apartado volverá a estar disponible.',
+      message: 'El dinero apartado volverá a estar disponible.',
       confirmLabel: 'Eliminar',
     })
     if (ok) await attempt(() => call('pots.deleteGoal', { id: g.id }), 'Objetivo eliminado')
@@ -127,8 +125,7 @@ function GoalItem({ goal: g, onEdit }: { goal: GoalDTO; onEdit(): void }) {
     forecast = `Para llegar el ${formatFullDate(g.targetDate)} necesitas apartar ${fmt(g.requiredMonthlyCents)} al mes.`
   else if (g.estimatedDate)
     forecast = `A este ritmo lo conseguirás hacia ${formatMonthOf(g.estimatedDate)}.`
-  else
-    forecast = 'Aparta dinero o indica una aportación mensual para estimar cuándo lo conseguirás.'
+  else forecast = 'Indica una aportación al mes para ver cuándo lo conseguirás.'
 
   return (
     <li className="bg-surface rounded-xl border px-5 py-4">

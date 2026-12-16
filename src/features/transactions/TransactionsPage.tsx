@@ -134,12 +134,12 @@ export function TransactionsPage() {
       title: t.kind === 'transfer' ? '¿Eliminar la transferencia?' : '¿Eliminar este movimiento?',
       message:
         t.kind === 'transfer'
-          ? 'Se eliminarán las dos partes de la transferencia y los saldos de ambas cuentas se recalcularán.'
+          ? 'Se quitará de las dos cuentas.'
           : canRestore(t)
             ? 'El saldo de la cuenta se recalculará.'
             : t.attachmentCount > 0
-              ? 'El saldo de la cuenta se recalculará y sus adjuntos se borrarán. Esta acción no se puede deshacer.'
-              : 'El saldo de la cuenta se recalculará. Esta acción no se puede deshacer.',
+              ? 'También se borrarán sus adjuntos. No se puede deshacer.'
+              : 'No se puede deshacer.',
       confirmLabel: 'Eliminar',
     })
     if (!ok) return
@@ -328,7 +328,7 @@ export function TransactionsPage() {
               text={
                 activeFilters
                   ? 'Prueba a quitar algún filtro o a buscar otra palabra.'
-                  : 'Anota tus gastos e ingresos para ver aquí el historial. También puedes importar un CSV de tu banco.'
+                  : 'También puedes importar el CSV de tu banco.'
               }
               action={
                 !activeFilters ? (

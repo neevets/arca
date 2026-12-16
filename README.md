@@ -131,7 +131,8 @@ crates/core/       the engine (pure Rust, no GUI): storage, crypto, finance rule
 src-tauri/         the desktop shell: window, `rpc` command, DPAPI, dialogs, PDF printing
 crates/web/        the engine for the browser (WebAssembly), run by src/web/ in a worker
 api/               the Vercel function that signs the browser version in to Google
-web-public/        files the browser version serves as they are (the page Google returns to)
+web-public/        files the browser version serves as they are (manifest, icons, Google's return page)
+web-sw/            the browser version's service worker, filled in by the build
 src/               the React frontend (features/<module>, components, lib)
   shared/          money in cents, dates, typed IPC contracts
 tests/
@@ -159,6 +160,12 @@ The same app also runs in a browser, with nothing on a server:
   password, which Ajustes recommends setting. The data stays in that browser: Ajustes offers to
   download encrypted backups, or to keep a copy in Google Drive (below).
 - Only one tab can have the data open at a time.
+- It can be added to a phone's home screen (on iPhone: Safari › Share › Add to Home Screen)
+  and opens there full screen, also without a connection: the build emits a service worker
+  (`web-sw/service-worker.js`) that keeps the built files, and a manifest with the icons
+  (`web-public/`). Arca also asks the browser to keep its storage when space runs low.
+  Safari may clear the storage of a site that is not on the home screen after weeks without
+  use, which is one more reason to add it there, or to keep the copy in Google Drive.
 
 Requirements: the `wasm32-unknown-unknown` Rust target, `wasm-bindgen-cli` at the
 version in `Cargo.lock`, and clang.

@@ -66,7 +66,7 @@ export function BillsPage() {
         <EmptyState
           icon={CalendarClock}
           title="Añade tus recibos"
-          text="Con tus pagos fijos podrás ver el calendario del mes y cuánto te queda por pagar."
+          text="Alquiler, luz, suscripciones…"
           action={<Button onClick={() => setEditing('new')}>Nuevo recibo</Button>}
         />
       ) : (
@@ -258,7 +258,7 @@ function RecurringList({
   const remove = async (r: RecurringDTO) => {
     const ok = await confirm({
       title: `¿Eliminar «${r.name}»?`,
-      message: 'Dejará de avisarte. Los pagos que ya registraste se conservan en Movimientos.',
+      message: 'Dejará de avisarte. Los pagos anteriores se conservan.',
       confirmLabel: 'Eliminar',
     })
     if (ok) await attempt(() => call('recurring.delete', { id: r.id }), 'Recibo eliminado')
@@ -383,11 +383,7 @@ function RegisterDialog({ item, onClose }: { item: RecurringDTO; onClose(): void
       size="sm"
     >
       <form onSubmit={submit} className="flex flex-col gap-4">
-        <Field
-          label="Importe real"
-          error={touched ? amount.error : undefined}
-          hint="Cámbialo si esta vez ha sido distinto."
-        >
+        <Field label="Importe real" error={touched ? amount.error : undefined}>
           <MoneyInput autoFocus value={amount.text} onValueChange={amount.setText} />
         </Field>
         <Field label="Fecha">
@@ -592,7 +588,7 @@ function RecurringDialog({ item, onClose }: { item: RecurringDTO | null; onClose
           <span>
             <span className="block">Anotarlo automáticamente</span>
             <span className="text-muted-foreground text-sm">
-              Útil para domiciliaciones de importe fijo. Si no, te avisaremos para que lo confirmes.
+              Si no, te avisamos para que lo confirmes.
             </span>
           </span>
           <Switch

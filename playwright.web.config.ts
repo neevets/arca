@@ -18,6 +18,9 @@ export default defineConfig({
     screenshot: 'only-on-failure',
     locale: 'es-ES',
     timezoneId: 'Europe/Madrid',
+    // Playwright cannot mock requests a service worker answers, so the tests that mock
+    // Google run without it; the offline test turns it on for itself.
+    serviceWorkers: 'block',
   },
   webServer: {
     // Serves dist-web/ with the headers (CSP) the deployed site has, from vercel.json.

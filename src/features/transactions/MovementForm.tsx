@@ -202,7 +202,6 @@ export function MovementForm({ initialKind, editing, onDone }: Props) {
       <EmptyState
         icon={Wallet}
         title="Primero crea una cuenta"
-        text="Para anotar movimientos necesitas al menos una cuenta: el banco, el efectivo de la cartera…"
         action={
           <Button
             onClick={() => {
@@ -306,12 +305,6 @@ export function MovementForm({ initialKind, editing, onDone }: Props) {
           </Field>
         )}
       </div>
-
-      {kind === 'transfer' && (
-        <p className="text-muted-foreground -mt-2 text-sm">
-          Mover dinero entre tus cuentas no cuenta como ingreso ni como gasto.
-        </p>
-      )}
 
       <Field label="Descripción (opcional)">
         <Input

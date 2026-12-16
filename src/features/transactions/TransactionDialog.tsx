@@ -73,8 +73,7 @@ function Attachments({ transactionId }: { transactionId: number }) {
       </div>
       {data && data.length === 0 && (
         <p className="text-muted-foreground text-sm">
-          Puedes guardar aquí tickets, facturas o justificantes (PDF o imagen, hasta 10 MB). Se
-          guardan cifrados con el resto de tus datos.
+          Tickets o facturas, en PDF o imagen (hasta 10 MB).
         </p>
       )}
       <ul className="flex flex-col divide-y">

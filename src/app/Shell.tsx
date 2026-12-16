@@ -264,7 +264,7 @@ export function Shell({
 /** Small screens: the app's name on top (each page has its own title below). */
 function MobileTopBar() {
   return (
-    <header className="no-print bg-chrome flex h-12 shrink-0 items-center border-b px-4 pt-[env(safe-area-inset-top)] md:hidden">
+    <header className="no-print bg-chrome flex h-[calc(3rem+env(safe-area-inset-top))] shrink-0 items-center border-b px-4 pt-[env(safe-area-inset-top)] md:hidden">
       <span className="text-[1.0625rem] font-semibold tracking-[-0.02em]">Arca</span>
     </header>
   )

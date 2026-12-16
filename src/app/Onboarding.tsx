@@ -1,15 +1,14 @@
 import { Plus, Trash2 } from 'lucide-react'
 import { lazy, Suspense, useState, type ReactNode } from 'react'
-import { CURRENCIES, MIN_PASSWORD, type OnboardingInput } from '@shared/contracts/system'
+import { MIN_PASSWORD, type OnboardingInput } from '@shared/contracts/system'
 import type { AccountType } from '@shared/contracts/accounts'
 import { parseMoney } from '@shared/money'
 import { Button } from '@/components/ui/button'
 import { Field } from '@/components/ui/field'
-import { Input, Select } from '@/components/ui/input'
+import { Input } from '@/components/ui/input'
 import { Switch } from '@/components/ui/misc'
 import { MoneyInput } from '@/components/money'
 import { call, errorMessage } from '@/lib/api'
-import { ACCOUNT_TYPE_LABEL } from '@/lib/labels'
 import { useUi } from '@/lib/store'
 import { isWeb } from '@/lib/platform'
 
@@ -27,26 +26,12 @@ const BackupStep =
 
 type EssentialKey = OnboardingInput['essentialExpenses'][number]['categoryKey']
 const ESSENTIALS: { key: EssentialKey; label: string }[] = [
-  { key: 'housing', label: 'Vivienda (alquiler o hipoteca)' },
-  { key: 'utilities', label: 'Suministros (luz, agua, gas, internet)' },
+  { key: 'housing', label: 'Alquiler o hipoteca' },
+  { key: 'utilities', label: 'Luz, agua e internet' },
   { key: 'food', label: 'Alimentación' },
   { key: 'transport', label: 'Transporte' },
-  { key: 'health', label: 'Salud' },
   { key: 'insurance', label: 'Seguros' },
-  { key: 'debts', label: 'Préstamos y deudas' },
 ]
-
-const CURRENCY_LABEL: Record<(typeof CURRENCIES)[number], string> = {
-  EUR: 'Euro (€)',
-  USD: 'Dólar estadounidense ($)',
-  GBP: 'Libra esterlina (£)',
-  CHF: 'Franco suizo (CHF)',
-  MXN: 'Peso mexicano',
-  ARS: 'Peso argentino',
-  COP: 'Peso colombiano',
-  CLP: 'Peso chileno',
-  PEN: 'Sol peruano',
-}
 
 interface AccountDraft {
   name: string
@@ -54,56 +39,46 @@ interface AccountDraft {
   balance: string
 }
 
-const STEPS = [
-  'Nombre',
-  'Moneda',
-  'Cuentas',
-  'Ingresos',
-  'Gastos esenciales',
-  'Objetivo de ahorro',
-  'Fondo de emergencia',
-  'Copias de seguridad',
-] as const
+const STEPS = ['name', 'accounts', 'income', 'essentials', 'backup'] as const
+type Step = (typeof STEPS)[number]
 
 /** Onboarding: every step can be skipped and set up later. */
 export function Onboarding({ onDone }: { onDone(): void }) {
   const toast = useUi((s) => s.toast)
   const setCurrencyUi = useUi((s) => s.setCurrency)
-  const [step, setStep] = useState(0)
+  const [index, setIndex] = useState(0)
   const [pending, setPending] = useState(false)
   const [errors, setErrors] = useState<Record<string, string>>({})
 
   const [userName, setUserName] = useState('')
-  const [currency, setCurrency] = useState<(typeof CURRENCIES)[number]>('EUR')
   const [accounts, setAccounts] = useState<AccountDraft[]>([
-    { name: 'Cuenta principal', type: 'checking', balance: '' },
+    { name: 'Banco', type: 'checking', balance: '' },
     { name: 'Efectivo', type: 'cash', balance: '' },
   ])
   const [income, setIncome] = useState({ name: 'Nómina', amount: '', day: '1' })
   const [essentials, setEssentials] = useState<Partial<Record<EssentialKey, string>>>({})
-  const [goal, setGoal] = useState({ name: '', target: '', date: '' })
-  const [emergency, setEmergency] = useState({ months: '6', current: '' })
   const [backup, setBackup] = useState({ enable: !isWeb, password: '', confirm: '' })
 
   // Skipped steps are tracked here so they are not sent at the end.
-  const [skipped, setSkipped] = useState<Set<number>>(new Set())
+  const [skipped, setSkipped] = useState<Set<Step>>(new Set())
+  const step = STEPS[index]!
 
-  const validate = (i: number): Record<string, string> => {
+  const validate = (s: Step): Record<string, string> => {
     const e: Record<string, string> = {}
-    if (i === 2)
+    if (s === 'accounts')
       accounts.forEach((a, idx) => {
         if (!a.name.trim()) e[`acc${idx}`] = 'Ponle un nombre.'
         else if (a.balance.trim() && parseMoney(a.balance) === null)
           e[`acc${idx}`] = 'Escribe un saldo válido, por ejemplo 1.250,00.'
       })
-    if (i === 3) {
+    if (s === 'income') {
       const c = parseMoney(income.amount)
       if (!income.name.trim()) e.incomeName = 'Ponle un nombre.'
       if (c === null || c <= 0) e.incomeAmount = 'Escribe un importe mayor que cero.'
       const d = Number(income.day)
       if (!Number.isInteger(d) || d < 1 || d > 31) e.incomeDay = 'Elige un día entre 1 y 31.'
     }
-    if (i === 4)
+    if (s === 'essentials')
       for (const { key } of ESSENTIALS) {
         const t = essentials[key]
         if (t?.trim()) {
@@ -111,20 +86,7 @@ export function Onboarding({ onDone }: { onDone(): void }) {
           if (c === null || c <= 0) e[key] = 'Escribe un importe válido.'
         }
       }
-    if (i === 5) {
-      if (!goal.name.trim()) e.goalName = 'Ponle un nombre al objetivo.'
-      const c = parseMoney(goal.target)
-      if (c === null || c <= 0) e.goalTarget = 'Escribe la cantidad que quieres reunir.'
-    }
-    if (i === 6) {
-      const m = Number(emergency.months)
-      if (!Number.isInteger(m) || m < 1 || m > 24) e.months = 'Elige entre 1 y 24 meses.'
-      if (emergency.current.trim()) {
-        const c = parseMoney(emergency.current)
-        if (c === null || c < 0) e.current = 'Escribe un importe válido.'
-      }
-    }
-    if (i === 7 && backup.enable) {
+    if (s === 'backup' && backup.enable) {
       if (backup.password.length < MIN_PASSWORD)
         e.password = `Debe tener al menos ${MIN_PASSWORD} caracteres.`
       else if (backup.password !== backup.confirm) e.confirm = 'Las contraseñas no coinciden.'
@@ -132,49 +94,38 @@ export function Onboarding({ onDone }: { onDone(): void }) {
     return e
   }
 
-  const buildInput = (skip: Set<number>): OnboardingInput => ({
-    userName: skip.has(0) ? '' : userName.trim(),
-    currency: skip.has(1) ? 'EUR' : currency,
-    accounts: skip.has(2)
+  const buildInput = (skip: Set<Step>): OnboardingInput => ({
+    userName: skip.has('name') ? '' : userName.trim(),
+    currency: 'EUR',
+    accounts: skip.has('accounts')
       ? []
       : accounts.map((a) => ({
           name: a.name.trim(),
           type: a.type,
           balanceCents: parseMoney(a.balance) ?? 0,
         })),
-    income: skip.has(3)
+    income: skip.has('income')
       ? null
       : {
           name: income.name.trim(),
           amountCents: parseMoney(income.amount) ?? 0,
           dayOfMonth: Number(income.day),
         },
-    essentialExpenses: skip.has(4)
+    essentialExpenses: skip.has('essentials')
       ? []
       : ESSENTIALS.flatMap(({ key }) => {
           const c = parseMoney(essentials[key] ?? '')
           return c && c > 0 ? [{ categoryKey: key, amountCents: c }] : []
         }),
-    savingsGoal: skip.has(5)
-      ? null
-      : {
-          name: goal.name.trim(),
-          targetCents: parseMoney(goal.target) ?? 0,
-          targetDate: goal.date || null,
-        },
-    emergencyFund: skip.has(6)
-      ? null
-      : {
-          targetMonths: Number(emergency.months),
-          currentCents: parseMoney(emergency.current) ?? 0,
-        },
+    savingsGoal: null,
+    emergencyFund: null,
     backup:
-      skip.has(7) || !backup.enable
+      skip.has('backup') || !backup.enable
         ? { enable: false, password: null }
         : { enable: true, password: backup.password },
   })
 
-  const finish = async (skip: Set<number>) => {
+  const finish = async (skip: Set<Step>) => {
     setPending(true)
     try {
       const input = buildInput(skip)
@@ -200,20 +151,19 @@ export function Onboarding({ onDone }: { onDone(): void }) {
     }
     setErrors({})
     setSkipped(nextSkipped)
-    if (step === STEPS.length - 1) void finish(nextSkipped)
-    else setStep(step + 1)
+    if (index === STEPS.length - 1) void finish(nextSkipped)
+    else setIndex(index + 1)
   }
 
-  const content: Record<number, { title: string; text: string; body: ReactNode }> = {
-    0: {
+  const setAccount = (i: number, patch: Partial<AccountDraft>) =>
+    setAccounts(accounts.map((x, j) => (j === i ? { ...x, ...patch } : x)))
+
+  const content: Record<Step, { title: string; text?: string; body: ReactNode }> = {
+    name: {
       title: 'Te damos la bienvenida a Arca',
-      text: 'Vamos a preparar tus finanzas en unos minutos. Puedes omitir cualquier paso y completarlo más tarde.',
       body: (
         <>
-          <Field
-            label="¿Cómo te llamas?"
-            hint="Solo se usa para saludarte. Se guarda en tu equipo."
-          >
+          <Field label="¿Cómo te llamas?">
             <Input
               autoFocus
               value={userName}
@@ -229,96 +179,56 @@ export function Onboarding({ onDone }: { onDone(): void }) {
         </>
       ),
     },
-    1: {
-      title: 'Moneda',
-      text: 'Todas las cantidades se mostrarán en esta moneda.',
+    accounts: {
+      title: '¿Cuánto dinero tienes?',
       body: (
-        <Field label="Moneda principal">
-          <Select
-            value={currency}
-            onChange={(e) => setCurrency(e.target.value as (typeof CURRENCIES)[number])}
-          >
-            {CURRENCIES.map((c) => (
-              <option key={c} value={c}>
-                {CURRENCY_LABEL[c]}
-              </option>
-            ))}
-          </Select>
-        </Field>
-      ),
-    },
-    2: {
-      title: 'Tus cuentas',
-      text: 'Añade dónde tienes tu dinero hoy y cuánto hay en cada sitio. No se piden datos bancarios ni contraseñas del banco.',
-      body: (
-        <div className="flex flex-col gap-4">
+        <div className="flex flex-col gap-3">
           {accounts.map((a, i) => (
-            <div key={i} className="grid grid-cols-[1fr_11rem_10rem_auto] items-start gap-2">
-              <Field label="Nombre" error={errors[`acc${i}`]}>
+            <div key={i}>
+              <div className="grid grid-cols-[1fr_9rem_auto] items-center gap-2">
                 <Input
+                  aria-label="Nombre de la cuenta"
+                  aria-invalid={errors[`acc${i}`] ? true : undefined}
+                  placeholder="Nombre"
                   value={a.name}
-                  onChange={(e) =>
-                    setAccounts(
-                      accounts.map((x, j) => (j === i ? { ...x, name: e.target.value } : x)),
-                    )
-                  }
+                  onChange={(e) => setAccount(i, { name: e.target.value })}
                 />
-              </Field>
-              <Field label="Tipo">
-                <Select
-                  value={a.type}
-                  onChange={(e) =>
-                    setAccounts(
-                      accounts.map((x, j) =>
-                        j === i ? { ...x, type: e.target.value as AccountType } : x,
-                      ),
-                    )
-                  }
-                >
-                  {Object.entries(ACCOUNT_TYPE_LABEL).map(([v, l]) => (
-                    <option key={v} value={v}>
-                      {l}
-                    </option>
-                  ))}
-                </Select>
-              </Field>
-              <Field label="Saldo actual">
                 <MoneyInput
+                  aria-label="Saldo actual"
                   value={a.balance}
-                  onValueChange={(t) =>
-                    setAccounts(accounts.map((x, j) => (j === i ? { ...x, balance: t } : x)))
-                  }
+                  onValueChange={(t) => setAccount(i, { balance: t })}
                 />
-              </Field>
-              <Button
-                variant="ghost"
-                size="icon"
-                className="mt-7"
-                aria-label={`Quitar ${a.name || 'cuenta'}`}
-                onClick={() => setAccounts(accounts.filter((_, j) => j !== i))}
-              >
-                <Trash2 />
-              </Button>
+                <Button
+                  variant="ghost"
+                  size="icon"
+                  aria-label={`Quitar ${a.name || 'cuenta'}`}
+                  onClick={() => setAccounts(accounts.filter((_, j) => j !== i))}
+                >
+                  <Trash2 />
+                </Button>
+              </div>
+              {errors[`acc${i}`] && <p className="text-danger mt-1 text-xs">{errors[`acc${i}`]}</p>}
             </div>
           ))}
           <div>
             <Button
-              variant="secondary"
-              onClick={() => setAccounts([...accounts, { name: '', type: 'savings', balance: '' }])}
+              variant="ghost"
+              onClick={() =>
+                setAccounts([...accounts, { name: '', type: 'checking', balance: '' }])
+              }
               disabled={accounts.length >= 20}
             >
-              <Plus /> Añadir otra cuenta
+              <Plus /> Añadir cuenta
             </Button>
           </div>
         </div>
       ),
     },
-    3: {
-      title: 'Tus ingresos habituales',
-      text: 'Lo usaremos para avisarte cuando toque cobrar. Cuando llegue, lo confirmas con un clic.',
+    income: {
+      title: '¿Cuánto cobras al mes?',
       body: (
-        <div className="grid grid-cols-[1fr_12rem_8rem] gap-3">
-          <Field label="Concepto" error={errors.incomeName}>
+        <div className="grid grid-cols-2 gap-3 sm:grid-cols-[1fr_10rem_7rem]">
+          <Field label="Concepto" error={errors.incomeName} className="col-span-2 sm:col-span-1">
             <Input
               value={income.name}
               onChange={(e) => setIncome({ ...income, name: e.target.value })}
@@ -333,6 +243,7 @@ export function Onboarding({ onDone }: { onDone(): void }) {
           <Field label="Día de cobro" error={errors.incomeDay}>
             <Input
               type="number"
+              inputMode="numeric"
               min={1}
               max={31}
               value={income.day}
@@ -342,13 +253,12 @@ export function Onboarding({ onDone }: { onDone(): void }) {
         </div>
       ),
     },
-    4: {
-      title: 'Gastos esenciales al mes',
-      text: 'Lo imprescindible para vivir. Se convierte en tu presupuesto mensual y sirve para calcular tu fondo de emergencia. Deja vacío lo que no tengas.',
+    essentials: {
+      title: 'Gastos fijos al mes',
       body: (
         <div className="flex flex-col gap-3">
           {ESSENTIALS.map(({ key, label }) => (
-            <div key={key} className="grid grid-cols-[1fr_12rem] items-center gap-3">
+            <div key={key} className="grid grid-cols-[1fr_9rem] items-center gap-3">
               <span>{label}</span>
               <div>
                 <MoneyInput
@@ -364,65 +274,9 @@ export function Onboarding({ onDone }: { onDone(): void }) {
         </div>
       ),
     },
-    5: {
-      title: 'Un objetivo de ahorro',
-      text: 'Por ejemplo, unas vacaciones o un coche. Iremos calculando cuándo lo alcanzarás.',
-      body: (
-        <div className="grid grid-cols-2 gap-3">
-          <Field label="¿Para qué ahorras?" error={errors.goalName} className="col-span-2">
-            <Input
-              value={goal.name}
-              placeholder="Vacaciones de verano"
-              onChange={(e) => setGoal({ ...goal, name: e.target.value })}
-            />
-          </Field>
-          <Field label="Cantidad objetivo" error={errors.goalTarget}>
-            <MoneyInput
-              value={goal.target}
-              onValueChange={(t) => setGoal({ ...goal, target: t })}
-            />
-          </Field>
-          <Field label="Fecha límite (opcional)">
-            <Input
-              type="date"
-              value={goal.date}
-              onChange={(e) => setGoal({ ...goal, date: e.target.value })}
-            />
-          </Field>
-        </div>
-      ),
-    },
-    6: {
-      title: 'Fondo de emergencia',
-      text: 'Dinero apartado para imprevistos. Lo habitual son entre 3 y 6 meses de gastos esenciales. Sigue en tus cuentas, pero deja de contar como disponible.',
-      body: (
-        <div className="grid grid-cols-2 gap-3">
-          <Field label="Meses que quieres cubrir" error={errors.months}>
-            <Input
-              type="number"
-              min={1}
-              max={24}
-              value={emergency.months}
-              onChange={(e) => setEmergency({ ...emergency, months: e.target.value })}
-            />
-          </Field>
-          <Field
-            label="¿Cuánto tienes ya apartado?"
-            hint="Debe estar dentro del saldo de tus cuentas."
-            error={errors.current}
-          >
-            <MoneyInput
-              value={emergency.current}
-              onValueChange={(t) => setEmergency({ ...emergency, current: t })}
-            />
-          </Field>
-        </div>
-      ),
-    },
-    7: isWeb
+    backup: isWeb
       ? {
-          title: 'Copias de seguridad',
-          text: 'Tus datos se guardan solo en este navegador.',
+          title: 'Copia de seguridad',
           body: (
             <Suspense fallback={null}>
               <BackupStep />
@@ -430,23 +284,23 @@ export function Onboarding({ onDone }: { onDone(): void }) {
           ),
         }
       : {
-          title: 'Copias de seguridad',
-          text: 'Arca guarda una copia cifrada cada semana en Documentos › Arca › Copias de seguridad. Puedes cambiar la carpeta luego (por ejemplo, a un disco externo).',
+          title: 'Copia de seguridad',
+          text: 'Una copia cifrada cada semana en Documentos › Arca.',
           body: (
             <div className="flex flex-col gap-4">
               <label className="flex items-center justify-between gap-4">
-                <span>Hacer copias automáticas</span>
+                <span>Copias automáticas</span>
                 <Switch
                   checked={backup.enable}
                   onCheckedChange={(v) => setBackup({ ...backup, enable: v })}
-                  label="Hacer copias automáticas"
+                  label="Copias automáticas"
                 />
               </label>
               {backup.enable && (
                 <>
                   <Field
                     label="Contraseña de las copias"
-                    hint="Necesitarás esta contraseña para restaurar una copia. Apúntala en un lugar seguro: no se puede recuperar."
+                    hint="Si la olvidas, no se puede recuperar."
                     error={errors.password}
                   >
                     <Input
@@ -471,29 +325,27 @@ export function Onboarding({ onDone }: { onDone(): void }) {
         },
   }
 
-  const current = content[step]!
-  const last = step === STEPS.length - 1
+  const current = content[step]
+  const last = index === STEPS.length - 1
 
   return (
-    <main className="flex min-h-full justify-center overflow-y-auto px-6 py-12">
-      <div className="w-full max-w-2xl">
-        <ol className="mb-10 flex gap-1.5" aria-label="Progreso del asistente">
+    <main className="flex min-h-full justify-center overflow-y-auto px-5 py-10 sm:px-6 sm:py-12">
+      <div className="w-full max-w-lg">
+        <ol className="mb-10 flex gap-1.5" aria-label="Progreso">
           {STEPS.map((s, i) => (
             <li
               key={s}
-              aria-current={i === step ? 'step' : undefined}
-              className={`h-1.5 flex-1 rounded-full ${i <= step ? 'bg-primary' : 'bg-border'}`}
+              aria-current={i === index ? 'step' : undefined}
+              className={`h-1 flex-1 rounded-full ${i <= index ? 'bg-primary' : 'bg-border'}`}
             >
-              <span className="sr-only">{`Paso ${i + 1}: ${s}`}</span>
+              <span className="sr-only">{`Paso ${i + 1} de ${STEPS.length}`}</span>
             </li>
           ))}
         </ol>
-        <p className="text-muted-foreground text-sm">
-          Paso {step + 1} de {STEPS.length}
-        </p>
-        <h1 className="mt-1 text-xl font-semibold">{current.title}</h1>
-        <p className="text-muted-foreground mt-2 mb-8 max-w-xl">{current.text}</p>
+        <h1 className="text-xl font-semibold">{current.title}</h1>
+        {current.text && <p className="text-muted-foreground mt-1">{current.text}</p>}
         <form
+          className="mt-6"
           onSubmit={(e) => {
             e.preventDefault()
             advance(false)
@@ -503,17 +355,18 @@ export function Onboarding({ onDone }: { onDone(): void }) {
           <div className="mt-10 flex items-center justify-between gap-3">
             <Button
               variant="ghost"
-              onClick={() => setStep(step - 1)}
-              disabled={step === 0 || pending}
+              onClick={() => setIndex(index - 1)}
+              disabled={index === 0 || pending}
+              className={index === 0 ? 'invisible' : undefined}
             >
               Atrás
             </Button>
             <div className="flex gap-2">
-              <Button variant="secondary" onClick={() => advance(true)} loading={pending}>
+              <Button variant="ghost" onClick={() => advance(true)} loading={pending}>
                 Omitir
               </Button>
               <Button type="submit" loading={pending}>
-                {last ? (pending ? 'Preparando…' : 'Empezar a usar Arca') : 'Continuar'}
+                {last ? 'Empezar' : 'Continuar'}
               </Button>
             </div>
           </div>
