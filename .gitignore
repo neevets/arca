@@ -9,3 +9,6 @@ test-results
 coverage
 .vite
 *.tsbuildinfo
+
+# Rust
+/target/

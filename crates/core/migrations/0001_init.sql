@@ -10,7 +10,7 @@ CREATE TABLE `accounts` (
 	CONSTRAINT "accounts_type_ck" CHECK("accounts"."type" IN ('checking','cash','savings','deposit','other')),
 	CONSTRAINT "accounts_name_ck" CHECK(length(trim("accounts"."name")) > 0)
 );
---> statement-breakpoint
+
 CREATE TABLE `attachments` (
 	`id` integer PRIMARY KEY AUTOINCREMENT NOT NULL,
 	`transaction_id` integer NOT NULL,
@@ -21,8 +21,8 @@ CREATE TABLE `attachments` (
 	`created_at` text DEFAULT (strftime('%Y-%m-%dT%H:%M:%fZ', 'now')) NOT NULL,
 	FOREIGN KEY (`transaction_id`) REFERENCES `transactions`(`id`) ON UPDATE no action ON DELETE cascade
 );
---> statement-breakpoint
-CREATE INDEX `attachments_transaction_idx` ON `attachments` (`transaction_id`);--> statement-breakpoint
+
+CREATE INDEX `attachments_transaction_idx` ON `attachments` (`transaction_id`);
 CREATE TABLE `budgets` (
 	`id` integer PRIMARY KEY AUTOINCREMENT NOT NULL,
 	`category_id` integer NOT NULL,
@@ -31,8 +31,8 @@ CREATE TABLE `budgets` (
 	FOREIGN KEY (`category_id`) REFERENCES `categories`(`id`) ON UPDATE no action ON DELETE cascade,
 	CONSTRAINT "budgets_amount_ck" CHECK("budgets"."amount_cents" IS NULL OR "budgets"."amount_cents" >= 0)
 );
---> statement-breakpoint
-CREATE UNIQUE INDEX `budgets_category_month_uq` ON `budgets` (`category_id`,`month`);--> statement-breakpoint
+
+CREATE UNIQUE INDEX `budgets_category_month_uq` ON `budgets` (`category_id`,`month`);
 CREATE TABLE `categories` (
 	`id` integer PRIMARY KEY AUTOINCREMENT NOT NULL,
 	`name` text NOT NULL,
@@ -47,9 +47,9 @@ CREATE TABLE `categories` (
 	FOREIGN KEY (`parent_id`) REFERENCES `categories`(`id`) ON UPDATE no action ON DELETE restrict,
 	CONSTRAINT "categories_kind_ck" CHECK("categories"."kind" IN ('income','expense'))
 );
---> statement-breakpoint
-CREATE UNIQUE INDEX `categories_system_key_uq` ON `categories` (`system_key`);--> statement-breakpoint
-CREATE INDEX `categories_parent_idx` ON `categories` (`parent_id`);--> statement-breakpoint
+
+CREATE UNIQUE INDEX `categories_system_key_uq` ON `categories` (`system_key`);
+CREATE INDEX `categories_parent_idx` ON `categories` (`parent_id`);
 CREATE TABLE `debt_payments` (
 	`id` integer PRIMARY KEY AUTOINCREMENT NOT NULL,
 	`debt_id` integer NOT NULL,
@@ -64,8 +64,8 @@ CREATE TABLE `debt_payments` (
 	CONSTRAINT "debt_payments_amount_ck" CHECK("debt_payments"."amount_cents" > 0),
 	CONSTRAINT "debt_payments_split_ck" CHECK("debt_payments"."principal_cents" >= 0 AND "debt_payments"."interest_cents" >= 0 AND "debt_payments"."principal_cents" + "debt_payments"."interest_cents" = "debt_payments"."amount_cents")
 );
---> statement-breakpoint
-CREATE INDEX `debt_payments_debt_idx` ON `debt_payments` (`debt_id`,`date`);--> statement-breakpoint
+
+CREATE INDEX `debt_payments_debt_idx` ON `debt_payments` (`debt_id`,`date`);
 CREATE TABLE `debts` (
 	`id` integer PRIMARY KEY AUTOINCREMENT NOT NULL,
 	`name` text NOT NULL,
@@ -87,7 +87,7 @@ CREATE TABLE `debts` (
 	CONSTRAINT "debts_payment_ck" CHECK("debts"."monthly_payment_cents" >= 0),
 	CONSTRAINT "debts_due_day_ck" CHECK("debts"."due_day" BETWEEN 1 AND 31)
 );
---> statement-breakpoint
+
 CREATE TABLE `pot_movements` (
 	`id` integer PRIMARY KEY AUTOINCREMENT NOT NULL,
 	`pot_id` integer NOT NULL,
@@ -98,8 +98,8 @@ CREATE TABLE `pot_movements` (
 	FOREIGN KEY (`pot_id`) REFERENCES `pots`(`id`) ON UPDATE no action ON DELETE cascade,
 	CONSTRAINT "pot_movements_amount_ck" CHECK("pot_movements"."amount_cents" <> 0)
 );
---> statement-breakpoint
-CREATE INDEX `pot_movements_pot_idx` ON `pot_movements` (`pot_id`,`date`);--> statement-breakpoint
+
+CREATE INDEX `pot_movements_pot_idx` ON `pot_movements` (`pot_id`,`date`);
 CREATE TABLE `pots` (
 	`id` integer PRIMARY KEY AUTOINCREMENT NOT NULL,
 	`kind` text NOT NULL,
@@ -117,8 +117,8 @@ CREATE TABLE `pots` (
 	CONSTRAINT "pots_kind_ck" CHECK("pots"."kind" IN ('emergency','goal')),
 	CONSTRAINT "pots_target_ck" CHECK("pots"."target_cents" IS NULL OR "pots"."target_cents" > 0)
 );
---> statement-breakpoint
-CREATE UNIQUE INDEX `pots_single_emergency_uq` ON `pots` (`kind`) WHERE "pots"."kind" = 'emergency';--> statement-breakpoint
+
+CREATE UNIQUE INDEX `pots_single_emergency_uq` ON `pots` (`kind`) WHERE "pots"."kind" = 'emergency';
 CREATE TABLE `recurring_items` (
 	`id` integer PRIMARY KEY AUTOINCREMENT NOT NULL,
 	`name` text NOT NULL,
@@ -144,13 +144,13 @@ CREATE TABLE `recurring_items` (
 	CONSTRAINT "recurring_kind_ck" CHECK("recurring_items"."kind" IN ('income','expense')),
 	CONSTRAINT "recurring_frequency_ck" CHECK("recurring_items"."frequency" IN ('weekly','monthly','quarterly','yearly'))
 );
---> statement-breakpoint
-CREATE INDEX `recurring_next_due_idx` ON `recurring_items` (`next_due_date`);--> statement-breakpoint
+
+CREATE INDEX `recurring_next_due_idx` ON `recurring_items` (`next_due_date`);
 CREATE TABLE `settings` (
 	`key` text PRIMARY KEY NOT NULL,
 	`value` text NOT NULL
 );
---> statement-breakpoint
+
 CREATE TABLE `transactions` (
 	`id` integer PRIMARY KEY AUTOINCREMENT NOT NULL,
 	`account_id` integer NOT NULL,
@@ -174,8 +174,8 @@ CREATE TABLE `transactions` (
        OR ("transactions"."kind" = 'adjustment' AND "transactions"."amount_cents" <> 0 AND "transactions"."adjustment_reason" IS NOT NULL)
        OR ("transactions"."kind" = 'opening'))
 );
---> statement-breakpoint
-CREATE INDEX `transactions_account_date_idx` ON `transactions` (`account_id`,`date`);--> statement-breakpoint
-CREATE INDEX `transactions_date_idx` ON `transactions` (`date`);--> statement-breakpoint
-CREATE INDEX `transactions_category_idx` ON `transactions` (`category_id`);--> statement-breakpoint
+
+CREATE INDEX `transactions_account_date_idx` ON `transactions` (`account_id`,`date`);
+CREATE INDEX `transactions_date_idx` ON `transactions` (`date`);
+CREATE INDEX `transactions_category_idx` ON `transactions` (`category_id`);
 CREATE INDEX `transactions_transfer_idx` ON `transactions` (`transfer_id`);
