@@ -1,0 +1,90 @@
+import { create } from 'zustand'
+
+export type Page =
+  | 'dashboard'
+  | 'transactions'
+  | 'accounts'
+  | 'budgets'
+  | 'emergency'
+  | 'goals'
+  | 'bills'
+  | 'debts'
+  | 'reports'
+  | 'settings'
+
+export type Theme = 'light' | 'dark' | 'system'
+export type QuickAddKind = 'expense' | 'income' | 'transfer'
+
+export interface Toast {
+  id: number
+  message: string
+  tone: 'success' | 'error' | 'warning'
+}
+
+interface UiState {
+  page: Page
+  /** Filtro inicial al saltar a Movimientos desde otra pantalla. */
+  transactionsAccountId: number | null
+  revision: number
+  /** Cambia cuando hay que recargar el estado de sesión (PIN, nombre, moneda). */
+  sessionRevision: number
+  sidebarCollapsed: boolean
+  theme: Theme
+  quickAdd: QuickAddKind | null
+  toasts: Toast[]
+  locked: boolean
+  currency: string
+  navigate(page: Page, opts?: { accountId?: number | null }): void
+  invalidate(): void
+  refreshSession(): void
+  toggleSidebar(): void
+  setTheme(theme: Theme): void
+  openQuickAdd(kind: QuickAddKind): void
+  closeQuickAdd(): void
+  toast(message: string, tone?: Toast['tone']): void
+  dismissToast(id: number): void
+  setLocked(locked: boolean): void
+  setCurrency(currency: string): void
+}
+
+const stored = <T extends string>(key: string, fallback: T, allowed: readonly T[]): T => {
+  const v = localStorage.getItem(key)
+  return v && (allowed as readonly string[]).includes(v) ? (v as T) : fallback
+}
+
+let toastId = 0
+
+export const useUi = create<UiState>((set, get) => ({
+  page: 'dashboard',
+  transactionsAccountId: null,
+  revision: 0,
+  sessionRevision: 0,
+  sidebarCollapsed: localStorage.getItem('arca.sidebar') === 'collapsed',
+  theme: stored<Theme>('arca.theme', 'system', ['light', 'dark', 'system']),
+  quickAdd: null,
+  toasts: [],
+  locked: false,
+  currency: 'EUR',
+  navigate: (page, opts) => set({ page, transactionsAccountId: opts?.accountId ?? null }),
+  invalidate: () => set({ revision: get().revision + 1 }),
+  refreshSession: () => set({ sessionRevision: get().sessionRevision + 1 }),
+  toggleSidebar: () => {
+    const sidebarCollapsed = !get().sidebarCollapsed
+    localStorage.setItem('arca.sidebar', sidebarCollapsed ? 'collapsed' : 'expanded')
+    set({ sidebarCollapsed })
+  },
+  setTheme: (theme) => {
+    localStorage.setItem('arca.theme', theme)
+    set({ theme })
+  },
+  openQuickAdd: (quickAdd) => set({ quickAdd }),
+  closeQuickAdd: () => set({ quickAdd: null }),
+  toast: (message, tone = 'success') => {
+    const id = ++toastId
+    set({ toasts: [...get().toasts, { id, message, tone }] })
+    setTimeout(() => get().dismissToast(id), tone === 'error' ? 7000 : 4500)
+  },
+  dismissToast: (id) => set({ toasts: get().toasts.filter((t) => t.id !== id) }),
+  setLocked: (locked) => set({ locked }),
+  setCurrency: (currency) => set({ currency }),
+}))

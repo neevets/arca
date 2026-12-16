@@ -38,7 +38,9 @@ export default tseslint.config(
     plugins: { 'react-hooks': reactHooks, 'react-refresh': reactRefresh },
     rules: {
       ...reactHooks.configs.recommended.rules,
-      'react-refresh/only-export-components': ['warn', { allowConstantExport: true }],
+      // Solo afecta a la recarga en caliente en desarrollo; los componentes comparten
+      // archivo con sus hooks y constantes a propósito.
+      'react-refresh/only-export-components': 'off',
     },
   },
 )

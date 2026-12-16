@@ -8,9 +8,7 @@ export type DebtPaymentRow = typeof debtPayments.$inferSelect
 export class DebtsRepository {
   constructor(private readonly ctx: Ctx) {}
 
-  list(
-    includeArchived = false,
-  ): (DebtRow & {
+  list(includeArchived = false): (DebtRow & {
     paidPrincipalCents: number
     paidInterestCents: number
     lastPaymentDate: string | null

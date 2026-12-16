@@ -38,7 +38,7 @@ describe('parseMoney', () => {
 
 describe('formatMoney', () => {
   it('formatea en es-ES con euro', () => {
-    expect(formatMoney(123456).replace(/\u00a0/g, ' ')).toBe('1234,56 €')
+    expect(formatMoney(123456).replace(/\u00a0/g, ' ')).toBe('1.234,56 €')
     expect(formatMoney(12345678).replace(/\u00a0/g, ' ')).toBe('123.456,78 €')
     expect(formatMoney(-500).replace(/\u00a0/g, ' ')).toBe('-5,00 €')
   })

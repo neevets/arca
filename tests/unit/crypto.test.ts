@@ -16,10 +16,10 @@ const FAST = { N: 2 ** 12, r: 8, p: 1 }
 const meta = { appVersion: '0.1.0', schemaVersion: 1, createdAt: '2024-01-01T00:00:00Z' }
 
 const fakeOs = (available = true): OsProtector => ({
-  isAvailable: () => available,
+  isAvailable: async () => available,
   backend: () => 'test',
-  encrypt: (b) => Buffer.from([...b].map((x) => x ^ 0xaa)),
-  decrypt: (b) => Buffer.from([...b].map((x) => x ^ 0xaa)),
+  encrypt: async (b) => Buffer.from([...b].map((x) => x ^ 0xaa)),
+  decrypt: async (b) => Buffer.from([...b].map((x) => x ^ 0xaa)),
 })
 
 describe('keystore', () => {
@@ -41,10 +41,10 @@ describe('keystore', () => {
 
   it('usa la protección del sistema si está disponible y si no, modo sin protección', async () => {
     const key = newDataKey()
-    const os = wrapWithOs(key, fakeOs(true))
+    const os = await wrapWithOs(key, fakeOs(true))
     expect(os.mode).toBe('os')
     expect(await unwrapKey(os, fakeOs(true))).toEqual(key)
-    const none = wrapWithOs(key, fakeOs(false))
+    const none = await wrapWithOs(key, fakeOs(false))
     expect(none.mode).toBe('none')
     expect(await unwrapKey(none, fakeOs(false))).toEqual(key)
   })

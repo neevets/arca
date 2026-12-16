@@ -5,11 +5,14 @@ import { BudgetsRepository } from './modules/budgets/repository'
 import { BudgetsService } from './modules/budgets/service'
 import { CategoriesRepository } from './modules/categories/repository'
 import { CategoriesService } from './modules/categories/service'
+import { AttachmentsService } from './modules/attachments/service'
+import { CsvService } from './modules/csv/service'
 import { DashboardService } from './modules/dashboard/service'
 import { DebtsRepository } from './modules/debts/repository'
 import { DebtsService } from './modules/debts/service'
 import { PotsRepository } from './modules/pots/repository'
 import { PotsService } from './modules/pots/service'
+import { ReportsService } from './modules/reports/service'
 import { RecurringRepository } from './modules/recurring/repository'
 import { RecurringService } from './modules/recurring/service'
 import { SettingsRepository } from './modules/settings/repository'
@@ -56,6 +59,9 @@ export function createServices(ctx: Ctx) {
     debts,
     debtsRepo,
   )
+  const reports = new ReportsService(transactionsRepo, categories, dashboard)
+  const csv = new CsvService(ctx, transactions, transactionsRepo, accounts, categories)
+  const attachments = new AttachmentsService(ctx)
 
   return {
     ctx,
@@ -75,6 +81,9 @@ export function createServices(ctx: Ctx) {
     recurring,
     debts,
     dashboard,
+    reports,
+    csv,
+    attachments,
   }
 }
 

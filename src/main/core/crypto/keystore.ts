@@ -24,11 +24,11 @@ export type KeyProtection = 'os' | 'password' | 'none'
 
 /** Abstracción de Electron safeStorage para poder probarla sin Electron. */
 export interface OsProtector {
-  isAvailable(): boolean
+  isAvailable(): Promise<boolean>
   /** Nombre del mecanismo; en Linux "basic_text" indica protección débil. */
   backend(): string
-  encrypt(plain: Buffer): Buffer
-  decrypt(cipher: Buffer): Buffer
+  encrypt(plain: Buffer): Promise<Buffer>
+  decrypt(cipher: Buffer): Promise<Buffer>
 }
 
 const b64 = z.string().min(1)
@@ -61,11 +61,11 @@ export function writeKeystore(path: string, ks: KeystoreFile): void {
   renameSync(tmp, path)
 }
 
-export function wrapWithOs(key: Buffer, protector: OsProtector): KeystoreFile {
-  if (!protector.isAvailable()) {
+export async function wrapWithOs(key: Buffer, protector: OsProtector): Promise<KeystoreFile> {
+  if (!(await protector.isAvailable())) {
     return { version: 1, mode: 'none', key: key.toString('base64') }
   }
-  return { version: 1, mode: 'os', wrapped: protector.encrypt(key).toString('base64') }
+  return { version: 1, mode: 'os', wrapped: (await protector.encrypt(key)).toString('base64') }
 }
 
 export async function wrapWithPassword(
@@ -96,7 +96,7 @@ export async function unwrapKey(
     case 'none':
       return Buffer.from(ks.key, 'base64')
     case 'os':
-      if (!protector.isAvailable()) {
+      if (!(await protector.isAvailable())) {
         throw new AppError(
           'INTERNAL',
           'El sistema no permite descifrar la clave de tus datos. Restaura una copia de seguridad.',

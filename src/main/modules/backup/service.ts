@@ -182,7 +182,7 @@ export class BackupService {
    * es de una versión anterior) y después se sustituye todo en una única transacción:
    * si algo falla, los datos actuales quedan intactos.
    */
-  async restore(file: Buffer, password: string): Promise<void> {
+  async restore(file: Buffer, password: string, beforeApply?: () => Promise<void>): Promise<void> {
     const { payload } = await decryptBackup(file, password)
     let dump: z.infer<typeof dumpSchema>
     try {
@@ -206,6 +206,9 @@ export class BackupService {
           insertRows(staging, table, (dump.tables[table] ?? []).map(decodeRow))
       })()
       migrate(staging)
+      // Punto de no retorno: la copia es válida. Se ejecuta el gancho (p. ej. copia de seguridad
+      // del estado actual) y solo si tiene éxito se sustituyen los datos.
+      if (beforeApply) await beforeApply()
       const live = this.ctx.sqlite
       const preserved = live
         .prepare(

@@ -87,6 +87,8 @@ function formatter(currency: string, signDisplay: 'auto' | 'exceptZero'): Intl.N
       currency,
       minimumFractionDigits: 2,
       maximumFractionDigits: 2,
+      // es-ES no agrupa los números de 4 cifras ("1234 €"); en importes es más legible "1.234 €".
+      useGrouping: 'always',
       signDisplay,
     })
     formatters.set(key, f)
