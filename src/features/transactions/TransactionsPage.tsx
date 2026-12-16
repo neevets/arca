@@ -28,11 +28,12 @@ import { CategoryIcon } from '@/components/visuals'
 import { call } from '@/lib/api'
 import { categoryOptions, useAccounts, useCategories } from '@/lib/data'
 import { useMoney } from '@/lib/format'
-import { useMutation, useQuery } from '@/lib/hooks'
+import { pause, useMutation, useQuery } from '@/lib/hooks'
 import { ADJUSTMENT_LABEL, KIND_LABEL } from '@/lib/labels'
 import { useUi } from '@/lib/store'
 import { cn } from '@/lib/utils'
 import { CsvImportDialog } from './CsvImportDialog'
+import { announceDeleted, canRestore, savedKey } from './feedback'
 import { TransactionDialog } from './TransactionDialog'
 
 const PAGE = 100
@@ -76,6 +77,9 @@ function toFilters(f: FilterState): Omit<TransactionFilters, 'limit' | 'offset'>
   }
 }
 
+/** Length of a deleted row's fold-out (styles.css, row-out). */
+const ROW_OUT_MS = 240
+
 export function TransactionsPage() {
   const initialAccount = useUi((s) => s.transactionsAccountId)
   const openQuickAdd = useUi((s) => s.openQuickAdd)
@@ -92,7 +96,10 @@ export function TransactionsPage() {
   const accounts = useAccounts(true)
   const categories = useCategories()
   const fmt = useMoney()
-  const { run } = useMutation()
+  const { run, attempt } = useMutation()
+  const saved = useUi((s) => s.saved)
+  // Rows folding away while their delete runs.
+  const [removing, setRemoving] = useState<string | null>(null)
 
   // The search applies once typing stops.
   useEffect(() => {
@@ -128,10 +135,21 @@ export function TransactionsPage() {
       message:
         t.kind === 'transfer'
           ? 'Se eliminarán las dos partes de la transferencia y los saldos de ambas cuentas se recalcularán.'
-          : 'El saldo de la cuenta se recalculará. Esta acción no se puede deshacer.',
+          : canRestore(t)
+            ? 'El saldo de la cuenta se recalculará.'
+            : t.attachmentCount > 0
+              ? 'El saldo de la cuenta se recalculará y sus adjuntos se borrarán. Esta acción no se puede deshacer.'
+              : 'El saldo de la cuenta se recalculará. Esta acción no se puede deshacer.',
       confirmLabel: 'Eliminar',
     })
-    if (ok) await run(() => call('transactions.delete', { id: t.id }), 'Movimiento eliminado')
+    if (!ok) return
+    setRemoving(savedKey(t))
+    const done = await attempt(() =>
+      Promise.all([call('transactions.delete', { id: t.id }), pause(ROW_OUT_MS)]),
+    )
+    // On success the row stays folded until the list reloads without it.
+    if (done) announceDeleted(t)
+    else setRemoving(null)
   }
 
   const exportCsv = async () => {
@@ -319,7 +337,9 @@ export function TransactionsPage() {
               }
             />
           ) : (
-            <div className="bg-surface rounded-xl border">
+            // overflow-x-clip keeps a row folding away inside the border without breaking
+            // the sticky day headers, as overflow-hidden would.
+            <div className="bg-surface overflow-x-clip rounded-xl border">
               {groups.map(([date, items]) => (
                 <section key={date} aria-label={formatLongDate(date)} className="group">
                   <h2 className="bg-surface-muted/90 text-muted-foreground sticky top-0 z-10 border-y px-5 py-1.5 text-[0.8125rem] font-medium backdrop-blur group-first:rounded-t-xl group-first:border-t-0">
@@ -328,7 +348,10 @@ export function TransactionsPage() {
                   <ul className="divide-y">
                     {items.map((t) => (
                       <TransactionRow
-                        key={t.id}
+                        // A new key on save replays the row's glow.
+                        key={saved?.key === savedKey(t) ? `${t.id}:${saved.token}` : t.id}
+                        glow={saved?.key === savedKey(t)}
+                        leaving={removing === savedKey(t)}
                         t={t}
                         onEdit={() => setEditing(t)}
                         onDelete={() => remove(t)}
@@ -361,10 +384,16 @@ export function TransactionsPage() {
 
 function TransactionRow({
   t,
+  glow,
+  leaving,
   onEdit,
   onDelete,
 }: {
   t: TransactionDTO
+  /** Just saved: rises in and glows once in the brand color. */
+  glow: boolean
+  /** Being deleted: folds away. */
+  leaving: boolean
   onEdit(): void
   onDelete(): void
 }) {
@@ -387,7 +416,13 @@ function TransactionRow({
   const KindIcon = t.kind === 'transfer' ? ArrowLeftRight : t.kind === 'opening' ? Flag : Scale
 
   return (
-    <li className="group flex items-center gap-3 px-5 py-3">
+    <li
+      className={cn(
+        'group flex items-center gap-3 px-5 py-3',
+        glow && 'animate-row-in',
+        leaving && 'animate-row-out pointer-events-none overflow-hidden',
+      )}
+    >
       {t.kind === 'income' || t.kind === 'expense' ? (
         <CategoryIcon icon={t.categoryIcon} color={t.categoryColor} />
       ) : (

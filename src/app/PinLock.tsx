@@ -54,7 +54,8 @@ export function PinLock({ userName, onUnlocked }: { userName: string; onUnlocked
           type="submit"
           size="lg"
           className="mt-4 w-full"
-          disabled={pending || pin.length < 4}
+          loading={pending}
+          disabled={pin.length < 4}
         >
           Desbloquear
         </Button>

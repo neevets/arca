@@ -200,7 +200,7 @@ function PasswordDialog({
           <Button variant="secondary" onClick={onClose}>
             Cancelar
           </Button>
-          <Button type="submit" disabled={pending}>
+          <Button type="submit" loading={pending}>
             Guardar contraseña
           </Button>
         </div>
@@ -245,7 +245,7 @@ function RemovePasswordDialog({ onClose }: { onClose(): void }) {
           <Button variant="secondary" onClick={onClose}>
             Cancelar
           </Button>
-          <Button type="submit" variant="danger" disabled={pending || !current}>
+          <Button type="submit" variant="danger" loading={pending} disabled={!current}>
             Quitar contraseña
           </Button>
         </div>
@@ -299,7 +299,7 @@ function PinDialog({ onClose }: { onClose(): void }) {
           <Button variant="secondary" onClick={onClose}>
             Cancelar
           </Button>
-          <Button type="submit" disabled={pending}>
+          <Button type="submit" loading={pending}>
             Guardar PIN
           </Button>
         </div>

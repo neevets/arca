@@ -5,6 +5,7 @@ import { formatDate, formatPercent } from '@shared/format'
 import { Button } from '@/components/ui/button'
 import { Badge, Progress } from '@/components/ui/misc'
 import { FlowsChart, NetWorthChart } from '@/components/charts'
+import { TweenedMoney } from '@/components/money'
 import {
   CategoryBars,
   EmptyState,
@@ -62,7 +63,7 @@ export function DashboardPage() {
             data.availableCents < 0 && 'text-danger',
           )}
         >
-          {fmt(data.availableCents)}
+          <TweenedMoney cents={data.availableCents} />
         </p>
         <p className="num text-muted-foreground mt-3 text-sm">
           {data.reservedCents > 0 ? (

@@ -44,7 +44,7 @@ export function Unlock({ onUnlocked }: { onUnlocked(): void }) {
             autoComplete="current-password"
           />
         </Field>
-        <Button type="submit" size="lg" className="mt-5 w-full" disabled={pending}>
+        <Button type="submit" size="lg" className="mt-5 w-full" loading={pending}>
           {pending ? 'Descifrando…' : 'Abrir'}
         </Button>
       </form>

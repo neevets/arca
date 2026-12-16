@@ -11,7 +11,7 @@ import { Badge, RowMenu, Segmented, Switch } from '@/components/ui/misc'
 import { IconPicker } from '@/components/pickers'
 import { CategoryIcon } from '@/components/visuals'
 import { call } from '@/lib/api'
-import { useMutation, useQuery } from '@/lib/hooks'
+import { undoAction, useMutation, useQuery } from '@/lib/hooks'
 import { cn } from '@/lib/utils'
 
 export function CategoriesSection() {
@@ -73,8 +73,16 @@ export function CategoriesSection() {
           {
             label: c.archived ? 'Recuperar' : 'Archivar',
             onSelect: () =>
-              void attempt(() =>
-                call('categories.setArchived', { id: c.id, archived: !c.archived }),
+              void attempt(
+                () => call('categories.setArchived', { id: c.id, archived: !c.archived }),
+                {
+                  message: c.archived ? 'Categoría recuperada' : 'Categoría archivada',
+                  detail: c.name,
+                  action: undoAction(
+                    () => call('categories.setArchived', { id: c.id, archived: c.archived }),
+                    { done: 'Cambio deshecho' },
+                  ),
+                },
               ),
           },
           { label: 'Eliminar', danger: true, onSelect: () => void remove(c) },
@@ -227,7 +235,7 @@ function CategoryDialog({
           <Button variant="secondary" onClick={onClose}>
             Cancelar
           </Button>
-          <Button type="submit" disabled={pending}>
+          <Button type="submit" loading={pending}>
             {category ? 'Guardar cambios' : 'Crear'}
           </Button>
         </div>

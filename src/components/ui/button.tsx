@@ -1,10 +1,11 @@
 import { cva, type VariantProps } from 'class-variance-authority'
+import { Loader2 } from 'lucide-react'
 import { Slot } from 'radix-ui'
 import { forwardRef, type ButtonHTMLAttributes } from 'react'
 import { cn } from '@/lib/utils'
 
 export const buttonVariants = cva(
-  'inline-flex shrink-0 items-center justify-center gap-2 rounded-md font-medium whitespace-nowrap transition-colors disabled:pointer-events-none disabled:opacity-50 [&_svg]:size-[1.15em] [&_svg]:shrink-0',
+  'inline-flex shrink-0 items-center justify-center gap-2 rounded-md font-medium whitespace-nowrap transition-[color,background-color,border-color,opacity,scale] duration-150 active:scale-[0.97] disabled:pointer-events-none disabled:opacity-50 aria-busy:disabled:opacity-100 [&_svg]:size-[1.15em] [&_svg]:shrink-0',
   {
     variants: {
       variant: {
@@ -29,18 +30,40 @@ export const buttonVariants = cva(
 export interface ButtonProps
   extends ButtonHTMLAttributes<HTMLButtonElement>, VariantProps<typeof buttonVariants> {
   asChild?: boolean
+  /**
+   * The action is running: the button stops taking clicks and, if it takes more than a
+   * moment, shows a spinner (quick saves don't flash one).
+   */
+  loading?: boolean
 }
 
 export const Button = forwardRef<HTMLButtonElement, ButtonProps>(
-  ({ className, variant, size, asChild = false, type = 'button', ...props }, ref) => {
-    const Comp = asChild ? Slot.Root : 'button'
+  (
+    { className, variant, size, asChild = false, loading = false, type = 'button', ...props },
+    ref,
+  ) => {
+    if (asChild) {
+      return (
+        <Slot.Root
+          ref={ref}
+          className={cn(buttonVariants({ variant, size }), className)}
+          {...props}
+        />
+      )
+    }
+    const { children, disabled, ...rest } = props
     return (
-      <Comp
+      <button
         ref={ref}
         type={type}
+        disabled={disabled || loading}
+        aria-busy={loading || undefined}
         className={cn(buttonVariants({ variant, size }), className)}
-        {...props}
-      />
+        {...rest}
+      >
+        {loading && <Loader2 aria-hidden className="animate-delayed-spin" />}
+        {children}
+      </button>
     )
   },
 )

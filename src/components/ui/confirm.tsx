@@ -39,8 +39,8 @@ export function ConfirmHost() {
   return (
     <A.Root open={request !== null} onOpenChange={(open) => !open && close(false)}>
       <A.Portal>
-        <A.Overlay className="fixed inset-0 z-50 bg-black/40" />
-        <A.Content className="bg-surface fixed top-1/2 left-1/2 z-50 w-[calc(100vw-2rem)] max-w-md -translate-x-1/2 -translate-y-1/2 rounded-xl border p-6 shadow-2xl">
+        <A.Overlay className="animate-fade-in fixed inset-0 z-50 bg-black/40" />
+        <A.Content className="bg-surface animate-pop-in fixed top-1/2 left-1/2 z-50 w-[calc(100vw-2rem)] max-w-md -translate-x-1/2 -translate-y-1/2 rounded-xl border p-6 shadow-2xl">
           <A.Title className="text-lg font-semibold">{request?.title}</A.Title>
           <A.Description className="text-muted-foreground mt-2 text-base">
             {request?.message}

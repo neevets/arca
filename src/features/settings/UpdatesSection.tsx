@@ -60,7 +60,7 @@ export function UpdatesSection() {
       </label>
       <div className="flex flex-wrap items-center gap-4">
         {update?.state === 'ready' ? (
-          <Button onClick={() => void act(installUpdate)} disabled={pending}>
+          <Button onClick={() => void act(installUpdate)} loading={pending}>
             Reiniciar y actualizar
           </Button>
         ) : (

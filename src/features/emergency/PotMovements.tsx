@@ -134,7 +134,7 @@ export function PotMovementDialog({
           <Button variant="secondary" onClick={onClose}>
             Cancelar
           </Button>
-          <Button type="submit" disabled={pending}>
+          <Button type="submit" loading={pending}>
             {direction === 'in' ? 'Apartar' : 'Retirar'}
           </Button>
         </div>

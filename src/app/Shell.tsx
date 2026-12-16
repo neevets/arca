@@ -240,7 +240,7 @@ export function Shell({
 
       <main className="print-full bg-background min-h-0 min-w-0 flex-1 overflow-y-auto">
         <div
-          className="print-full mx-auto max-w-[1040px] px-4 pt-5 pb-28 md:px-12 md:py-10"
+          className="print-full animate-page-in mx-auto max-w-[1040px] px-4 pt-5 pb-28 md:px-12 md:py-10"
           key={page}
         >
           {PAGES[page]()}

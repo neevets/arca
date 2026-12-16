@@ -1,6 +1,9 @@
 import { useCallback, useEffect, useRef, useState } from 'react'
 import { ApiError, errorMessage } from './api'
-import { useUi } from './store'
+import { useUi, type ToastAction, type ToastOptions } from './store'
+
+/** What to say when a change works: a message, or a message with a detail or a button. */
+export type Feedback = string | ({ message: string } & ToastOptions)
 
 export interface QueryState<T> {
   data: T | undefined
@@ -54,6 +57,34 @@ export function useQuery<T>(key: string, fetcher: () => Promise<T>): QueryState<
 }
 
 /**
+ * A "Deshacer" button for a toast. It runs after the screen that made the change may
+ * have closed, so it talks to the store directly instead of through a component.
+ */
+export function undoAction<T>(
+  op: () => Promise<T>,
+  opts: { done: string; savedKey?: (result: T) => string | null },
+): ToastAction {
+  return {
+    label: 'Deshacer',
+    run: async () => {
+      const ui = useUi.getState()
+      try {
+        const result = await op()
+        ui.invalidate()
+        const key = opts.savedKey?.(result)
+        if (key) ui.markSaved(key)
+        ui.toast(opts.done)
+      } catch (err) {
+        ui.toast(errorMessage(err), 'error')
+      }
+    },
+  }
+}
+
+/** Waits so an exit animation can play while the engine does its work. */
+export const pause = (ms: number) => new Promise<void>((resolve) => setTimeout(resolve, ms))
+
+/**
  * Runs an operation that changes data: invalidates the cache when done and shows
  * the error in a toast if it fails. Returns undefined on error.
  */
@@ -63,12 +94,13 @@ export function useMutation() {
   const [pending, setPending] = useState(false)
 
   const run = useCallback(
-    async <T>(op: () => Promise<T>, successMessage?: string): Promise<T | undefined> => {
+    async <T>(op: () => Promise<T>, success?: Feedback): Promise<T | undefined> => {
       setPending(true)
       try {
         const result = await op()
         invalidate()
-        if (successMessage) toast(successMessage)
+        if (typeof success === 'string') toast(success)
+        else if (success) toast(success.message, 'success', success)
         return result
       } catch (err) {
         toast(errorMessage(err), 'error')
@@ -82,12 +114,12 @@ export function useMutation() {
 
   /** Like run, but tells whether the operation succeeded (for channels without a result). */
   const attempt = useCallback(
-    async (op: () => Promise<unknown>, successMessage?: string): Promise<boolean> => {
+    async (op: () => Promise<unknown>, success?: Feedback): Promise<boolean> => {
       let ok = false
       await run(async () => {
         await op()
         ok = true
-      }, successMessage)
+      }, success)
       return ok
     },
     [run],

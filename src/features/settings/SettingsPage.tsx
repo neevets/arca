@@ -140,7 +140,11 @@ function ProfileForm({ userName, currency }: { userName: string; currency: strin
         </Select>
       </Field>
       <div className="sm:col-span-2">
-        <Button type="submit" disabled={pending || (name.trim() === userName && cur === currency)}>
+        <Button
+          type="submit"
+          loading={pending}
+          disabled={name.trim() === userName && cur === currency}
+        >
           Guardar perfil
         </Button>
       </div>

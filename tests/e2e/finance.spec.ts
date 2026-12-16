@@ -58,6 +58,45 @@ test('quick expense from the keyboard, search, edit and delete', async ({ ctx: {
   await expect(win.getByText('No hay movimientos con estos filtros')).toBeVisible()
 })
 
+test('saving, editing and deleting a movement can be undone from its toast', async ({
+  ctx: { win },
+}) => {
+  await setup(win)
+  const hero = win.getByRole('region', { name: 'Disponible para gastar' })
+  const toast = (text: string) => win.getByRole('status').filter({ hasText: text })
+
+  // A new expense says what was saved, and "Deshacer" deletes it again.
+  await quickAdd(win, { amount: '42,15', category: 'Alimentación', description: 'Supermercado' })
+  await expect(toast('Gasto guardado')).toContainText(eur('42,15 €, Supermercado, Banco'))
+  await expect(hero).toContainText(eur('2.057,85 €'))
+  await toast('Gasto guardado').getByRole('button', { name: 'Deshacer' }).click()
+  await expect(toast('Movimiento deshecho')).toBeVisible()
+  await expect(hero).toContainText(eur('2.100,00 €'))
+
+  // An edit can be taken back to the previous amount.
+  await quickAdd(win, { amount: '42,15', category: 'Alimentación', description: 'Supermercado' })
+  await nav(win, 'Movimientos')
+  const row = win.locator('li').filter({ hasText: 'Supermercado' })
+  await row.getByText('Supermercado', { exact: true }).click()
+  const edit = win.getByRole('dialog', { name: 'Editar gasto' })
+  await edit.getByLabel('Importe').fill('50')
+  await edit.getByRole('button', { name: 'Guardar cambios' }).click()
+  await expect(row).toContainText(eur('-50,00 €'))
+  await toast('Movimiento actualizado').getByRole('button', { name: 'Deshacer' }).click()
+  await expect(toast('Cambios deshechos')).toBeVisible()
+  await expect(row).toContainText(eur('-42,15 €'))
+
+  // A deleted movement folds away and comes back with "Deshacer".
+  await win.getByRole('button', { name: 'Acciones de Supermercado' }).click()
+  await win.getByRole('menuitem', { name: 'Eliminar' }).click()
+  await expect(win.getByRole('alertdialog')).not.toContainText('no se puede deshacer')
+  await win.getByRole('alertdialog').getByRole('button', { name: 'Eliminar' }).click()
+  await expect(row).toHaveCount(0)
+  await toast('Movimiento eliminado').getByRole('button', { name: 'Deshacer' }).click()
+  await expect(toast('Movimiento recuperado')).toBeVisible()
+  await expect(row).toContainText(eur('-42,15 €'))
+})
+
 test('a transfer moves money without counting as income or expense', async ({ ctx: { win } }) => {
   await setup(win)
   await win.keyboard.press('t')

@@ -92,7 +92,7 @@ export function CsvImportDialog({ onClose }: { onClose(): void }) {
             <Button variant="secondary" onClick={onClose}>
               Cancelar
             </Button>
-            <Button onClick={submit} disabled={pending || accountId === null}>
+            <Button onClick={submit} loading={pending} disabled={accountId === null}>
               {pending
                 ? 'Importando…'
                 : `Importar ${preview.totalRows - (hasHeader ? 1 : 0)} filas`}
@@ -135,7 +135,7 @@ export function CsvImportDialog({ onClose }: { onClose(): void }) {
             Admite archivos separados por punto y coma, coma o tabulador. Podrás revisar las
             columnas antes de importar.
           </p>
-          <Button onClick={pick} disabled={pending}>
+          <Button onClick={pick} loading={pending}>
             Elegir archivo CSV
           </Button>
         </div>

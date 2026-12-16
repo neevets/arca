@@ -29,7 +29,7 @@ import { MoneyInput, useMoneyField } from '@/components/money'
 import { call } from '@/lib/api'
 import { categoryOptions, useAccounts, useCategories } from '@/lib/data'
 import { useMoney } from '@/lib/format'
-import { useMutation, useQuery } from '@/lib/hooks'
+import { undoAction, useMutation, useQuery } from '@/lib/hooks'
 import { BILL_TYPE_LABEL, FREQUENCY_LABEL, frequencyText } from '@/lib/labels'
 import { cn } from '@/lib/utils'
 
@@ -327,8 +327,16 @@ function RecurringList({
                 {
                   label: r.active ? 'Poner en pausa' : 'Reanudar',
                   onSelect: () =>
-                    void attempt(() =>
-                      call('recurring.setActive', { id: r.id, active: !r.active }),
+                    void attempt(
+                      () => call('recurring.setActive', { id: r.id, active: !r.active }),
+                      {
+                        message: r.active ? 'Recibo en pausa' : 'Recibo reanudado',
+                        detail: r.name,
+                        action: undoAction(
+                          () => call('recurring.setActive', { id: r.id, active: r.active }),
+                          { done: 'Cambio deshecho' },
+                        ),
+                      },
                     ),
                 },
                 { label: 'Eliminar', danger: true, onSelect: () => void remove(r) },
@@ -400,7 +408,7 @@ function RegisterDialog({ item, onClose }: { item: RecurringDTO; onClose(): void
           <Button variant="secondary" onClick={onClose}>
             Cancelar
           </Button>
-          <Button type="submit" disabled={pending}>
+          <Button type="submit" loading={pending}>
             {item.kind === 'income' ? 'Anotar cobro' : 'Anotar pago'}
           </Button>
         </div>
@@ -600,7 +608,7 @@ function RecurringDialog({ item, onClose }: { item: RecurringDTO | null; onClose
           <Button variant="secondary" onClick={onClose}>
             Cancelar
           </Button>
-          <Button type="submit" disabled={pending}>
+          <Button type="submit" loading={pending}>
             {item ? 'Guardar cambios' : 'Crear'}
           </Button>
         </div>

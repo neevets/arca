@@ -50,7 +50,7 @@ export function BackupSection() {
         )}
         <div className="mt-4 flex flex-wrap gap-2">
           {isWeb ? (
-            <Button onClick={() => createNow(true)} disabled={pending}>
+            <Button onClick={() => createNow(true)} loading={pending}>
               Descargar una copia
             </Button>
           ) : (
@@ -61,7 +61,7 @@ export function BackupSection() {
               >
                 Hacer una copia ahora
               </Button>
-              <Button variant="secondary" onClick={() => createNow(true)} disabled={pending}>
+              <Button variant="secondary" onClick={() => createNow(true)} loading={pending}>
                 Guardar una copia en…
               </Button>
             </>
@@ -194,7 +194,7 @@ function AutoBackupForm({ status }: { status: BackupStatus }) {
           />
         </Field>
         <div>
-          <Button type="submit" disabled={pending}>
+          <Button type="submit" loading={pending}>
             Guardar configuración
           </Button>
         </div>
@@ -254,7 +254,7 @@ function CreateDialog({ saveAs, onClose }: { saveAs: boolean; onClose(): void })
           <Button variant="secondary" onClick={onClose}>
             Cancelar
           </Button>
-          <Button type="submit" disabled={pending}>
+          <Button type="submit" loading={pending}>
             {pending ? 'Cifrando…' : 'Crear copia'}
           </Button>
         </div>
@@ -302,7 +302,7 @@ function RestoreDialog({ onClose }: { onClose(): void }) {
           <Button variant="secondary" onClick={onClose}>
             Cancelar
           </Button>
-          <Button type="submit" variant="danger" disabled={pending || !password}>
+          <Button type="submit" variant="danger" loading={pending} disabled={!password}>
             {pending ? 'Restaurando…' : 'Elegir copia y restaurar'}
           </Button>
         </div>

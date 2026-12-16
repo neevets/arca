@@ -482,10 +482,10 @@ export function Onboarding({ onDone }: { onDone(): void }) {
               Atrás
             </Button>
             <div className="flex gap-2">
-              <Button variant="secondary" onClick={() => advance(true)} disabled={pending}>
+              <Button variant="secondary" onClick={() => advance(true)} loading={pending}>
                 Omitir
               </Button>
-              <Button type="submit" disabled={pending}>
+              <Button type="submit" loading={pending}>
                 {last ? (pending ? 'Preparando…' : 'Empezar a usar Arca') : 'Continuar'}
               </Button>
             </div>

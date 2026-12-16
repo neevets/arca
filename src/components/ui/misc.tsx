@@ -49,7 +49,7 @@ export function Progress({
     >
       <div
         className={cn(
-          'h-full rounded-full',
+          'h-full rounded-full transition-[width] duration-500 ease-(--ease-out-soft)',
           tone === 'brand' && 'bg-brand',
           tone === 'neutral' && 'bg-foreground',
           (tone === 'warning' || tone === 'danger') && 'bg-danger',
@@ -106,7 +106,7 @@ export function RowMenu({
         <DM.Content
           align="end"
           sideOffset={4}
-          className="bg-surface z-50 min-w-48 rounded-lg border p-1 shadow-[0_8px_24px_rgb(0_0_0/0.08)]"
+          className="bg-surface animate-pop-in z-50 min-w-48 origin-(--radix-dropdown-menu-content-transform-origin) rounded-lg border p-1 shadow-[0_8px_24px_rgb(0_0_0/0.08)]"
         >
           {actions
             .filter((a) => !a.hidden)

@@ -1,4 +1,4 @@
-import { forwardRef, useState, type InputHTMLAttributes } from 'react'
+import { forwardRef, useEffect, useRef, useState, type InputHTMLAttributes } from 'react'
 import { centsToInput, parseMoney } from '@shared/money'
 import { useMoney } from '@/lib/format'
 import { cn } from '@/lib/utils'
@@ -65,6 +65,47 @@ export function useMoneyField(
   }
 }
 
+const TWEEN_MS = 450
+const reducedMotion = () => window.matchMedia('(prefers-reduced-motion: reduce)').matches
+
+/**
+ * A figure that moves to its new value instead of jumping, so a change after saving
+ * something is seen happening. The first value shows as is; steps stay in whole cents.
+ */
+export function useTweenedCents(cents: number): number {
+  const [shown, setShown] = useState(cents)
+  const from = useRef(cents)
+  const shownRef = useRef(cents)
+
+  useEffect(() => {
+    if (cents === shownRef.current) return
+    if (reducedMotion()) {
+      shownRef.current = cents
+      setShown(cents)
+      return
+    }
+    from.current = shownRef.current
+    const start = performance.now()
+    let frame = requestAnimationFrame(function step(now) {
+      const t = Math.min(1, (now - start) / TWEEN_MS)
+      const eased = 1 - (1 - t) ** 3
+      const value = Math.round(from.current + (cents - from.current) * eased)
+      shownRef.current = value
+      setShown(value)
+      if (t < 1) frame = requestAnimationFrame(step)
+    })
+    return () => cancelAnimationFrame(frame)
+  }, [cents])
+
+  return shown
+}
+
+/** A money figure, such as a balance, that moves to its new value. */
+export function TweenedMoney({ cents }: { cents: number }) {
+  const fmt = useMoney()
+  return <>{fmt(useTweenedCents(cents))}</>
+}
+
 export function Amount({
   cents,
   signed,
@@ -77,6 +118,7 @@ export function Amount({
   tone?: 'auto' | 'none'
 }) {
   const fmt = useMoney()
+  const shown = useTweenedCents(cents)
   return (
     <span
       className={cn(
@@ -86,7 +128,7 @@ export function Amount({
         className,
       )}
     >
-      {fmt(cents, { signed })}
+      {fmt(shown, { signed })}
     </span>
   )
 }

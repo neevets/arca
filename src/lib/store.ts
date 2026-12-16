@@ -17,10 +17,32 @@ export type Page =
 export type Theme = 'light' | 'dark' | 'system'
 export type QuickAddKind = 'expense' | 'income' | 'transfer'
 
-export interface Toast {
+export interface ToastAction {
+  label: string
+  run(): void | Promise<unknown>
+}
+
+export interface ToastOptions {
+  /** Second line, such as the amount and category of what was saved. */
+  detail?: string
+  /** One button in the toast, such as "Deshacer". */
+  action?: ToastAction
+}
+
+export interface Toast extends ToastOptions {
   id: number
   message: string
   tone: 'success' | 'error' | 'warning'
+  /** Playing its exit animation; removed right after. */
+  leaving?: boolean
+}
+
+/** The record that was just saved, so its row can glow once where it landed. */
+export interface Saved {
+  /** `tx:<id>`, `transfer:<uuid>` or another screen's own key. */
+  key: string
+  /** Changes on every save so the same row can glow again. */
+  token: number
 }
 
 interface UiState {
@@ -40,6 +62,7 @@ interface UiState {
   update: UpdateStatus | null
   quickAdd: QuickAddKind | null
   toasts: Toast[]
+  saved: Saved | null
   locked: boolean
   currency: string
   navigate(page: Page, opts?: { accountId?: number | null }): void
@@ -52,8 +75,9 @@ interface UiState {
   setUpdate(update: UpdateStatus): void
   openQuickAdd(kind: QuickAddKind): void
   closeQuickAdd(): void
-  toast(message: string, tone?: Toast['tone']): void
+  toast(message: string, tone?: Toast['tone'], opts?: ToastOptions): void
   dismissToast(id: number): void
+  markSaved(key: string): void
   setLocked(locked: boolean): void
   setCurrency(currency: string): void
 }
@@ -69,6 +93,10 @@ function storedAccent(): string {
 }
 
 let toastId = 0
+/** Length of the toast's exit animation (styles.css, toast-out). */
+const TOAST_EXIT_MS = 160
+/** A little longer than the saved glow (styles.css, saved-glow). */
+const SAVED_GLOW_MS = 2200
 
 export const useUi = create<UiState>((set, get) => ({
   page: 'dashboard',
@@ -82,6 +110,7 @@ export const useUi = create<UiState>((set, get) => ({
   update: null,
   quickAdd: null,
   toasts: [],
+  saved: null,
   locked: false,
   currency: 'EUR',
   navigate: (page, opts) => set({ page, transactionsAccountId: opts?.accountId ?? null }),
@@ -109,14 +138,29 @@ export const useUi = create<UiState>((set, get) => ({
   setUpdate: (update) => set({ update }),
   openQuickAdd: (quickAdd) => set({ quickAdd }),
   closeQuickAdd: () => set({ quickAdd: null }),
-  toast: (message, tone = 'success') => {
+  toast: (message, tone = 'success', opts = {}) => {
     const id = ++toastId
+    // Only the latest change can be undone: an older "Deshacer" would act on data that
+    // has changed since, so its toast goes.
+    if (opts.action) for (const t of get().toasts) if (t.action) get().dismissToast(t.id)
     // A repeated toast replaces the previous one and no more than three pile up.
     const rest = get().toasts.filter((t) => t.message !== message || t.tone !== tone)
-    set({ toasts: [...rest, { id, message, tone }].slice(-3) })
-    setTimeout(() => get().dismissToast(id), tone === 'error' ? 7000 : 4500)
+    set({ toasts: [...rest, { id, message, tone, ...opts }].slice(-3) })
+    // A toast with a button stays longer, so there is time to press it.
+    setTimeout(() => get().dismissToast(id), tone === 'error' || opts.action ? 7000 : 4500)
   },
-  dismissToast: (id) => set({ toasts: get().toasts.filter((t) => t.id !== id) }),
+  dismissToast: (id) => {
+    const toast = get().toasts.find((t) => t.id === id)
+    if (!toast || toast.leaving) return
+    set({ toasts: get().toasts.map((t) => (t.id === id ? { ...t, leaving: true } : t)) })
+    setTimeout(() => set({ toasts: get().toasts.filter((t) => t.id !== id) }), TOAST_EXIT_MS)
+  },
+  markSaved: (key) => {
+    const token = (get().saved?.token ?? 0) + 1
+    set({ saved: { key, token } })
+    // Once the glow is over the row goes back to normal, so it doesn't glow again later.
+    setTimeout(() => get().saved?.token === token && set({ saved: null }), SAVED_GLOW_MS)
+  },
   setLocked: (locked) => set({ locked }),
   setCurrency: (currency) => set({ currency }),
 }))

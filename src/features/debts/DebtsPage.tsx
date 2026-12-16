@@ -392,7 +392,7 @@ function PaymentDialog({ debt, onClose }: { debt: DebtDTO; onClose(): void }) {
           <Button variant="secondary" onClick={onClose}>
             Cancelar
           </Button>
-          <Button type="submit" disabled={pending}>
+          <Button type="submit" loading={pending}>
             Registrar pago
           </Button>
         </div>
@@ -540,7 +540,7 @@ function DebtDialog({ debt, onClose }: { debt: DebtDTO | null; onClose(): void }
           <Button variant="secondary" onClick={onClose}>
             Cancelar
           </Button>
-          <Button type="submit" disabled={pending}>
+          <Button type="submit" loading={pending}>
             {debt ? 'Guardar cambios' : 'Crear deuda'}
           </Button>
         </div>

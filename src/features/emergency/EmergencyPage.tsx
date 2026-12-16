@@ -6,7 +6,7 @@ import { Field } from '@/components/ui/field'
 import { Input, Select } from '@/components/ui/input'
 import { Progress, Switch } from '@/components/ui/misc'
 import { ErrorNote, Loading, PageHeader, Panel, Stat } from '@/components/layout'
-import { MoneyInput, useMoneyField } from '@/components/money'
+import { MoneyInput, TweenedMoney, useMoneyField } from '@/components/money'
 import { call } from '@/lib/api'
 import { useAccounts } from '@/lib/data'
 import { useMoney } from '@/lib/format'
@@ -57,7 +57,7 @@ export function EmergencyPage() {
       <section className="mb-10" aria-label="Estado del fondo">
         <p className="text-muted-foreground">Tienes apartado</p>
         <p className="num text-hero mt-2 leading-none font-semibold tracking-[-0.035em]">
-          {fmt(data.balanceCents)}
+          <TweenedMoney cents={data.balanceCents} />
         </p>
         {data.targetCents > 0 ? (
           <>
@@ -195,7 +195,7 @@ function ConfigureDialog({ fund, onClose }: { fund: EmergencyFundDTO; onClose():
           <Button variant="secondary" onClick={onClose}>
             Cancelar
           </Button>
-          <Button type="submit" disabled={pending}>
+          <Button type="submit" loading={pending}>
             Guardar
           </Button>
         </div>

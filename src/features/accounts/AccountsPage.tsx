@@ -20,7 +20,7 @@ import { MoneyInput, useMoneyField } from '@/components/money'
 import { call } from '@/lib/api'
 import { useAccounts } from '@/lib/data'
 import { useMoney } from '@/lib/format'
-import { useMutation } from '@/lib/hooks'
+import { undoAction, useMutation } from '@/lib/hooks'
 import { ACCOUNT_TYPE_LABEL, ADJUSTMENT_LABEL } from '@/lib/labels'
 import { useUi } from '@/lib/store'
 import { cn } from '@/lib/utils'
@@ -98,10 +98,14 @@ export function AccountsPage() {
           {
             label: a.archived ? 'Recuperar' : 'Archivar',
             onSelect: () =>
-              void run(
-                () => call('accounts.setArchived', { id: a.id, archived: !a.archived }),
-                a.archived ? 'Cuenta recuperada' : 'Cuenta archivada',
-              ),
+              void run(() => call('accounts.setArchived', { id: a.id, archived: !a.archived }), {
+                message: a.archived ? 'Cuenta recuperada' : 'Cuenta archivada',
+                detail: a.name,
+                action: undoAction(
+                  () => call('accounts.setArchived', { id: a.id, archived: a.archived }),
+                  { done: 'Cambio deshecho' },
+                ),
+              }),
           },
           { label: 'Eliminar', danger: true, onSelect: () => void remove(a) },
         ]}
@@ -267,7 +271,7 @@ function AccountDialog({ account, onClose }: { account: AccountDTO | null; onClo
           <Button variant="secondary" onClick={onClose}>
             Cancelar
           </Button>
-          <Button type="submit" disabled={pending}>
+          <Button type="submit" loading={pending}>
             {account ? 'Guardar cambios' : 'Crear cuenta'}
           </Button>
         </div>
@@ -368,7 +372,7 @@ function AdjustDialog({ account, onClose }: { account: AccountDTO; onClose(): vo
           <Button variant="secondary" onClick={onClose}>
             Cancelar
           </Button>
-          <Button type="submit" disabled={pending}>
+          <Button type="submit" loading={pending}>
             Ajustar saldo
           </Button>
         </div>

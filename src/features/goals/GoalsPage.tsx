@@ -16,7 +16,7 @@ import { CategoryIcon } from '@/components/visuals'
 import { call } from '@/lib/api'
 import { useAccounts } from '@/lib/data'
 import { useMoney } from '@/lib/format'
-import { useMutation, useQuery } from '@/lib/hooks'
+import { undoAction, useMutation, useQuery } from '@/lib/hooks'
 import { cn } from '@/lib/utils'
 import { PotHistory, PotMovementDialog } from '../emergency/PotMovements'
 
@@ -103,10 +103,13 @@ function GoalItem({ goal: g, onEdit }: { goal: GoalDTO; onEdit(): void }) {
       })
       if (!ok) return
     }
-    await attempt(
-      () => call('pots.setGoalArchived', { id: g.id, archived: !g.archived }),
-      g.archived ? 'Objetivo recuperado' : 'Objetivo archivado',
-    )
+    await attempt(() => call('pots.setGoalArchived', { id: g.id, archived: !g.archived }), {
+      message: g.archived ? 'Objetivo recuperado' : 'Objetivo archivado',
+      detail: g.name,
+      action: undoAction(() => call('pots.setGoalArchived', { id: g.id, archived: g.archived }), {
+        done: 'Cambio deshecho',
+      }),
+    })
   }
   const remove = async () => {
     const ok = await confirm({
@@ -284,7 +287,7 @@ function GoalDialog({ goal, onClose }: { goal: GoalDTO | null; onClose(): void }
           <Button variant="secondary" onClick={onClose}>
             Cancelar
           </Button>
-          <Button type="submit" disabled={pending}>
+          <Button type="submit" loading={pending}>
             {goal ? 'Guardar cambios' : 'Crear objetivo'}
           </Button>
         </div>

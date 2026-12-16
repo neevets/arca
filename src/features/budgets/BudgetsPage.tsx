@@ -235,7 +235,7 @@ function BudgetDialog({
         </Field>
         <div className="flex justify-between gap-2 pt-2">
           {item.budgetCents !== null ? (
-            <Button variant="ghost" className="text-danger" onClick={remove} disabled={pending}>
+            <Button variant="ghost" className="text-danger" onClick={remove} loading={pending}>
               Quitar presupuesto
             </Button>
           ) : (
@@ -245,7 +245,7 @@ function BudgetDialog({
             <Button variant="secondary" onClick={onClose}>
               Cancelar
             </Button>
-            <Button type="submit" disabled={pending}>
+            <Button type="submit" loading={pending}>
               Guardar
             </Button>
           </div>

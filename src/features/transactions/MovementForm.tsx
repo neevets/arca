@@ -14,6 +14,7 @@ import { categoryOptions, useAccounts, useCategories } from '@/lib/data'
 import { useMutation, useQuery } from '@/lib/hooks'
 import { useUi, type QuickAddKind } from '@/lib/store'
 import { cn } from '@/lib/utils'
+import { announceCreated, announceUpdated } from './feedback'
 
 const LAST_ACCOUNT = 'arca.lastAccount'
 
@@ -162,33 +163,29 @@ export function MovementForm({ initialKind, editing, onDone }: Props) {
 
     if (kind === 'transfer') {
       const input = { ...base, fromAccountId: fromId, toAccountId: toId! }
-      const ok = editing?.transferId
-        ? await run(
-            () =>
-              call('transactions.updateTransfer', { ...input, transferId: editing.transferId! }),
-            'Transferencia actualizada',
+      const saved = editing?.transferId
+        ? await run(() =>
+            call('transactions.updateTransfer', { ...input, transferId: editing.transferId! }),
           )
-        : await run(() => call('transactions.createTransfer', input), 'Transferencia guardada')
-      if (ok) onDone()
+        : await run(() => call('transactions.createTransfer', input))
+      if (!saved) return
+      if (editing) announceUpdated(editing, saved)
+      else announceCreated(saved)
+      onDone()
       return
     }
 
     const input = { ...base, kind, accountId: fromId, categoryId }
     if (editing) {
-      if (
-        await run(
-          () => call('transactions.update', { ...input, id: editing.id }),
-          'Movimiento actualizado',
-        )
-      )
-        onDone()
+      const saved = await run(() => call('transactions.update', { ...input, id: editing.id }))
+      if (!saved) return
+      announceUpdated(editing, saved)
+      onDone()
       return
     }
-    const result = await run(
-      () => call('transactions.create', input),
-      kind === 'expense' ? 'Gasto guardado' : 'Ingreso guardado',
-    )
+    const result = await run(() => call('transactions.create', input))
     if (!result) return
+    announceCreated(result.transaction)
     for (const a of result.budgetAlerts) {
       toast(
         a.exceeded
@@ -363,7 +360,7 @@ export function MovementForm({ initialKind, editing, onDone }: Props) {
         <Button variant="secondary" onClick={onDone}>
           Cancelar
         </Button>
-        <Button type="submit" disabled={pending}>
+        <Button type="submit" loading={pending}>
           {editing
             ? 'Guardar cambios'
             : kind === 'expense'
