@@ -102,12 +102,27 @@ jobs:
           TAG: ${{ needs.decide.outputs.tag }}
         run: node scripts/update-manifest.mjs "$env:TAG" "$env:GITHUB_REPOSITORY" target/release/bundle/nsis
 
-      - name: Publish the release
+      # A draft needs no tag, so the installer is uploaded first; publishing creates the
+      # tag. If GitHub refuses the token that last step, the draft stays ready to publish
+      # from the Releases page, which creates the tag as the person who presses it.
+      - name: Upload the release as a draft
         shell: bash
         env:
           GH_TOKEN: ${{ github.token }}
           TAG: ${{ needs.decide.outputs.tag }}
         run: |
           cd target/release/bundle/nsis
-          gh release create "$TAG" --target "$GITHUB_SHA" --title "Arca $TAG" --generate-notes \
-            *-setup.exe *-setup.exe.sig latest.json
+          gh release delete "$TAG" --yes 2> /dev/null || true
+          gh release create "$TAG" --draft --target "$GITHUB_SHA" --title "Arca $TAG" \
+            --generate-notes *-setup.exe *-setup.exe.sig latest.json
+
+      - name: Publish the release
+        shell: bash
+        env:
+          GH_TOKEN: ${{ github.token }}
+          TAG: ${{ needs.decide.outputs.tag }}
+        run: |
+          if ! gh release edit "$TAG" --draft=false --latest; then
+            echo "::error::GitHub did not let the workflow create the tag $TAG. The draft release $TAG has the installer and latest.json: publish it from the repository's Releases page."
+            exit 1
+          fi
