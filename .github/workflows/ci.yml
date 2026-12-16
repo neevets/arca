@@ -123,6 +123,9 @@ jobs:
       # skips the update files so it needs no signing key.
       - name: Build the installer
         shell: bash
+        # Git's own perl lacks modules OpenSSL's configure script needs; use Strawberry Perl.
+        env:
+          OPENSSL_SRC_PERL: C:\Strawberry\perl\bin\perl.exe
         run: pnpm build --config '{"bundle":{"createUpdaterArtifacts":false}}'
       - uses: actions/upload-artifact@v4
         with:
