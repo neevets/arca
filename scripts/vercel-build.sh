@@ -15,12 +15,15 @@ if ! command -v clang > /dev/null; then
   dnf install -y clang
 fi
 
+bin=/tmp/arca-bin
+mkdir -p "$bin"
+export PATH="$bin:$PATH"
 version=$(grep -A1 '^name = "wasm-bindgen"$' Cargo.lock | sed -n 's/^version = "\(.*\)"$/\1/p')
 if [ "$(wasm-bindgen --version 2> /dev/null | cut -d' ' -f2)" != "$version" ]; then
   name="wasm-bindgen-$version-x86_64-unknown-linux-musl"
   curl -sSfL "https://github.com/wasm-bindgen/wasm-bindgen/releases/download/$version/$name.tar.gz" |
     tar -xz -C /tmp
-  install "/tmp/$name/wasm-bindgen" "$HOME/.cargo/bin/"
+  install "/tmp/$name/wasm-bindgen" "$bin/"
 fi
 
 pnpm build:site

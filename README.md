@@ -167,7 +167,7 @@ pnpm build:site
 
 This writes `dist-web/`. Serve it from any static host over HTTPS.
 
-It is published at https://arca-dinero.vercel.app. Vercel builds every push to `main`
+It is published at https://arcaware.vercel.app. Vercel builds every push to `main`
 with `scripts/vercel-build.sh`, which installs the Rust toolchain first. `vercel.json`
 sets the security headers, including a CSP that allows WebAssembly and the worker. The
 browser tests serve the build with those same headers (`scripts/serve-web.mjs`).
