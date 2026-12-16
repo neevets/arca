@@ -1,5 +1,5 @@
 import { chromium, expect, test as base, type Browser, type Page } from '@playwright/test'
-import { spawn, type ChildProcess } from 'node:child_process'
+import { spawn, spawnSync, type ChildProcess } from 'node:child_process'
 import { mkdtempSync, rmSync, writeFileSync } from 'node:fs'
 import { createServer } from 'node:net'
 import { tmpdir } from 'node:os'
@@ -111,10 +111,15 @@ async function launchDesktop(app: string, dataDir: string): Promise<Launched> {
     stdio: 'ignore',
   })
   const stop = async () => {
-    if (proc.exitCode === null) {
+    if (proc.exitCode !== null) return
+    // WebView2 runs in child processes that outlive the app and keep its profile open, so the
+    // whole tree goes on Windows.
+    if (process.platform === 'win32' && proc.pid !== undefined) {
+      spawnSync('taskkill', ['/PID', String(proc.pid), '/T', '/F'], { stdio: 'ignore' })
+    } else {
       proc.kill()
-      await waitForExit(proc)
     }
+    await waitForExit(proc)
   }
   let browser: Browser | undefined
   for (let attempt = 0; attempt < 60 && !browser && proc.exitCode === null; attempt++) {
@@ -203,7 +208,12 @@ export const test = base.extend<{ dataDir: string; ctx: Launched }>({
   dataDir: async ({}, use) => {
     const dir = mkdtempSync(join(tmpdir(), 'arca-e2e-'))
     await use(dir)
-    rmSync(dir, { recursive: true, force: true, maxRetries: 5 })
+    // Best effort: a file still held by a closing process must not fail the test.
+    try {
+      rmSync(dir, { recursive: true, force: true, maxRetries: 10, retryDelay: 500 })
+    } catch (error) {
+      console.warn(`Could not remove ${dir}: ${String(error)}`)
+    }
   },
   ctx: async ({ dataDir }, use) => {
     const launched = await launch(dataDir)
