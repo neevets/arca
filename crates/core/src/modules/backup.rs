@@ -173,7 +173,9 @@ pub fn dump(ctx: &Ctx) -> Result<Vec<u8>> {
             // The Google Drive connection belongs to this device and holds a token.
             .filter(|row| {
                 *table != "settings"
-                    || !row.iter().any(|(k, v)| k == "key" && matches!(v, SqlValue::Text(t) if t == settings::CLOUD_KEY))
+                    || !row
+                        .iter()
+                        .any(|(k, v)| k == "key" && matches!(v, SqlValue::Text(t) if t == settings::CLOUD_KEY))
             })
             .map(|row| Json::Object(row.into_iter().map(|(k, v)| (k, to_json(v))).collect()))
             .collect();
