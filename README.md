@@ -93,7 +93,7 @@ command, capabilities, navigation lock, input validation) is described in
 
 ## Development
 
-Requirements: Rust (stable), Node.js 22+ and pnpm 10 (`corepack enable` picks the version
+Requirements: Rust (stable), Node.js 24 and pnpm 10 (`corepack enable` picks the version
 pinned in `package.json`). On Windows, the WebView2 runtime (preinstalled on Windows 10/11)
 and the MSVC build tools; on Linux, the
 [Tauri prerequisites](https://tauri.app/start/prerequisites/) (WebKitGTK).
@@ -186,14 +186,15 @@ The installer is built by Tauri's bundler (NSIS, per-user, Spanish), configured 
 
 ### Releases
 
-Pushing a tag `vX.Y.Z` runs the `Release` workflow:
+The `Release` workflow publishes a version when `main` gets a version number that has no
+release yet (pushing a tag such as `v0.2.0` works too):
 
-1. It checks that the tag matches the version in `package.json`, `Cargo.toml` and
-   `src-tauri/tauri.conf.json`.
+1. It checks that `package.json`, `Cargo.toml` and `src-tauri/tauri.conf.json` agree on the
+   version.
 2. It runs the tests and builds the installer, signed for the updater.
-3. It publishes a GitHub Release with the installer, its `.sig` file and `latest.json`
-   (`scripts/update-manifest.mjs`). Installed copies pick the release up on their next
-   check.
+3. It creates the tag and a GitHub Release with the installer, its `.sig` file and
+   `latest.json` (`scripts/update-manifest.mjs`). Installed copies pick the release up on
+   their next check.
 
 To publish a version:
 
@@ -205,7 +206,7 @@ pnpm version:set 0.2.0
 cargo check
 ```
 
-Commit the change, then push a tag such as `v0.2.0` from that commit.
+Commit the change and merge it into `main`.
 
 Updates are signed with a minisign key pair made by `tauri signer generate`:
 

@@ -1,10 +1,14 @@
 name: Release
 
-# Pushing a tag such as v0.2.0 builds the signed Windows installer and publishes it as a
-# GitHub Release with `latest.json`, the file the installed app reads to update itself.
+# Builds the signed Windows installer and publishes it as a GitHub Release with
+# `latest.json`, the file the installed app reads to update itself.
+#
+# It runs when `main` gets a version (from package.json) that has no release yet, or when
+# a tag such as v0.2.0 is pushed. Pushes to `main` that keep the version publish nothing.
 
 on:
   push:
+    branches: [main]
     tags: ['v*.*.*']
 
 permissions:
@@ -18,8 +22,37 @@ env:
   CARGO_TERM_COLOR: always
 
 jobs:
+  decide:
+    name: Is there a new version?
+    runs-on: ubuntu-latest
+    outputs:
+      tag: ${{ steps.version.outputs.tag }}
+      publish: ${{ steps.version.outputs.publish }}
+    steps:
+      - uses: actions/checkout@v4
+      - id: version
+        env:
+          GH_TOKEN: ${{ github.token }}
+        run: |
+          tag="v$(node -p "require('./package.json').version")"
+          echo "tag=$tag" >> "$GITHUB_OUTPUT"
+          if [ "$GITHUB_REF_TYPE" = tag ]; then
+            if [ "$GITHUB_REF_NAME" != "$tag" ]; then
+              echo "::error::package.json says $tag but the tag is $GITHUB_REF_NAME (run pnpm version:set)"
+              exit 1
+            fi
+          fi
+          if gh release view "$tag" --repo "$GITHUB_REPOSITORY" > /dev/null 2>&1; then
+            echo "$tag is already published"
+            echo "publish=false" >> "$GITHUB_OUTPUT"
+          else
+            echo "publish=true" >> "$GITHUB_OUTPUT"
+          fi
+
   release:
     name: Signed installer and update manifest (Windows)
+    needs: decide
+    if: needs.decide.outputs.publish == 'true'
     runs-on: windows-latest
     timeout-minutes: 60
     steps:
@@ -27,26 +60,25 @@ jobs:
       - uses: pnpm/action-setup@v4
       - uses: actions/setup-node@v4
         with:
-          node-version: 22
+          node-version: 24
           cache: pnpm
       - uses: dtolnay/rust-toolchain@stable
       - uses: Swatinem/rust-cache@v2
       - run: pnpm install --frozen-lockfile
 
-      - name: Check the tag, the version and the signing key
+      - name: Check the versions and the signing key
         shell: bash
         env:
+          TAG: ${{ needs.decide.outputs.tag }}
           TAURI_SIGNING_PRIVATE_KEY: ${{ secrets.TAURI_SIGNING_PRIVATE_KEY }}
         run: |
-          for file in package.json src-tauri/tauri.conf.json; do
-            version=$(node -p "require('./$file').version")
-            if [ "v$version" != "$GITHUB_REF_NAME" ]; then
-              echo "::error::$file says $version but the tag is $GITHUB_REF_NAME (run pnpm version:set)"
-              exit 1
-            fi
-          done
-          if ! grep -q "^version = \"${GITHUB_REF_NAME#v}\"" Cargo.toml; then
-            echo "::error::Cargo.toml does not say ${GITHUB_REF_NAME#v} (run pnpm version:set)"
+          version=$(node -p "require('./src-tauri/tauri.conf.json').version")
+          if [ "v$version" != "$TAG" ]; then
+            echo "::error::src-tauri/tauri.conf.json says $version but package.json says ${TAG#v} (run pnpm version:set)"
+            exit 1
+          fi
+          if ! grep -q "^version = \"${TAG#v}\"" Cargo.toml; then
+            echo "::error::Cargo.toml does not say ${TAG#v} (run pnpm version:set)"
             exit 1
           fi
           if [ -z "$TAURI_SIGNING_PRIVATE_KEY" ]; then
@@ -66,13 +98,16 @@ jobs:
         run: pnpm build
 
       - name: Write the update manifest
-        run: node scripts/update-manifest.mjs "$env:GITHUB_REF_NAME" "$env:GITHUB_REPOSITORY" target/release/bundle/nsis
+        env:
+          TAG: ${{ needs.decide.outputs.tag }}
+        run: node scripts/update-manifest.mjs "$env:TAG" "$env:GITHUB_REPOSITORY" target/release/bundle/nsis
 
       - name: Publish the release
         shell: bash
         env:
           GH_TOKEN: ${{ github.token }}
+          TAG: ${{ needs.decide.outputs.tag }}
         run: |
           cd target/release/bundle/nsis
-          gh release create "$GITHUB_REF_NAME" --title "Arca $GITHUB_REF_NAME" --generate-notes \
+          gh release create "$TAG" --target "$GITHUB_SHA" --title "Arca $TAG" --generate-notes \
             *-setup.exe *-setup.exe.sig latest.json
