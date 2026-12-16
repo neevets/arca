@@ -1,0 +1,6 @@
+onlyBuiltDependencies:
+  - electron
+  - esbuild
+# Se usan los binarios N-API precompilados que incluye el paquete; no hace falta compilar.
+ignoredBuiltDependencies:
+  - better-sqlite3-multiple-ciphers
