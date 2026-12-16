@@ -20,7 +20,8 @@ export default defineConfig({
     timezoneId: 'Europe/Madrid',
   },
   webServer: {
-    command: 'pnpm exec vite preview --mode web --port 4174 --strictPort',
+    // Serves dist-web/ with the headers (CSP) the deployed site has, from vercel.json.
+    command: 'node scripts/serve-web.mjs 4174',
     url: 'http://localhost:4174',
     reuseExistingServer: !process.env.CI,
   },
