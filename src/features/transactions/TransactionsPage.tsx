@@ -162,7 +162,7 @@ export function TransactionsPage() {
 
       <section aria-label="Filtros" className="mb-6 flex flex-col gap-3">
         <div className="flex flex-wrap gap-2">
-          <div className="relative min-w-64 flex-1">
+          <div className="relative min-w-0 flex-1 sm:min-w-64">
             <Search
               className="text-muted-foreground pointer-events-none absolute top-1/2 left-3 size-5 -translate-y-1/2"
               aria-hidden
@@ -175,33 +175,35 @@ export function TransactionsPage() {
               className="pl-10"
             />
           </div>
-          <Select
-            aria-label="Cuenta"
-            className="w-52"
-            value={filters.accountId}
-            onChange={(e) => set({ accountId: e.target.value })}
-          >
-            <option value="">Todas las cuentas</option>
-            {accounts.data?.map((a) => (
-              <option key={a.id} value={a.id}>
-                {a.name}
-                {a.archived ? ' (archivada)' : ''}
-              </option>
-            ))}
-          </Select>
-          <Select
-            aria-label="Categoría"
-            className="w-52"
-            value={filters.categoryId}
-            onChange={(e) => set({ categoryId: e.target.value })}
-          >
-            <option value="">Todas las categorías</option>
-            {catOptions.map((o) => (
-              <option key={o.id} value={o.id}>
-                {o.label}
-              </option>
-            ))}
-          </Select>
+          <div className="order-last grid w-full grid-cols-2 gap-2 sm:order-none sm:flex sm:w-auto">
+            <Select
+              aria-label="Cuenta"
+              className="sm:w-52"
+              value={filters.accountId}
+              onChange={(e) => set({ accountId: e.target.value })}
+            >
+              <option value="">Todas las cuentas</option>
+              {accounts.data?.map((a) => (
+                <option key={a.id} value={a.id}>
+                  {a.name}
+                  {a.archived ? ' (archivada)' : ''}
+                </option>
+              ))}
+            </Select>
+            <Select
+              aria-label="Categoría"
+              className="sm:w-52"
+              value={filters.categoryId}
+              onChange={(e) => set({ categoryId: e.target.value })}
+            >
+              <option value="">Todas las categorías</option>
+              {catOptions.map((o) => (
+                <option key={o.id} value={o.id}>
+                  {o.label}
+                </option>
+              ))}
+            </Select>
+          </div>
           <Button
             variant="secondary"
             className="h-11"
@@ -209,7 +211,8 @@ export function TransactionsPage() {
             onClick={() => setMoreOpen((v) => !v)}
           >
             <SlidersHorizontal />
-            Más filtros{moreCount > 0 && ` (${moreCount})`}
+            <span className="max-sm:sr-only">Más filtros</span>
+            {moreCount > 0 && ` (${moreCount})`}
           </Button>
         </div>
         {moreOpen && (

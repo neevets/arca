@@ -159,3 +159,43 @@ test('attachments open in a new tab and reports print to PDF', async ({ page }) 
     .toBe(1)
   expect(errors).toEqual([])
 })
+
+test.describe('on a phone', () => {
+  test.use({ viewport: { width: 390, height: 844 }, hasTouch: true, isMobile: true })
+
+  test('the tab bar, the "Más" sheet and recording an expense', async ({ page }) => {
+    const errors = watchErrors(page)
+    await onboard(page)
+    const tabs = page.getByRole('navigation', { name: 'Secciones' })
+    await expect(tabs).toHaveCount(1)
+
+    await tabs.getByRole('button', { name: 'Anotar un movimiento' }).click()
+    const add = page.getByRole('dialog', { name: 'Anotar un movimiento' })
+    await add.getByLabel('Importe').fill('12,40')
+    await add.getByRole('button', { name: 'Alimentación' }).click()
+    await add.getByRole('button', { name: 'Guardar gasto' }).click()
+    await expect(page.getByText('Gasto guardado')).toBeVisible()
+
+    await tabs.getByRole('button', { name: 'Movimientos', exact: true }).click()
+    await expect(page.getByRole('heading', { name: 'Movimientos' })).toBeVisible()
+    await expect(page.getByText('-12,40', { exact: false })).toBeVisible()
+
+    await tabs.getByRole('button', { name: 'Más', exact: true }).click()
+    await page
+      .getByRole('dialog', { name: 'Más secciones' })
+      .getByRole('button', { name: 'Informes' })
+      .click()
+    await expect(page.getByRole('heading', { name: 'Informes' })).toBeVisible()
+    await expect(tabs.getByRole('button', { name: 'Más', exact: true })).toHaveAttribute(
+      'aria-current',
+      'page',
+    )
+
+    // Nothing is wider than the screen.
+    const overflow = await page.evaluate(
+      () => document.documentElement.scrollWidth - document.documentElement.clientWidth,
+    )
+    expect(overflow).toBe(0)
+    expect(errors).toEqual([])
+  })
+})

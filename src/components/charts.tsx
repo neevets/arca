@@ -180,7 +180,9 @@ export function FlowsChart({
             <XAxis
               dataKey="month"
               tickFormatter={formatShortMonth}
-              interval={data.length > 12 ? 'preserveStartEnd' : 0}
+              // Skips labels that would overlap, as on a phone with twelve months.
+              interval="preserveStartEnd"
+              minTickGap={6}
               {...axisProps(c.axis)}
             />
             <YAxis tickFormatter={compact} width={72} {...axisProps(c.axis)} />

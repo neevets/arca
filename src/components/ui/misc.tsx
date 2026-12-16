@@ -144,7 +144,7 @@ export function Segmented<T extends string>({
     <div
       role="radiogroup"
       aria-label={label}
-      className="bg-surface-muted inline-flex rounded-md p-0.5"
+      className="bg-surface-muted inline-flex max-w-full overflow-x-auto rounded-md p-0.5"
     >
       {options.map((o) => (
         <button
@@ -164,7 +164,7 @@ export function Segmented<T extends string>({
           }}
           tabIndex={value === o.value ? 0 : -1}
           className={cn(
-            'text-muted-foreground rounded-[5px] px-3.5 py-1.5 text-sm font-medium',
+            'text-muted-foreground shrink-0 rounded-[5px] px-3.5 py-1.5 text-sm font-medium whitespace-nowrap',
             value === o.value && 'bg-surface text-foreground shadow-[0_1px_2px_rgb(0_0_0/0.08)]',
           )}
         >

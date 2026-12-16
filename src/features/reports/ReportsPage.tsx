@@ -141,7 +141,7 @@ export function ReportsPage() {
       {data && (
         <div className="flex flex-col gap-6">
           <section
-            className="grid grid-cols-1 gap-6 border-b pb-8 sm:grid-cols-2 lg:grid-cols-4"
+            className="grid grid-cols-2 gap-6 border-b pb-8 lg:grid-cols-4"
             aria-label="Totales del periodo"
           >
             <Stat

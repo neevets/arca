@@ -8,7 +8,7 @@ export function Toaster() {
   return (
     <div
       aria-live="polite"
-      className="no-print pointer-events-none fixed right-4 bottom-4 z-[60] flex w-[min(26rem,calc(100vw-2rem))] flex-col gap-2"
+      className="no-print pointer-events-none fixed right-4 bottom-[calc(5rem+env(safe-area-inset-bottom))] z-[60] flex w-[min(26rem,calc(100vw-2rem))] flex-col gap-2 md:bottom-4"
     >
       {toasts.map((t) => {
         const Icon =

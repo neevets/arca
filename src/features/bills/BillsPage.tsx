@@ -272,11 +272,11 @@ function RecurringList({
           <li
             key={r.id}
             className={cn(
-              'flex flex-wrap items-center gap-x-4 gap-y-2 px-5 py-3.5',
+              'flex flex-wrap items-center gap-x-4 gap-y-2 px-4 py-3.5 sm:px-5',
               !r.active && 'opacity-60',
             )}
           >
-            <div className="min-w-0 flex-1">
+            <div className="min-w-0 flex-1 max-sm:basis-full">
               <p className="flex items-center gap-2 font-medium">
                 {r.name}
                 {!r.active && <Badge>En pausa</Badge>}

@@ -88,21 +88,28 @@ export function BudgetsPage() {
             </div>
             <ul className="divide-y">
               {without.map((i) => (
-                <li key={i.categoryId} className="flex items-center gap-3 px-5 py-3">
+                <li key={i.categoryId} className="flex items-center gap-3 px-4 py-3 sm:px-5">
                   <CategoryIcon icon={i.icon} color={i.color} />
-                  <span className="flex-1">
-                    {i.name}
-                    {i.isEssential && (
-                      <span className="text-muted-foreground ml-2 text-sm">esencial</span>
+                  <span className="min-w-0 flex-1">
+                    <span className="block">
+                      {i.name}
+                      {i.isEssential && (
+                        <span className="text-muted-foreground ml-2 text-sm">esencial</span>
+                      )}
+                    </span>
+                    {i.spentCents > 0 && (
+                      <span className="num text-muted-foreground block text-sm">
+                        {fmt(i.spentCents)} gastado
+                      </span>
                     )}
                   </span>
-                  {i.spentCents > 0 && (
-                    <span className="num text-muted-foreground text-sm">
-                      {fmt(i.spentCents)} gastado
-                    </span>
-                  )}
-                  <Button variant="secondary" size="sm" onClick={() => setEditing(i)}>
-                    Fijar presupuesto
+                  <Button
+                    variant="secondary"
+                    size="sm"
+                    onClick={() => setEditing(i)}
+                    aria-label={`Fijar presupuesto de ${i.name}`}
+                  >
+                    Fijar<span className="max-sm:hidden"> presupuesto</span>
                   </Button>
                 </li>
               ))}

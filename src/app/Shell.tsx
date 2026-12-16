@@ -7,6 +7,7 @@ import {
   HandCoins,
   LayoutDashboard,
   Lock,
+  Menu,
   Moon,
   PanelLeftClose,
   PanelLeftOpen,
@@ -18,7 +19,7 @@ import {
   Wallet,
   type LucideIcon,
 } from 'lucide-react'
-import { useEffect, type ReactNode } from 'react'
+import { useEffect, useState, type ReactNode } from 'react'
 import type { SessionStatus } from '@shared/contracts/system'
 import { confirm } from '@/components/ui/confirm'
 import { Dialog } from '@/components/ui/dialog'
@@ -152,11 +153,11 @@ export function Shell({
   }
 
   return (
-    <div className="flex h-full">
+    <div className="flex h-full max-md:flex-col">
       <nav
         aria-label="Secciones"
         className={cn(
-          'no-print bg-chrome flex shrink-0 flex-col border-r px-3 py-4',
+          'no-print bg-chrome hidden shrink-0 flex-col border-r px-3 py-4 md:flex',
           sidebarCollapsed ? 'w-16 px-2' : 'w-62',
         )}
       >
@@ -213,7 +214,7 @@ export function Shell({
 
         <ul className="mt-4 flex flex-col gap-0.5">
           <UpdateAction collapsed={sidebarCollapsed} />
-          {navItem({ page: 'settings', label: 'Ajustes', icon: Settings })}
+          {navItem(SETTINGS)}
           <li>
             <SidebarAction
               collapsed={sidebarCollapsed}
@@ -235,11 +236,18 @@ export function Shell({
         </ul>
       </nav>
 
-      <main className="print-full bg-background min-w-0 flex-1 overflow-y-auto">
-        <div className="print-full mx-auto max-w-[1040px] px-12 py-10" key={page}>
+      <MobileTopBar />
+
+      <main className="print-full bg-background min-h-0 min-w-0 flex-1 overflow-y-auto">
+        <div
+          className="print-full mx-auto max-w-[1040px] px-4 pt-5 pb-28 md:px-12 md:py-10"
+          key={page}
+        >
           {PAGES[page]()}
         </div>
       </main>
+
+      <MobileTabBar status={status} />
 
       <Dialog
         open={quickAdd !== null}
@@ -250,6 +258,165 @@ export function Shell({
       </Dialog>
       <StatusWatcher onStatusChange={onStatusChange} />
     </div>
+  )
+}
+
+/** Small screens: the app's name on top (each page has its own title below). */
+function MobileTopBar() {
+  return (
+    <header className="no-print bg-chrome flex h-12 shrink-0 items-center border-b px-4 pt-[env(safe-area-inset-top)] md:hidden">
+      <span className="text-[1.0625rem] font-semibold tracking-[-0.02em]">Arca</span>
+    </header>
+  )
+}
+
+const SETTINGS = { page: 'settings' as Page, label: 'Ajustes', icon: Settings }
+
+/** Phone navigation: the main sections, recording a movement in the middle and the rest under "Más". */
+function MobileTabBar({ status }: { status: SessionStatus }) {
+  const { page, navigate, openQuickAdd, setLocked } = useUi()
+  const isDark = useIsDark()
+  const setTheme = useUi((s) => s.setTheme)
+  const [more, setMore] = useState(false)
+  const [first, second] = NAV
+  const tabs = first!.slice(0, 2)
+  const tabs2 = first!.slice(3, 4)
+  const rest = [first![2]!, ...second!, SETTINGS]
+  const inMore = rest.some((i) => i.page === page)
+
+  const tab = (item: { page: Page; label: string; icon: LucideIcon }) => {
+    const Icon = item.icon
+    const current = page === item.page
+    return (
+      <li key={item.page} className="flex-1">
+        <button
+          onClick={() => navigate(item.page)}
+          aria-current={current ? 'page' : undefined}
+          className={cn(
+            'text-muted-foreground flex h-14 w-full flex-col items-center justify-center gap-1 text-[0.6875rem]',
+            current && 'text-foreground font-medium',
+          )}
+        >
+          <Icon
+            className={cn('size-[22px]', current && 'text-brand-ink')}
+            strokeWidth={1.75}
+            aria-hidden
+          />
+          {item.label}
+        </button>
+      </li>
+    )
+  }
+
+  const go = (p: Page) => {
+    setMore(false)
+    navigate(p)
+  }
+
+  return (
+    <>
+      <nav
+        aria-label="Secciones"
+        className="no-print bg-chrome fixed inset-x-0 bottom-0 z-30 border-t pb-[env(safe-area-inset-bottom)] md:hidden"
+      >
+        <ul className="flex items-center">
+          {tabs.map(tab)}
+          <li className="flex-1">
+            <button
+              onClick={() => openQuickAdd('expense')}
+              className="mx-auto flex h-14 w-full flex-col items-center justify-center"
+            >
+              <span className="bg-primary text-primary-foreground flex size-11 items-center justify-center rounded-full shadow-sm">
+                <Plus className="size-6" aria-hidden />
+              </span>
+              <span className="sr-only">Anotar un movimiento</span>
+            </button>
+          </li>
+          {tabs2.map(tab)}
+          <li className="flex-1">
+            <button
+              onClick={() => setMore(true)}
+              aria-current={inMore ? 'page' : undefined}
+              className={cn(
+                'text-muted-foreground flex h-14 w-full flex-col items-center justify-center gap-1 text-[0.6875rem]',
+                inMore && 'text-foreground font-medium',
+              )}
+            >
+              <Menu
+                className={cn('size-[22px]', inMore && 'text-brand-ink')}
+                strokeWidth={1.75}
+                aria-hidden
+              />
+              Más
+            </button>
+          </li>
+        </ul>
+      </nav>
+      <Dialog open={more} onOpenChange={setMore} title="Más secciones">
+        <ul className="-mx-2 flex flex-col">
+          {rest.map((item) => {
+            const Icon = item.icon
+            const current = page === item.page
+            return (
+              <li key={item.page}>
+                <button
+                  onClick={() => go(item.page)}
+                  aria-current={current ? 'page' : undefined}
+                  className={cn(
+                    'hover:bg-surface-muted flex h-12 w-full items-center gap-3 rounded-md px-2 text-left text-base',
+                    current && 'bg-brand-soft font-medium',
+                  )}
+                >
+                  <Icon
+                    className={cn('text-muted-foreground size-5', current && 'text-brand-ink')}
+                    strokeWidth={1.75}
+                    aria-hidden
+                  />
+                  {item.label}
+                </button>
+              </li>
+            )
+          })}
+        </ul>
+        <div className="mt-3 flex flex-col gap-2 border-t pt-4">
+          <MobileAction
+            icon={isDark ? Sun : Moon}
+            label={isDark ? 'Modo claro' : 'Modo oscuro'}
+            onClick={() => setTheme(isDark ? 'light' : 'dark')}
+          />
+          {status.pinEnabled && (
+            <MobileAction
+              icon={Lock}
+              label="Bloquear pantalla"
+              onClick={() => {
+                setMore(false)
+                setLocked(true)
+              }}
+            />
+          )}
+        </div>
+      </Dialog>
+    </>
+  )
+}
+
+function MobileAction({
+  icon: Icon,
+  label,
+  onClick,
+}: {
+  icon: LucideIcon
+  label: string
+  onClick(): void
+}) {
+  return (
+    <button
+      onClick={onClick}
+      className="hover:bg-surface-muted -mx-2 flex h-12 items-center gap-3 rounded-md px-2 text-left text-base"
+    >
+      <Icon className="text-muted-foreground size-5" strokeWidth={1.75} aria-hidden />
+      {label}
+    </button>
   )
 }
 

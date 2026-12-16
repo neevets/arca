@@ -42,7 +42,11 @@ export function CategoriesSection() {
   const row = (c: CategoryDTO, child: boolean) => (
     <li
       key={c.id}
-      className={cn('flex items-center gap-3 py-2', child && 'pl-10', c.archived && 'opacity-60')}
+      className={cn(
+        'flex items-center gap-3 py-2',
+        child && 'pl-6 sm:pl-10',
+        c.archived && 'opacity-60',
+      )}
     >
       {child ? (
         <span className="text-muted-foreground" aria-hidden>
@@ -51,10 +55,10 @@ export function CategoriesSection() {
       ) : (
         <CategoryIcon icon={c.icon} color={c.color} size="sm" />
       )}
-      <span className="flex-1">{c.name}</span>
+      <span className="min-w-0 flex-1">{c.name}</span>
       {c.isEssential && !child && <Badge tone="primary">Esencial</Badge>}
       {c.archived && <Badge>Archivada</Badge>}
-      <span className="text-muted-foreground w-28 text-right text-sm">
+      <span className="text-muted-foreground hidden w-28 text-right text-sm sm:block">
         {c.usageCount === 1 ? '1 movimiento' : `${c.usageCount} movimientos`}
       </span>
       <RowMenu
