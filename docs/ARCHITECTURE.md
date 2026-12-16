@@ -4,11 +4,7 @@ Arca es una aplicación de escritorio de finanzas personales, local-first, para 
 persona sin conocimientos técnicos. Este documento recoge las decisiones de diseño,
 el esquema de datos, los riesgos identificados y el plan por fases.
 
-## 1. Estado inicial del repositorio
-
-El repositorio estaba vacío (sin commits). Todo el código parte de cero.
-
-## 2. Stack
+## 1. Stack
 
 | Capa                | Tecnología                                                                                  |
 | ------------------- | ------------------------------------------------------------------------------------------- |
@@ -28,26 +24,26 @@ un alias de pnpm (`"better-sqlite3": "npm:better-sqlite3-multiple-ciphers"`), de
 Drizzle y los tipos de `better-sqlite3` funcionan sin cambios. Incluye binarios N-API
 precompilados para Windows, macOS y Linux, válidos tanto en Node como en Electron.
 
-## 3. Procesos y capas
+## 2. Procesos y capas
 
 ```
 ┌──────────────────────── Renderer (sandbox, sin Node) ───────────────────────┐
-│ React · Zustand · Recharts   →   window.arca.<módulo>.<acción>(payload)       │
+│ React · Zustand · Recharts   →   call('accounts.list', payload)            │
 └───────────────────────────────────────┬────────────────────────────────────┘
                                         │ contextBridge (lista blanca de canales)
 ┌──────────────────────── Preload (sandbox) ─────────────────────────────────┐
-│ Construye el objeto `arca` solo con los canales declarados en `shared`      │
+│ Expone `window.arca` congelado: una función por canal de la lista blanca   │
 └───────────────────────────────────────┬────────────────────────────────────┘
                                         │ ipcRenderer.invoke
 ┌──────────────────────── Main (Node) ───────────────────────────────────────┐
-│ ipc/handle.ts: verifica el origen del frame + valida con Zod + mapea errores│
-│ modules/<feature>/                                                          │
-│   domain/          reglas financieras puras (sin E/S)                       │
-│   application/     servicios: casos de uso, transacciones SQLite            │
-│   infrastructure/  repositorios Drizzle (consultas parametrizadas)          │
-│   ipc.ts           adaptador IPC del módulo                                 │
-│ core/db            conexión cifrada, migraciones (PRAGMA user_version)      │
-│ core/crypto        keystore (safeStorage / contraseña), cifrado de backups  │
+│ core/ipc/handle.ts verifica el frame emisor, valida con Zod, mapea errores │
+│ ipc/*.ts           registra los handlers de cada grupo de canales          │
+│ modules/<feature>/                                                         │
+│   domain.ts        reglas financieras puras (sin E/S)                      │
+│   service.ts       casos de uso, transacciones SQLite                      │
+│   repository.ts    consultas Drizzle (parametrizadas)                      │
+│ core/db            conexión cifrada, migraciones (PRAGMA user_version)     │
+│ core/crypto        keystore (safeStorage / contraseña), cifrado de copias  │
 └────────────────────────────────────────────────────────────────────────────┘
 ```
 
@@ -68,19 +64,24 @@ src/
   shared/                 código puro compartido por main, preload y renderer
     money.ts              céntimos ↔ texto es-ES
     dates.ts              fechas ISO locales (YYYY-MM-DD), meses
-    ipc/channels.ts       lista de canales (usada por el preload)
-    ipc/contract.ts       esquemas Zod de entrada y tipos de salida por canal
+    format.ts             formato es-ES de fechas y porcentajes
+    contracts/            esquemas Zod de entrada y tipos de salida por canal
+    ipc/                  lista de canales (usada por el preload) y sobre de respuesta
     errors.ts             códigos de error compartidos
   main/
     index.ts              ciclo de vida, ventana, endurecimiento de seguridad
-    security.ts           CSP, navegación, permisos
+    security.ts           protocolo app://, CSP, navegación, permisos
+    session.ts            apertura/bloqueo de la base de datos y modo de protección
+    platform.ts           adaptadores de Electron (safeStorage, rutas)
+    services.ts           composición de servicios por sesión abierta
     core/
       db/                 conexión, esquema Drizzle, migraciones SQL, seed
-      crypto/             keystore y cifrado de copias
+      crypto/             AES-GCM, keystore y formato de copias
       ipc/handle.ts       registro validado de handlers
+    ipc/                  handlers: finanzas, sistema (sesión, seguridad, copias), ficheros
     modules/
-      accounts/ transactions/ categories/ budgets/ pots/ recurring/
-      debts/ dashboard/ reports/ backup/ settings/ security/ csv/ attachments/
+      accounts/ transactions/ categories/ budgets/ pots/ recurring/ debts/ wealth/
+      dashboard/ reports/ backup/ settings/ security/ csv/ attachments/ onboarding/
   preload/index.ts
   renderer/
     index.html
@@ -94,7 +95,7 @@ tests/
   e2e/                    Playwright
 ```
 
-## 4. Modelo de datos
+## 3. Modelo de datos
 
 Reglas generales:
 
@@ -158,11 +159,15 @@ debt_payments   id, debt_id → debts (CASCADE), date, amount_cents, principal_c
   materializan al abrir la app (idempotente: avanza `next_due_date` en la misma
   transacción). Las manuales aparecen como pendientes para "Marcar como pagada".
 
-## 5. Seguridad
+## 4. Seguridad
 
 - `nodeIntegration: false`, `contextIsolation: true`, `sandbox: true`, `webSecurity: true`.
-- CSP estricta (`default-src 'self'`, sin `unsafe-eval`, sin orígenes remotos) inyectada por
-  cabecera y meta.
+- El renderer compilado se sirve desde un protocolo propio (`app://arca`) que no permite
+  salir de su carpeta. Cada respuesta lleva una CSP estricta por cabecera
+  (`default-src 'none'`, `script-src 'self'`, sin `unsafe-eval`, sin orígenes remotos).
+- El sandbox se activa con `app.enableSandbox()` para todos los procesos. Solo las pruebas
+  E2E pueden desactivarlo (`ARCA_E2E_NO_SANDBOX=1`, necesario al ejecutar como root en
+  Linux), y únicamente con la app sin empaquetar: el instalador ignora esa variable.
 - Navegación bloqueada (`will-navigate`), `window.open` denegado, permisos (cámara,
   notificaciones web, etc.) denegados.
 - El preload expone únicamente los canales declarados. Cada handler comprueba que el frame
@@ -172,20 +177,20 @@ debt_payments   id, debt_id → debts (CASCADE), date, amount_cents, principal_c
 
 ### Cifrado frente a bloqueo
 
-|                                         | Cifrado de datos (real)                                                                         | Bloqueo de pantalla                      |
-| --------------------------------------- | ----------------------------------------------------------------------------------------------- | ---------------------------------------- |
-| Qué protege                             | El fichero `arca.db` y las copias                                                               | Lo que se ve en pantalla                 |
-| Mecanismo                               | SQLite3MultipleCiphers (ChaCha20-Poly1305) con clave aleatoria de 256 bits                      | PIN (hash scrypt) que oculta la interfaz |
-| Clave                                   | Protegida por Windows (DPAPI vía `safeStorage`) o por contraseña maestra (scrypt → AES-256-GCM) | —                                        |
-| Si alguien copia el fichero             | No puede leerlo                                                                                 | No aplica                                |
-| Si alguien usa el PC con la app abierta | Los datos ya están descifrados en memoria                                                       | Debe conocer el PIN                      |
+|                                         | Cifrado de datos (real)                                                                                             | Bloqueo de pantalla                      |
+| --------------------------------------- | ------------------------------------------------------------------------------------------------------------------- | ---------------------------------------- |
+| Qué protege                             | El fichero `arca.db` y las copias                                                                                   | Lo que se ve en pantalla                 |
+| Mecanismo                               | SQLite3MultipleCiphers (ChaCha20-Poly1305) con clave aleatoria de 256 bits                                          | PIN (hash scrypt) que oculta la interfaz |
+| Clave                                   | Protegida por Windows (DPAPI vía la API asíncrona de `safeStorage`) o por contraseña maestra (scrypt → AES-256-GCM) | —                                        |
+| Si alguien copia el fichero             | No puede leerlo                                                                                                     | No aplica                                |
+| Si alguien usa el PC con la app abierta | Los datos ya están descifrados en memoria                                                                           | Debe conocer el PIN                      |
 
 Copias de seguridad: volcado JSON de todas las tablas, cifrado con AES-256-GCM y clave
 derivada con scrypt (N=2^17) a partir de la contraseña de copia. Formato:
 `ARCABK01` + cabecera JSON (sal, iv, parámetros) + texto cifrado + etiqueta GCM. Solo se
 usa `node:crypto`; no hay criptografía propia.
 
-## 6. Riesgos
+## 5. Riesgos
 
 | Riesgo                                    | Mitigación                                                                    |
 | ----------------------------------------- | ----------------------------------------------------------------------------- |
@@ -202,7 +207,7 @@ usa `node:crypto`; no hay criptografía propia.
 | `safeStorage` débil en Linux sin llavero  | Se detecta (`basic_text`) y se recomienda contraseña maestra                  |
 | Ficheros CSV con formatos variados        | Detección de separador y formato decimal, vista previa antes de importar      |
 
-## 7. Roadmap
+## 6. Fases
 
 1. **Fundaciones**: scaffold, seguridad de Electron, BD cifrada, migraciones, IPC validado.
 2. **MVP**: cuentas, movimientos, categorías, transferencias, ajustes, presupuestos, fondo
@@ -211,3 +216,6 @@ usa `node:crypto`; no hay criptografía propia.
    calendario, movimientos recurrentes, informes (CSV/PDF), importación/exportación CSV,
    adjuntos.
 4. **Calidad y distribución**: E2E, CI, instalador NSIS, documentación.
+
+Las cuatro fases están implementadas. Las pruebas que las verifican se describen en el
+[README](../README.md#pruebas).

@@ -379,6 +379,13 @@ function CategoryChip({
       type="button"
       aria-pressed={active}
       onClick={onClick}
+      // Intro guarda el movimiento también después de elegir una categoría (Espacio la marca).
+      onKeyDown={(e) => {
+        if (e.key === 'Enter') {
+          e.preventDefault()
+          e.currentTarget.form?.requestSubmit()
+        }
+      }}
       className={cn(
         'bg-surface flex h-10 items-center gap-2 rounded-lg border pr-3 text-sm',
         children ? 'pl-1.5' : 'pl-3',
