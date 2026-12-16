@@ -135,8 +135,7 @@ function AutoBackupForm({ status }: { status: BackupStatus }) {
           </div>
           {touched && errors.folder && <p className="text-danger mt-1 text-xs">{errors.folder}</p>}
           <p className="text-muted-foreground mt-1 text-xs">
-            Para más seguridad, elige una carpeta sincronizada (OneDrive) o un disco externo. Las
-            copias van cifradas.
+            Mejor en OneDrive o en un disco externo.
           </p>
         </div>
         <label className="flex items-center justify-between gap-4">
@@ -174,7 +173,7 @@ function AutoBackupForm({ status }: { status: BackupStatus }) {
               : 'Contraseña de las copias'
           }
           error={touched ? errors.password : undefined}
-          hint="Se guarda cifrada en Arca para poder hacer copias sin preguntarte. La necesitarás para restaurar: apúntala en un lugar seguro."
+          hint="La necesitarás para restaurar. Apúntala en un lugar seguro."
         >
           <Input
             type="password"

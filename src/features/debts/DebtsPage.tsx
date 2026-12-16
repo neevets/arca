@@ -49,7 +49,6 @@ export function DebtsPage() {
     <>
       <PageHeader
         title="Deudas"
-        description="Préstamos, hipoteca, tarjetas o dinero que debes a alguien. Registra cada pago para saber cuánto queda y cuándo terminarás."
         actions={
           <Button onClick={() => setEditing('new')}>
             <Plus /> Nueva deuda

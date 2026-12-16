@@ -208,14 +208,14 @@ test('updates: a published version downloads and installs from the sidebar', asy
   await nav(win, 'Ajustes')
   const updates = win.getByRole('region', { name: 'Actualizaciones' })
   // The test build cannot update itself and says so instead of offering a button.
-  await expect(updates).toContainText('no se actualiza sola')
+  await expect(updates).toContainText('Esta copia no se actualiza sola.')
   await expect(win.getByRole('button', { name: 'Actualizar Arca' })).toBeHidden()
 
   await stubDialogs(dataDir, { update: '9.9.9' })
   await win.reload()
   await nav(win, 'Ajustes')
   await expect(updates.getByRole('status')).toHaveText(
-    'La versión 9.9.9 está lista. Se instalará cuando cierres Arca.',
+    'Versión 9.9.9 lista. Se instalará al cerrar Arca.',
   )
 
   // Turning automatic updates off is remembered.

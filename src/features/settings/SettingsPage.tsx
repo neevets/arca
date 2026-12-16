@@ -71,29 +71,17 @@ export function SettingsPage() {
           <AccentPicker />
         </div>
       </Section>
-      <Section
-        title="Categorías"
-        description="Organiza tus gastos e ingresos. Las subcategorías heredan si son esenciales de su categoría."
-      >
+      <Section title="Categorías">
         <CategoriesSection />
       </Section>
-      <Section
-        title="Seguridad y privacidad"
-        description="Arca funciona sin conexión. No envía tus datos a ningún sitio ni guarda credenciales bancarias."
-      >
+      <Section title="Seguridad y privacidad">
         <SecuritySection />
       </Section>
-      <Section
-        title="Copias de seguridad"
-        description="Copias cifradas de todos tus datos para no perder nada si se estropea el equipo."
-      >
+      <Section title="Copias de seguridad">
         <BackupSection />
       </Section>
-      <Section
-        title="Actualizaciones"
-        description="Arca solo consulta en GitHub si hay una versión nueva. No envía ningún dato tuyo."
-      >
-        <UpdatesSection version={info.data?.version} />
+      <Section title="Actualizaciones">
+        <UpdatesSection />
       </Section>
       <Section title="Acerca de Arca">
         <dl className="grid grid-cols-[10rem_1fr] gap-y-2 text-sm">

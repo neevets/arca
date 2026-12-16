@@ -64,17 +64,20 @@ export function DashboardPage() {
         >
           {fmt(data.availableCents)}
         </p>
-        <p className="num text-muted-foreground mt-3 flex flex-wrap items-baseline gap-x-2 text-sm">
-          <span>
-            <span className="text-foreground font-medium">{fmt(data.liquidCents)}</span> en cuentas
-          </span>
-          <span aria-hidden>−</span>
-          <span>
-            <span className="text-foreground font-medium">{fmt(data.reservedCents)}</span> apartado
-            para el fondo y objetivos
-          </span>
-          <span aria-hidden>=</span>
-          <span>disponible</span>
+        <p className="num text-muted-foreground mt-3 text-sm">
+          {data.reservedCents > 0 ? (
+            <>
+              De <span className="text-foreground font-medium">{fmt(data.liquidCents)}</span> en
+              cuentas,{' '}
+              <span className="text-foreground font-medium">{fmt(data.reservedCents)}</span> están
+              apartados.
+            </>
+          ) : (
+            <>
+              <span className="text-foreground font-medium">{fmt(data.liquidCents)}</span> en
+              cuentas.
+            </>
+          )}
         </p>
         {data.overReserved && (
           <p
@@ -207,8 +210,7 @@ export function DashboardPage() {
       >
         {data.emergency.targetCents === 0 ? (
           <p className="text-muted-foreground text-sm">
-            Anota tus gastos esenciales o indica cuánto necesitas al mes para calcular el objetivo
-            del fondo.
+            Indica tus gastos esenciales para calcular el objetivo.
           </p>
         ) : (
           <div className="flex flex-col gap-3">

@@ -20,10 +20,9 @@ export function SecuritySection() {
   if (!data) return null
 
   const protectionText = {
-    os: 'Tus datos se guardan cifrados en el disco. La clave está protegida por tu cuenta de usuario del sistema, así que Arca se abre sin pedir nada mientras hayas iniciado sesión.',
-    password:
-      'Tus datos se guardan cifrados en el disco con una clave protegida por tu contraseña maestra. Sin ella nadie puede leerlos, ni siquiera copiando los archivos.',
-    none: 'Tus datos se guardan cifrados, pero este sistema no ofrece un almacén seguro para la clave. Pon una contraseña maestra para protegerla.',
+    os: 'Tus datos están cifrados. La clave la protege tu usuario de Windows.',
+    password: 'Tus datos están cifrados con tu contraseña maestra.',
+    none: 'Tus datos están cifrados, pero la clave no está protegida. Pon una contraseña maestra.',
   }[data.protection]
 
   return (
@@ -39,8 +38,7 @@ export function SecuritySection() {
             className="bg-warning-soft text-warning mt-3 flex items-start gap-2 rounded-lg px-3 py-2 text-sm"
           >
             <AlertTriangle className="mt-0.5 size-4 shrink-0" aria-hidden />
-            La protección del sistema no es segura en este equipo. Te recomendamos poner una
-            contraseña maestra.
+            En este equipo conviene poner una contraseña maestra.
           </p>
         )}
         <div className="mt-4 flex flex-wrap gap-2">
@@ -68,9 +66,7 @@ export function SecuritySection() {
           <Lock className="text-primary size-5" aria-hidden /> Bloqueo de pantalla con PIN
         </h3>
         <p className="text-muted-foreground mt-2 text-sm">
-          Oculta tus datos si te alejas del ordenador. Es solo un bloqueo de la pantalla: no cambia
-          el cifrado. Para proteger los archivos frente a quien use tu cuenta del equipo, usa la
-          contraseña maestra.
+          Oculta la pantalla cuando te alejas. No cambia el cifrado.
         </p>
         <div className="mt-4 flex flex-wrap items-end gap-3">
           <Button variant="secondary" onClick={() => setDialog('pin')}>

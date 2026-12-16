@@ -359,7 +359,7 @@ export function MovementForm({ initialKind, editing, onDone }: Props) {
         </div>
       )}
 
-      <div className="flex justify-end gap-2 pt-1">
+      <div className="bg-surface sticky -bottom-5 -mx-6 -mb-5 flex justify-end gap-2 border-t px-6 py-4">
         <Button variant="secondary" onClick={onDone}>
           Cancelar
         </Button>

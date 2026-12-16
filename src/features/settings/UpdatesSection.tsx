@@ -6,24 +6,24 @@ import { errorMessage } from '@/lib/api'
 import { useUi } from '@/lib/store'
 import { checkForUpdate, installUpdate } from '@/lib/updates'
 
-function describe(update: UpdateStatus | null, version: string | undefined): string {
+function describe(update: UpdateStatus | null): string | null {
   switch (update?.state) {
     case 'checking':
-      return 'Buscando una versión nueva…'
+      return 'Buscando actualizaciones…'
     case 'downloading':
       return `Descargando la versión ${update.version ?? ''}…`
     case 'ready':
-      return `La versión ${update.version ?? ''} está lista. Se instalará cuando cierres Arca.`
+      return `Versión ${update.version ?? ''} lista. Se instalará al cerrar Arca.`
     case 'upToDate':
-      return `Tienes la última versión (${version ?? ''}).`
+      return 'Arca está al día.'
     case 'failed':
-      return 'No se ha podido comprobar. Revisa la conexión a internet e inténtalo más tarde.'
+      return 'No se ha podido comprobar. Inténtalo más tarde.'
     default:
-      return `Versión ${version ?? ''}.`
+      return null
   }
 }
 
-export function UpdatesSection({ version }: { version: string | undefined }) {
+export function UpdatesSection() {
   const autoUpdate = useUi((s) => s.autoUpdate)
   const setAutoUpdate = useUi((s) => s.setAutoUpdate)
   const update = useUi((s) => s.update)
@@ -31,15 +31,11 @@ export function UpdatesSection({ version }: { version: string | undefined }) {
   const [pending, setPending] = useState(false)
 
   if (update?.state === 'unsupported') {
-    return (
-      <p className="text-muted-foreground max-w-xl text-sm">
-        Esta copia de Arca no se actualiza sola. Las actualizaciones automáticas funcionan en la app
-        instalada en Windows.
-      </p>
-    )
+    return <p className="text-muted-foreground text-sm">Esta copia no se actualiza sola.</p>
   }
 
   const busy = pending || update?.state === 'checking' || update?.state === 'downloading'
+  const text = describe(update)
 
   const act = async (action: () => Promise<void>) => {
     setPending(true)
@@ -62,10 +58,7 @@ export function UpdatesSection({ version }: { version: string | undefined }) {
           label="Actualizar automáticamente"
         />
       </label>
-      <p className="text-foreground text-sm" role="status">
-        {describe(update, version)}
-      </p>
-      <div>
+      <div className="flex flex-wrap items-center gap-4">
         {update?.state === 'ready' ? (
           <Button onClick={() => void act(installUpdate)} disabled={pending}>
             Reiniciar y actualizar
@@ -75,6 +68,9 @@ export function UpdatesSection({ version }: { version: string | undefined }) {
             Buscar actualizaciones
           </Button>
         )}
+        <p className="text-muted-foreground text-sm" role="status">
+          {text}
+        </p>
       </div>
     </div>
   )

@@ -4,10 +4,10 @@ import {
   FileUp,
   Flag,
   Paperclip,
-  Plus,
   Receipt,
   Scale,
   Search,
+  SlidersHorizontal,
   X,
 } from 'lucide-react'
 import { useEffect, useMemo, useState } from 'react'
@@ -86,6 +86,7 @@ export function TransactionsPage() {
   })
   const [search, setSearch] = useState('')
   const [limit, setLimit] = useState(PAGE)
+  const [moreOpen, setMoreOpen] = useState(false)
   const [editing, setEditing] = useState<TransactionDTO | null>(null)
   const [importing, setImporting] = useState(false)
   const accounts = useAccounts(true)
@@ -109,6 +110,9 @@ export function TransactionsPage() {
     setLimit(PAGE)
     setFilters((f) => ({ ...f, ...patch }))
   }
+  const moreCount = [filters.kind, filters.min, filters.max, filters.from, filters.to].filter(
+    (v) => v !== '',
+  ).length
   const activeFilters =
     Object.entries(filters).some(([k, v]) => k !== 'search' && v !== '') || filters.search !== ''
 
@@ -144,7 +148,6 @@ export function TransactionsPage() {
     <>
       <PageHeader
         title="Movimientos"
-        description="Todos tus ingresos, gastos y transferencias."
         actions={
           <>
             <Button variant="secondary" onClick={() => setImporting(true)}>
@@ -153,30 +156,28 @@ export function TransactionsPage() {
             <Button variant="secondary" onClick={exportCsv} disabled={!data || data.total === 0}>
               <Download /> Exportar CSV
             </Button>
-            <Button onClick={() => openQuickAdd('expense')}>
-              <Plus /> Anotar
-            </Button>
           </>
         }
       />
 
       <section aria-label="Filtros" className="mb-6 flex flex-col gap-3">
-        <div className="relative">
-          <Search
-            className="text-muted-foreground pointer-events-none absolute top-1/2 left-3 size-5 -translate-y-1/2"
-            aria-hidden
-          />
-          <Input
-            value={search}
-            onChange={(e) => setSearch(e.target.value)}
-            placeholder="Buscar por descripción, notas o categoría"
-            aria-label="Buscar movimientos"
-            className="pl-10"
-          />
-        </div>
-        <div className="grid grid-cols-2 gap-2 md:grid-cols-4">
+        <div className="flex flex-wrap gap-2">
+          <div className="relative min-w-64 flex-1">
+            <Search
+              className="text-muted-foreground pointer-events-none absolute top-1/2 left-3 size-5 -translate-y-1/2"
+              aria-hidden
+            />
+            <Input
+              value={search}
+              onChange={(e) => setSearch(e.target.value)}
+              placeholder="Buscar"
+              aria-label="Buscar movimientos"
+              className="pl-10"
+            />
+          </div>
           <Select
             aria-label="Cuenta"
+            className="w-52"
             value={filters.accountId}
             onChange={(e) => set({ accountId: e.target.value })}
           >
@@ -190,6 +191,7 @@ export function TransactionsPage() {
           </Select>
           <Select
             aria-label="Categoría"
+            className="w-52"
             value={filters.categoryId}
             onChange={(e) => set({ categoryId: e.target.value })}
           >
@@ -200,20 +202,33 @@ export function TransactionsPage() {
               </option>
             ))}
           </Select>
-          <Select
-            aria-label="Tipo"
-            value={filters.kind}
-            onChange={(e) => set({ kind: e.target.value as FilterState['kind'] })}
+          <Button
+            variant="secondary"
+            className="h-11"
+            aria-expanded={moreOpen}
+            onClick={() => setMoreOpen((v) => !v)}
           >
-            <option value="">Todos los tipos</option>
-            <option value="expense">Gastos</option>
-            <option value="income">Ingresos</option>
-            <option value="transfer">Transferencias</option>
-            <option value="other">Saldos iniciales y ajustes</option>
-          </Select>
-          <div className="flex gap-2">
+            <SlidersHorizontal />
+            Más filtros{moreCount > 0 && ` (${moreCount})`}
+          </Button>
+        </div>
+        {moreOpen && (
+          <div className="flex flex-wrap items-center gap-2">
+            <Select
+              aria-label="Tipo"
+              className="w-56"
+              value={filters.kind}
+              onChange={(e) => set({ kind: e.target.value as FilterState['kind'] })}
+            >
+              <option value="">Todos los tipos</option>
+              <option value="expense">Gastos</option>
+              <option value="income">Ingresos</option>
+              <option value="transfer">Transferencias</option>
+              <option value="other">Saldos iniciales y ajustes</option>
+            </Select>
             <Input
               aria-label="Importe mínimo"
+              className="w-28"
               inputMode="decimal"
               placeholder="Mín. €"
               value={filters.min}
@@ -221,33 +236,33 @@ export function TransactionsPage() {
             />
             <Input
               aria-label="Importe máximo"
+              className="w-28"
               inputMode="decimal"
               placeholder="Máx. €"
               value={filters.max}
               onChange={(e) => set({ max: e.target.value })}
             />
-          </div>
-        </div>
-        <div className="flex flex-wrap items-center gap-2">
-          <label className="text-muted-foreground flex items-center gap-2 text-sm">
-            Desde
             <Input
               type="date"
+              aria-label="Desde"
               className="w-44"
               value={filters.from}
               onChange={(e) => set({ from: e.target.value })}
             />
-          </label>
-          <label className="text-muted-foreground flex items-center gap-2 text-sm">
-            hasta
+            <span className="text-muted-foreground" aria-hidden>
+              –
+            </span>
             <Input
               type="date"
+              aria-label="Hasta"
               className="w-44"
               value={filters.to}
               onChange={(e) => set({ to: e.target.value })}
             />
-          </label>
-          {activeFilters && (
+          </div>
+        )}
+        {activeFilters && (
+          <div>
             <Button
               variant="ghost"
               size="sm"
@@ -258,8 +273,8 @@ export function TransactionsPage() {
             >
               <X /> Quitar filtros
             </Button>
-          )}
-        </div>
+          </div>
+        )}
       </section>
 
       {error && <ErrorNote message={error.message} />}

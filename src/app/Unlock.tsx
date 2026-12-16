@@ -34,9 +34,7 @@ export function Unlock({ onUnlocked }: { onUnlocked(): void }) {
           <LockKeyhole className="size-6" aria-hidden />
         </div>
         <h1 className="text-xl font-semibold">Abre Arca</h1>
-        <p className="text-muted-foreground mt-2 mb-6">
-          Tus datos están cifrados. Escribe tu contraseña maestra para descifrarlos.
-        </p>
+        <p className="text-muted-foreground mt-2 mb-6">Escribe tu contraseña maestra.</p>
         <Field label="Contraseña maestra" error={error}>
           <Input
             type="password"
@@ -49,10 +47,6 @@ export function Unlock({ onUnlocked }: { onUnlocked(): void }) {
         <Button type="submit" size="lg" className="mt-5 w-full" disabled={pending}>
           {pending ? 'Descifrando…' : 'Abrir'}
         </Button>
-        <p className="text-muted-foreground mt-6 text-xs">
-          Si la olvidas no se puede recuperar: solo podrás restaurar una copia de seguridad con su
-          propia contraseña.
-        </p>
       </form>
     </main>
   )

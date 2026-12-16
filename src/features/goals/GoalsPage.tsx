@@ -37,7 +37,7 @@ export function GoalsPage() {
     <>
       <PageHeader
         title="Objetivos de ahorro"
-        description="Aparta dinero para lo que quieres conseguir. Lo apartado sigue en tus cuentas, pero deja de contar como disponible para gastar."
+        description="Lo apartado sigue en tus cuentas, pero no cuenta como disponible para gastar."
         actions={
           <Button onClick={() => setEditing('new')}>
             <Plus /> Nuevo objetivo

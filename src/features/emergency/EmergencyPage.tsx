@@ -34,7 +34,7 @@ export function EmergencyPage() {
     <>
       <PageHeader
         title="Fondo de emergencia"
-        description="Dinero reservado para imprevistos: una avería, una baja, quedarte sin trabajo. Sigue en tus cuentas, pero no cuenta como disponible para gastar."
+        description="Para imprevistos. Sigue en tus cuentas, pero no cuenta como disponible para gastar."
         actions={
           <>
             <Button variant="secondary" onClick={() => setConfiguring(true)}>
@@ -73,8 +73,7 @@ export function EmergencyPage() {
           </>
         ) : (
           <p className="text-muted-foreground mt-2">
-            Para fijar un objetivo necesitamos saber tus gastos esenciales al mes. Pulsa Configurar
-            para indicarlos.
+            Indica tus gastos esenciales en Configurar para fijar un objetivo.
           </p>
         )}
         <div className="mt-6 grid grid-cols-2 gap-6 border-t pt-5 md:grid-cols-3">

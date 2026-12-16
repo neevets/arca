@@ -33,7 +33,7 @@ function Change({
   inverse?: boolean
 }) {
   const fmt = useMoney()
-  if (before === 0 && now === 0) return null
+  if (before === 0) return null
   const diff = now - before
   const good = inverse ? diff < 0 : diff > 0
   return (
@@ -44,8 +44,8 @@ function Change({
       )}
     >
       {diff === 0
-        ? 'Igual que el periodo anterior'
-        : `${fmt(diff, { signed: true })} frente al periodo anterior`}
+        ? 'Igual que antes'
+        : `${fmt(diff, { signed: true })} respecto al periodo anterior`}
     </span>
   )
 }
@@ -86,7 +86,7 @@ export function ReportsPage() {
     <>
       <PageHeader
         title="Informes"
-        description={`Balance, flujo de dinero y evolución de tu patrimonio. Periodo: ${label}.`}
+        description={label}
         actions={
           <>
             <Button variant="secondary" onClick={exportCsv} disabled={!data || pending}>

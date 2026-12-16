@@ -11,11 +11,7 @@ export function AccentPicker() {
 
   return (
     <fieldset>
-      <legend className="mb-1 text-sm font-medium">Color de acento</legend>
-      <p className="text-muted-foreground mb-3 text-sm">
-        Se usa en la sección activa, el progreso y los ingresos. Arca ajusta el tono para que se lea
-        bien en modo claro y oscuro.
-      </p>
+      <legend className="mb-3 text-sm font-medium">Color de acento</legend>
       <div className="flex flex-wrap items-center gap-2">
         {ACCENT_PRESETS.map((p) => (
           <button

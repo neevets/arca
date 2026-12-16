@@ -55,7 +55,6 @@ export function BillsPage() {
     <>
       <PageHeader
         title="Facturas y recibos"
-        description="Alquiler, luz, internet, suscripciones y cualquier pago o cobro que se repite. Arca te avisa de lo que vence y lo apunta cuando confirmas el pago."
         actions={
           <Button onClick={() => setEditing('new')}>
             <Plus /> Nuevo recibo
@@ -87,7 +86,7 @@ export function BillsPage() {
               <Stat
                 label="Pendiente de pagar"
                 value={fmt(f.pendingExpenseCents)}
-                hint={`Tus facturas suman de media ${fmt(f.monthlyBillsCents)} al mes`}
+                hint={`Media mensual: ${fmt(f.monthlyBillsCents)}`}
               />
             </div>
           </section>

@@ -245,7 +245,6 @@ export function Shell({
         open={quickAdd !== null}
         onOpenChange={(o) => !o && closeQuickAdd()}
         title="Anotar un movimiento"
-        description="Atajos de teclado: N para un gasto, I para un ingreso y T para una transferencia. Intro guarda."
       >
         {quickAdd && <MovementForm initialKind={quickAdd} onDone={closeQuickAdd} />}
       </Dialog>
@@ -290,8 +289,7 @@ function UpdateAction({ collapsed }: { collapsed: boolean }) {
   const install = async () => {
     const ok = await confirm({
       title: `¿Instalar la versión ${update.version ?? ''}?`,
-      message:
-        'Arca se cerrará, instalará la versión nueva y se abrirá otra vez. Tus datos no cambian. Si prefieres seguir ahora, se instalará sola cuando cierres Arca.',
+      message: 'Arca se cerrará y se abrirá con la versión nueva. Tus datos no cambian.',
       confirmLabel: 'Reiniciar y actualizar',
       tone: 'primary',
     })

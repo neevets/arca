@@ -113,7 +113,6 @@ export function AccountsPage() {
     <>
       <PageHeader
         title="Cuentas"
-        description="Dónde está tu dinero: bancos, efectivo, ahorro y depósitos."
         actions={
           <>
             <Button

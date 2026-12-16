@@ -52,7 +52,6 @@ export function BudgetsPage() {
     <>
       <PageHeader
         title="Presupuestos"
-        description="Cuánto quieres gastar cada mes en cada categoría. Un presupuesto se repite los meses siguientes hasta que lo cambies."
         actions={<MonthPicker month={month} onChange={setMonth} />}
       />
 
@@ -75,11 +74,7 @@ export function BudgetsPage() {
             value={fmt(data.totalBudgetCents - data.totalSpentCents)}
             tone={data.totalBudgetCents - data.totalSpentCents < 0 ? 'danger' : undefined}
           />
-          <Stat
-            label="Fuera de presupuesto"
-            value={fmt(data.unbudgetedSpentCents)}
-            hint="Gasto en categorías sin presupuesto"
-          />
+          <Stat label="Fuera de presupuesto" value={fmt(data.unbudgetedSpentCents)} />
         </div>
       )}
 
