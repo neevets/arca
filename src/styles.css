@@ -3,61 +3,57 @@
 
 @custom-variant dark (&:where(.dark, .dark *));
 
+/*
+ * Three colors and nothing else:
+ *   ink   (primary)   text, primary actions, neutral data
+ *   green (secondary) money coming in, goals reached
+ *   red   (tertiary)  money going out of bounds: overspending, overdue, errors
+ * Everything else is a grey of the ink.
+ */
 :root {
   color-scheme: light;
-  /* Window frame and sidebar; the page itself sits on --surface. */
-  --chrome: #f2f3f7;
+  --chrome: #fafafa;
   --background: #ffffff;
   --surface: #ffffff;
-  --surface-muted: #f4f5f8;
-  --foreground: #171a21;
-  --muted-foreground: #626a79;
-  --border: #e8eaef;
-  --input: #d5d9e1;
-  --primary: #3448d6;
-  --primary-hover: #283bbd;
+  --surface-muted: #f4f4f5;
+  --foreground: #18181b;
+  --muted-foreground: #71717a;
+  --border: #e4e4e7;
+  --input: #d4d4d8;
+  --primary: #18181b;
+  --primary-hover: #3f3f46;
   --primary-foreground: #ffffff;
-  --primary-soft: #eef0fd;
-  --positive: #0b7a55;
-  --positive-soft: #e7f6ef;
-  --danger: #c93a30;
-  --danger-soft: #fdeeec;
-  --warning: #9a5a06;
-  --warning-soft: #fdf3e1;
-  --ring: #3448d6;
-  --chart-income: #0e9f6e;
-  --chart-expense: #4a5be0;
-  --chart-line: #3448d6;
-  --chart-grid: #eceef2;
-  --chart-axis: #8a91a0;
+  --primary-soft: #f4f4f5;
+  --positive: #0d7a52;
+  --positive-soft: #e8f5ef;
+  --danger: #b42318;
+  --danger-soft: #fdf0ef;
+  --warning: #b42318;
+  --warning-soft: #fdf0ef;
+  --ring: #18181b;
 }
 
 .dark {
   color-scheme: dark;
-  --chrome: #0b0d12;
-  --background: #12151c;
-  --surface: #12151c;
-  --surface-muted: #1b1f29;
-  --foreground: #e8ebf1;
-  --muted-foreground: #969dad;
-  --border: #232836;
-  --input: #343b4d;
-  --primary: #8796ff;
-  --primary-hover: #a1adff;
-  --primary-foreground: #0b0d12;
-  --primary-soft: #1d2346;
-  --positive: #4ccb97;
-  --positive-soft: #14291f;
-  --danger: #ff8b7f;
-  --danger-soft: #34191a;
-  --warning: #f0b858;
-  --warning-soft: #2f2412;
-  --ring: #8796ff;
-  --chart-income: #20a97a;
-  --chart-expense: #7383f5;
-  --chart-line: #8796ff;
-  --chart-grid: #222735;
-  --chart-axis: #6f7687;
+  --chrome: #0f0f11;
+  --background: #131316;
+  --surface: #131316;
+  --surface-muted: #1d1d21;
+  --foreground: #f4f4f5;
+  --muted-foreground: #a1a1aa;
+  --border: #27272a;
+  --input: #3f3f46;
+  --primary: #f4f4f5;
+  --primary-hover: #d4d4d8;
+  --primary-foreground: #18181b;
+  --primary-soft: #1d1d21;
+  --positive: #3fbf8a;
+  --positive-soft: #132a20;
+  --danger: #f97066;
+  --danger-soft: #2f1716;
+  --warning: #f97066;
+  --warning-soft: #2f1716;
+  --ring: #f4f4f5;
 }
 
 @theme inline {
@@ -86,10 +82,10 @@
   --text-base: 1rem;
   --text-lg: 1.25rem;
   --text-xl: 1.625rem;
-  --text-hero: 3.25rem;
-  --radius-lg: 0.625rem;
-  --radius-xl: 0.875rem;
-  --radius-2xl: 1.125rem;
+  --text-hero: 2.75rem;
+  --radius-lg: 0.5rem;
+  --radius-xl: 0.75rem;
+  --radius-2xl: 0.75rem;
 }
 
 @layer base {
@@ -108,7 +104,7 @@
     font-size: 1rem;
     line-height: 1.5;
     -webkit-font-smoothing: antialiased;
-    font-feature-settings: 'cv11', 'ss01';
+    font-feature-settings: 'cv11', 'ss01', 'tnum';
   }
   :focus-visible {
     outline: 2px solid var(--ring);

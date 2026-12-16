@@ -33,7 +33,7 @@ export function BudgetsPage() {
 
   const list = (title: string, items: BudgetItemDTO[], spent: number, budget: number) =>
     items.length > 0 && (
-      <section className="bg-surface rounded-2xl border" aria-label={title}>
+      <section className="bg-surface rounded-xl border" aria-label={title}>
         <div className="flex items-baseline justify-between border-b px-5 py-3">
           <h2 className="font-semibold">{title}</h2>
           <span className="num text-muted-foreground text-sm">
@@ -87,7 +87,7 @@ export function BudgetsPage() {
         {list('Esenciales', essential, data.essentialSpentCents, data.essentialBudgetCents)}
         {list('No esenciales', other, data.nonEssentialSpentCents, data.nonEssentialBudgetCents)}
         {without.length > 0 && (
-          <section className="bg-surface rounded-2xl border" aria-label="Sin presupuesto">
+          <section className="bg-surface rounded-xl border" aria-label="Sin presupuesto">
             <div className="border-b px-5 py-3">
               <h2 className="font-semibold">Sin presupuesto</h2>
             </div>

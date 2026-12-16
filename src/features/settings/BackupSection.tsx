@@ -28,7 +28,7 @@ export function BackupSection() {
 
   return (
     <div className="flex flex-col gap-6">
-      <div className="bg-surface rounded-2xl border p-5">
+      <div className="bg-surface rounded-xl border p-5">
         <p className="text-muted-foreground text-sm">Última copia</p>
         <p className="mt-1 font-medium">
           {data.lastBackupAt
@@ -116,7 +116,7 @@ function AutoBackupForm({ status }: { status: BackupStatus }) {
   }
 
   return (
-    <form onSubmit={submit} className="bg-surface rounded-2xl border p-5">
+    <form onSubmit={submit} className="bg-surface rounded-xl border p-5">
       <h3 className="font-medium">Copias automáticas</h3>
       <div className="mt-4 flex flex-col gap-4">
         <div>

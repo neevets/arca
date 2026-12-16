@@ -28,7 +28,7 @@ export function SecuritySection() {
 
   return (
     <div className="flex flex-col gap-6">
-      <div className="bg-surface rounded-2xl border p-5">
+      <div className="bg-surface rounded-xl border p-5">
         <h3 className="flex items-center gap-2 font-medium">
           <ShieldCheck className="text-primary size-5" aria-hidden /> Cifrado de los datos
         </h3>
@@ -63,7 +63,7 @@ export function SecuritySection() {
         </div>
       </div>
 
-      <div className="bg-surface rounded-2xl border p-5">
+      <div className="bg-surface rounded-xl border p-5">
         <h3 className="flex items-center gap-2 font-medium">
           <Lock className="text-primary size-5" aria-hidden /> Bloqueo de pantalla con PIN
         </h3>

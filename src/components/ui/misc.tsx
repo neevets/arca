@@ -23,7 +23,7 @@ export function Switch({
       aria-label={label}
       className="bg-input data-[state=checked]:bg-primary relative inline-flex h-6 w-11 shrink-0 items-center rounded-full border border-transparent transition-colors"
     >
-      <S.Thumb className="block size-5 translate-x-0.5 rounded-full bg-white shadow transition-transform data-[state=checked]:translate-x-[1.3rem]" />
+      <S.Thumb className="block size-5 translate-x-0.5 rounded-full bg-white shadow-sm transition-transform data-[state=checked]:translate-x-[1.3rem] dark:bg-[#131316]" />
     </S.Root>
   )
 }
@@ -50,9 +50,8 @@ export function Progress({
       <div
         className={cn(
           'h-full rounded-full',
-          tone === 'primary' && 'bg-primary',
-          tone === 'warning' && 'bg-warning',
-          tone === 'danger' && 'bg-danger',
+          tone === 'primary' && 'bg-foreground',
+          (tone === 'warning' || tone === 'danger') && 'bg-danger',
         )}
         style={{ width: `${pct}%` }}
       />
@@ -70,12 +69,10 @@ export function Badge({
   return (
     <span
       className={cn(
-        'inline-flex items-center gap-1 rounded-md px-2 py-0.5 text-xs font-medium',
-        tone === 'neutral' && 'bg-surface-muted text-muted-foreground',
-        tone === 'positive' && 'bg-positive-soft text-positive',
-        tone === 'primary' && 'bg-primary-soft text-primary',
-        tone === 'warning' && 'bg-warning-soft text-warning',
-        tone === 'danger' && 'bg-danger-soft text-danger',
+        'inline-flex items-center gap-1 rounded-full border px-2 py-px text-xs font-medium',
+        (tone === 'neutral' || tone === 'primary') && 'text-muted-foreground',
+        tone === 'positive' && 'border-positive/30 text-positive',
+        (tone === 'warning' || tone === 'danger') && 'border-danger/30 text-danger',
       )}
     >
       {children}
@@ -108,7 +105,7 @@ export function RowMenu({
         <DM.Content
           align="end"
           sideOffset={4}
-          className="bg-surface z-50 min-w-48 rounded-lg border p-1 shadow-lg"
+          className="bg-surface z-50 min-w-48 rounded-lg border p-1 shadow-[0_8px_24px_rgb(0_0_0/0.08)]"
         >
           {actions
             .filter((a) => !a.hidden)
@@ -146,7 +143,7 @@ export function Segmented<T extends string>({
     <div
       role="radiogroup"
       aria-label={label}
-      className="bg-surface-muted inline-flex rounded-lg p-1"
+      className="bg-surface-muted inline-flex rounded-md p-0.5"
     >
       {options.map((o) => (
         <button
@@ -166,8 +163,8 @@ export function Segmented<T extends string>({
           }}
           tabIndex={value === o.value ? 0 : -1}
           className={cn(
-            'text-muted-foreground rounded-md px-4 py-1.5 text-sm font-medium',
-            value === o.value && 'bg-surface text-foreground shadow-sm',
+            'text-muted-foreground rounded-[5px] px-3.5 py-1.5 text-sm font-medium',
+            value === o.value && 'bg-surface text-foreground shadow-[0_1px_2px_rgb(0_0_0/0.08)]',
           )}
         >
           {o.label}

@@ -3,7 +3,6 @@ import type { ColorName } from '@shared/contracts/define'
 import { addMonthsToMonth } from '@shared/dates'
 import { formatMonth } from '@shared/format'
 import { useMoney } from '@/lib/format'
-import { ColorDot } from './visuals'
 import type { ReactNode } from 'react'
 import { cn } from '@/lib/utils'
 
@@ -17,11 +16,11 @@ export function PageHeader({
   actions?: ReactNode
 }) {
   return (
-    <header className="mb-10 flex flex-wrap items-end justify-between gap-4">
+    <header className="mb-8 flex flex-wrap items-end justify-between gap-4 border-b pb-6">
       <div className="min-w-0">
-        <h1 className="text-[1.75rem] leading-tight font-semibold tracking-[-0.02em]">{title}</h1>
+        <h1 className="text-[1.625rem] leading-tight font-semibold tracking-[-0.02em]">{title}</h1>
         {description && (
-          <p className="text-muted-foreground mt-2 max-w-2xl text-base">{description}</p>
+          <p className="text-muted-foreground mt-1.5 max-w-2xl text-[0.9375rem]">{description}</p>
         )}
       </div>
       {actions && <div className="no-print flex flex-wrap items-center gap-2">{actions}</div>}
@@ -43,16 +42,14 @@ export function Panel({
   padded?: boolean
 }) {
   return (
-    <section className={cn('bg-surface rounded-2xl border', className)}>
+    <section className={cn('bg-surface rounded-xl border', className)}>
       {(title || action) && (
-        <div className="flex items-center justify-between gap-3 px-6 pt-5 pb-3">
-          {title && <h2 className="text-base font-semibold">{title}</h2>}
+        <div className="flex items-center justify-between gap-3 border-b px-5 py-3.5">
+          {title && <h2 className="text-[0.9375rem] font-semibold">{title}</h2>}
           {action}
         </div>
       )}
-      <div className={cn(padded && 'px-6 pb-6', !title && !action && padded && 'pt-6')}>
-        {children}
-      </div>
+      <div className={cn(padded && 'px-5 py-4')}>{children}</div>
     </section>
   )
 }
@@ -73,7 +70,7 @@ export function EmptyState({
 }) {
   return (
     <div className={cn('flex flex-col items-center text-center', compact ? 'py-6' : 'py-14')}>
-      <div className="bg-primary-soft text-primary mb-3 rounded-full p-3">
+      <div className="text-muted-foreground mb-3 rounded-full border p-3">
         <Icon className="size-6" aria-hidden />
       </div>
       <p className="text-base font-semibold">{title}</p>
@@ -113,10 +110,10 @@ export function Stat({
 }) {
   return (
     <div className="min-w-0">
-      <p className="text-muted-foreground text-sm">{label}</p>
+      <p className="text-muted-foreground text-[0.8125rem]">{label}</p>
       <p
         className={cn(
-          'num mt-1.5 truncate text-[1.375rem] font-semibold tracking-[-0.01em]',
+          'num mt-1 truncate text-[1.375rem] font-semibold tracking-[-0.015em]',
           tone === 'positive' && 'text-positive',
           tone === 'danger' && 'text-danger',
         )}
@@ -179,7 +176,6 @@ export function CategoryBars({
       {items.map((i) => (
         <li key={i.key}>
           <div className="mb-1 flex items-baseline gap-2 text-sm">
-            <ColorDot color={i.color} />
             <span className="min-w-0 flex-1 truncate">{i.name}</span>
             {i.extra}
             <span className="num font-medium">{fmt(i.amountCents)}</span>
@@ -187,9 +183,9 @@ export function CategoryBars({
               {total > 0 ? `${Math.round((i.amountCents / total) * 100)} %` : ''}
             </span>
           </div>
-          <div className="bg-surface-muted h-1.5 rounded-full">
+          <div className="bg-surface-muted h-1 rounded-full">
             <div
-              className="bg-primary h-full rounded-full"
+              className="bg-foreground/80 h-full rounded-full"
               style={{ width: `${(i.amountCents / max) * 100}%` }}
             />
           </div>

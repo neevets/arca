@@ -73,7 +73,7 @@ export function BillsPage() {
       ) : (
         <div className="flex flex-col gap-6">
           <section
-            className="bg-surface rounded-2xl border px-6 py-5"
+            className="bg-surface rounded-xl border px-6 py-5"
             aria-label="Previsión del mes"
           >
             <div className="mb-5 flex flex-wrap items-center justify-between gap-3">
@@ -199,7 +199,7 @@ function Calendar({ month, entries }: { month: string; entries: CalendarEntry[] 
                           ? 'bg-danger-soft'
                           : e.status === 'paid'
                             ? 'bg-surface-muted'
-                            : 'bg-primary-soft',
+                            : 'bg-surface-muted',
                       )}
                     >
                       <span className="flex items-center gap-1">
@@ -266,7 +266,7 @@ function RecurringList({
   }
 
   return (
-    <section className="bg-surface rounded-2xl border" aria-label={title}>
+    <section className="bg-surface rounded-xl border" aria-label={title}>
       <h2 className="border-b px-5 py-3 font-semibold">{title}</h2>
       <ul className="divide-y">
         {items.map((r) => (

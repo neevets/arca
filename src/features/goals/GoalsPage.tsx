@@ -11,7 +11,7 @@ import { Input, Select } from '@/components/ui/input'
 import { Badge, Progress, RowMenu } from '@/components/ui/misc'
 import { EmptyState, ErrorNote, Loading, PageHeader } from '@/components/layout'
 import { MoneyInput, useMoneyField } from '@/components/money'
-import { ColorPicker, IconPicker } from '@/components/pickers'
+import { IconPicker } from '@/components/pickers'
 import { CategoryIcon } from '@/components/visuals'
 import { call } from '@/lib/api'
 import { useAccounts } from '@/lib/data'
@@ -128,7 +128,7 @@ function GoalItem({ goal: g, onEdit }: { goal: GoalDTO; onEdit(): void }) {
     forecast = 'Aparta dinero o indica una aportación mensual para estimar cuándo lo conseguirás.'
 
   return (
-    <li className="bg-surface rounded-2xl border px-5 py-4">
+    <li className="bg-surface rounded-xl border px-5 py-4">
       <div className="flex items-start gap-4">
         <CategoryIcon icon={g.icon} color={g.color} />
         <div className="min-w-0 flex-1">
@@ -215,7 +215,8 @@ function GoalDialog({ goal, onClose }: { goal: GoalDTO | null; onClose(): void }
   const [date, setDate] = useState(goal?.targetDate ?? '')
   const planned = useMoneyField(goal?.plannedMonthlyCents ?? null)
   const [accountId, setAccountId] = useState(goal?.accountId ? String(goal.accountId) : '')
-  const [color, setColor] = useState<ColorName>(goal?.color ?? 'sky')
+  // Colors are no longer chosen in the interface; the stored value is kept.
+  const color: ColorName = goal?.color ?? 'sky'
   const [icon, setIcon] = useState<IconName>(goal?.icon ?? 'piggy-bank')
   const [touched, setTouched] = useState(false)
 
@@ -278,7 +279,6 @@ function GoalDialog({ goal, onClose }: { goal: GoalDTO | null; onClose(): void }
             </Select>
           </Field>
         </div>
-        <ColorPicker value={color} onChange={setColor} />
         <IconPicker value={icon} onChange={setIcon} />
         <div className="flex justify-end gap-2 pt-2">
           <Button variant="secondary" onClick={onClose}>

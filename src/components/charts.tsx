@@ -17,25 +17,25 @@ import { useIsDark } from '@/lib/data'
 import { useMoney } from '@/lib/format'
 import { useUi } from '@/lib/store'
 
-/** Palette validated (CVD and contrast) for light and dark. */
+/** Income in green, expenses in grey, balance in ink; checked for CVD and contrast. */
 export function useChartColors() {
   const dark = useIsDark()
   return dark
     ? {
-        income: '#20a97a',
-        expense: '#7383f5',
-        line: '#8796ff',
-        grid: '#222735',
-        axis: '#969dad',
-        cursor: '#1b1f29',
+        income: '#3fbf8a',
+        expense: '#8b8b95',
+        line: '#f4f4f5',
+        grid: '#27272a',
+        axis: '#a1a1aa',
+        cursor: '#1d1d21',
       }
     : {
-        income: '#0e9f6e',
-        expense: '#4a5be0',
-        line: '#3448d6',
-        grid: '#eceef2',
-        axis: '#626a79',
-        cursor: '#f4f5f8',
+        income: '#0d7a52',
+        expense: '#8b8b95',
+        line: '#18181b',
+        grid: '#ececee',
+        axis: '#71717a',
+        cursor: '#f4f4f5',
       }
 }
 

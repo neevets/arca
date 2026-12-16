@@ -301,10 +301,10 @@ export function TransactionsPage() {
               }
             />
           ) : (
-            <div className="bg-surface rounded-2xl border">
+            <div className="bg-surface rounded-xl border">
               {groups.map(([date, items]) => (
-                <section key={date} aria-label={formatLongDate(date)}>
-                  <h2 className="bg-surface-muted/80 text-muted-foreground sticky top-0 z-10 border-b px-5 py-1.5 text-sm font-medium backdrop-blur first:rounded-t-xl">
+                <section key={date} aria-label={formatLongDate(date)} className="group">
+                  <h2 className="bg-surface-muted/90 text-muted-foreground sticky top-0 z-10 border-y px-5 py-1.5 text-[0.8125rem] font-medium backdrop-blur group-first:rounded-t-xl group-first:border-t-0">
                     {formatLongDate(date)}
                   </h2>
                   <ul className="divide-y">
@@ -382,7 +382,7 @@ function TransactionRow({
       )}
       <button
         onClick={editable ? onEdit : undefined}
-        className={cn('min-w-0 flex-1 text-left', editable && 'hover:text-primary')}
+        className={cn('min-w-0 flex-1 text-left', editable && 'underline-offset-4 hover:underline')}
         disabled={!editable}
       >
         <p className="truncate font-medium">{title}</p>

@@ -82,7 +82,7 @@ function Attachments({ transactionId }: { transactionId: number }) {
           <li key={a.id} className="flex items-center gap-3 py-2">
             <FileText className="text-muted-foreground size-5 shrink-0" aria-hidden />
             <button
-              className="hover:text-primary min-w-0 flex-1 truncate text-left"
+              className="min-w-0 flex-1 truncate text-left underline-offset-4 hover:underline"
               onClick={() => run(() => call('attachments.open', { id: a.id }))}
             >
               {a.fileName}

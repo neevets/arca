@@ -127,13 +127,12 @@ export function Shell({
           aria-current={current ? 'page' : undefined}
           title={sidebarCollapsed ? item.label : undefined}
           className={cn(
-            'text-muted-foreground hover:text-foreground flex h-10 w-full items-center gap-3 rounded-lg px-3 text-left text-[0.9375rem] transition-colors hover:bg-black/[0.04] dark:hover:bg-white/[0.05]',
-            current &&
-              'bg-surface text-foreground font-medium shadow-[0_1px_2px_rgb(16_24_40/0.06)] ring-1 ring-black/[0.04] dark:shadow-none dark:ring-white/[0.06]',
+            'text-muted-foreground hover:text-foreground hover:bg-surface-muted flex h-9 w-full items-center gap-3 rounded-md px-2.5 text-left text-[0.9375rem] transition-colors',
+            current && 'bg-surface-muted text-foreground font-medium',
             sidebarCollapsed && 'justify-center px-0',
           )}
         >
-          <Icon className={cn('size-5 shrink-0', current && 'text-primary')} aria-hidden />
+          <Icon className="size-[18px] shrink-0" strokeWidth={1.75} aria-hidden />
           {sidebarCollapsed ? (
             <span className="sr-only">{item.label}</span>
           ) : (
@@ -149,30 +148,22 @@ export function Shell({
       <nav
         aria-label="Secciones"
         className={cn(
-          'no-print bg-chrome flex shrink-0 flex-col px-3 py-4',
+          'no-print bg-chrome flex shrink-0 flex-col border-r px-3 py-4',
           sidebarCollapsed ? 'w-16 px-2' : 'w-62',
         )}
       >
         <div
           className={cn(
-            'mb-5 flex items-center',
-            sidebarCollapsed ? 'justify-center' : 'justify-between pl-3',
+            'mb-4 flex h-9 items-center',
+            sidebarCollapsed ? 'justify-center' : 'justify-between pl-2.5',
           )}
         >
           {!sidebarCollapsed && (
-            <span className="flex items-center gap-2 text-[1.0625rem] font-semibold tracking-tight">
-              <span
-                aria-hidden
-                className="bg-primary text-primary-foreground flex size-7 items-center justify-center rounded-lg text-sm"
-              >
-                A
-              </span>
-              Arca
-            </span>
+            <span className="text-[1.0625rem] font-semibold tracking-[-0.02em]">Arca</span>
           )}
           <button
             onClick={toggleSidebar}
-            className="text-muted-foreground hover:text-foreground rounded-md p-2 hover:bg-black/[0.04] dark:hover:bg-white/[0.05]"
+            className="text-muted-foreground hover:text-foreground hover:bg-surface-muted rounded-md p-1.5"
             aria-label={sidebarCollapsed ? 'Mostrar menú' : 'Plegar menú'}
           >
             {sidebarCollapsed ? (
@@ -187,17 +178,21 @@ export function Shell({
           onClick={() => openQuickAdd('expense')}
           title={sidebarCollapsed ? 'Anotar un movimiento (N)' : undefined}
           className={cn(
-            'bg-primary text-primary-foreground hover:bg-primary-hover mb-6 flex h-11 items-center gap-2 rounded-lg font-medium shadow-[0_1px_2px_rgb(16_24_40/0.12)] transition-colors',
+            'bg-primary text-primary-foreground hover:bg-primary-hover mb-6 flex h-10 items-center gap-2 rounded-md text-[0.9375rem] font-medium transition-colors',
             sidebarCollapsed ? 'justify-center' : 'px-3',
           )}
         >
-          <Plus className="size-5" aria-hidden />
+          <Plus className="size-[18px]" aria-hidden />
           {sidebarCollapsed ? (
             <span className="sr-only">Anotar un movimiento</span>
           ) : (
             <span className="flex-1 text-left">Anotar</span>
           )}
-          {!sidebarCollapsed && <kbd className="rounded bg-white/15 px-1.5 text-xs">N</kbd>}
+          {!sidebarCollapsed && (
+            <kbd className="rounded border border-current/25 px-1.5 font-sans text-xs opacity-70">
+              N
+            </kbd>
+          )}
         </button>
 
         <div className="flex-1 overflow-y-auto">
@@ -231,8 +226,8 @@ export function Shell({
         </ul>
       </nav>
 
-      <main className="print-full bg-background my-2 mr-2 min-w-0 flex-1 overflow-y-auto rounded-2xl border shadow-[0_1px_3px_rgb(16_24_40/0.04)] print:m-0 print:rounded-none print:border-0">
-        <div className="print-full mx-auto max-w-[1080px] px-12 py-10" key={page}>
+      <main className="print-full bg-background min-w-0 flex-1 overflow-y-auto">
+        <div className="print-full mx-auto max-w-[1040px] px-12 py-10" key={page}>
           {PAGES[page]()}
         </div>
       </main>
@@ -266,11 +261,11 @@ function SidebarAction({
       onClick={onClick}
       title={collapsed ? label : undefined}
       className={cn(
-        'text-muted-foreground hover:text-foreground flex h-10 w-full items-center gap-3 rounded-lg px-3 text-left text-[0.9375rem] transition-colors hover:bg-black/[0.04] dark:hover:bg-white/[0.05]',
+        'text-muted-foreground hover:text-foreground hover:bg-surface-muted flex h-9 w-full items-center gap-3 rounded-md px-2.5 text-left text-[0.9375rem] transition-colors',
         collapsed && 'justify-center px-0',
       )}
     >
-      <Icon className="size-5 shrink-0" aria-hidden />
+      <Icon className="size-[18px] shrink-0" strokeWidth={1.75} aria-hidden />
       {collapsed ? <span className="sr-only">{label}</span> : <span>{label}</span>}
     </button>
   )

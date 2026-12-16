@@ -8,7 +8,7 @@ import { Dialog } from '@/components/ui/dialog'
 import { Field } from '@/components/ui/field'
 import { Input, Select } from '@/components/ui/input'
 import { Badge, RowMenu, Segmented, Switch } from '@/components/ui/misc'
-import { ColorPicker, IconPicker } from '@/components/pickers'
+import { IconPicker } from '@/components/pickers'
 import { CategoryIcon } from '@/components/visuals'
 import { call } from '@/lib/api'
 import { useMutation, useQuery } from '@/lib/hooks'
@@ -109,7 +109,7 @@ export function CategoriesSection() {
           </Button>
         </div>
       </div>
-      <ul className="bg-surface divide-y rounded-2xl border px-4">
+      <ul className="bg-surface divide-y rounded-xl border px-4">
         {parents.map((p) => [
           row(p, false),
           ...list.filter((c) => c.parentId === p.id).map((c) => row(c, true)),
@@ -152,7 +152,8 @@ function CategoryDialog({
   const [name, setName] = useState(category?.name ?? '')
   const [parentId, setParentId] = useState(initialParent ? String(initialParent) : '')
   const [isEssential, setIsEssential] = useState(category?.isEssential ?? false)
-  const [color, setColor] = useState<ColorName>(category?.color ?? 'blue')
+  // Colors are no longer chosen in the interface; the stored value is kept.
+  const color: ColorName = category?.color ?? 'blue'
   const [icon, setIcon] = useState<IconName>(category?.icon ?? 'tag')
   const [touched, setTouched] = useState(false)
 
@@ -215,7 +216,6 @@ function CategoryDialog({
         )}
         {!parentId && (
           <>
-            <ColorPicker value={color} onChange={setColor} />
             <IconPicker value={icon} onChange={setIcon} />
           </>
         )}

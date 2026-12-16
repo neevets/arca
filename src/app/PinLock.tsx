@@ -32,7 +32,7 @@ export function PinLock({ userName, onUnlocked }: { userName: string; onUnlocked
   return (
     <main className="flex h-full items-center justify-center p-6">
       <form onSubmit={submit} className="w-full max-w-xs text-center">
-        <div className="bg-primary-soft text-primary mx-auto mb-5 flex size-12 items-center justify-center rounded-xl">
+        <div className="text-foreground mx-auto mb-5 flex size-12 items-center justify-center rounded-xl border">
           <Lock className="size-6" aria-hidden />
         </div>
         <h1 className="text-xl font-semibold">

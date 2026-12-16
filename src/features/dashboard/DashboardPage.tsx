@@ -1,4 +1,4 @@
-import { AlertTriangle, ArrowRight, CalendarClock, Wallet } from 'lucide-react'
+import { AlertTriangle, CalendarClock, Wallet } from 'lucide-react'
 import { useState } from 'react'
 import { currentMonth } from '@shared/dates'
 import { formatDate, formatPercent } from '@shared/format'
@@ -14,7 +14,6 @@ import {
   Panel,
   Stat,
 } from '@/components/layout'
-import { ColorDot } from '@/components/visuals'
 import { call } from '@/lib/api'
 import { useMoney } from '@/lib/format'
 import { useQuery } from '@/lib/hooks'
@@ -155,9 +154,8 @@ export function DashboardPage() {
                 <li key={a.id}>
                   <button
                     onClick={() => navigate('transactions', { accountId: a.id })}
-                    className="hover:text-primary flex w-full items-center gap-3 py-2.5 text-left"
+                    className="hover:bg-surface-muted -mx-2 flex w-[calc(100%+1rem)] items-center gap-3 rounded-md px-2 py-2.5 text-left"
                   >
-                    <ColorDot color={a.color} />
                     <span className="flex-1 truncate">{a.name}</span>
                     <span className={cn('num font-medium', a.balanceCents < 0 && 'text-danger')}>
                       {fmt(a.balanceCents)}
@@ -267,9 +265,8 @@ export function DashboardPage() {
 
 function LinkButton({ onClick, children }: { onClick(): void; children: string }) {
   return (
-    <Button variant="link" size="sm" onClick={onClick} className="gap-1">
+    <Button variant="link" size="sm" onClick={onClick} className="text-muted-foreground text-sm">
       {children}
-      <ArrowRight className="size-4" aria-hidden />
     </Button>
   )
 }

@@ -7,7 +7,6 @@ import { Input } from '@/components/ui/input'
 import { Segmented } from '@/components/ui/misc'
 import { FlowsChart, NetWorthChart } from '@/components/charts'
 import { ErrorNote, Loading, PageHeader, Panel, Stat } from '@/components/layout'
-import { ColorDot } from '@/components/visuals'
 import { call } from '@/lib/api'
 import { useMoney } from '@/lib/format'
 import { useMutation, useQuery } from '@/lib/hooks'
@@ -277,10 +276,7 @@ export function ReportsPage() {
                   {data.categories.map((c) => (
                     <tr key={String(c.categoryId)}>
                       <th scope="row" className="px-5 py-2 text-left font-normal">
-                        <span className="flex items-center gap-2">
-                          <ColorDot color={c.color} />
-                          {c.name}
-                        </span>
+                        <span className="flex items-center gap-2">{c.name}</span>
                       </th>
                       <td className="px-5 py-2 text-right font-medium">{fmt(c.amountCents)}</td>
                       <td className="px-5 py-2 text-right">{formatPercent(c.share)}</td>

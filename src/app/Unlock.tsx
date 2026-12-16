@@ -30,7 +30,7 @@ export function Unlock({ onUnlocked }: { onUnlocked(): void }) {
   return (
     <main className="flex min-h-full items-center justify-center p-6">
       <form onSubmit={submit} className="w-full max-w-sm">
-        <div className="bg-primary-soft text-primary mb-6 flex size-12 items-center justify-center rounded-xl">
+        <div className="text-foreground mb-6 flex size-12 items-center justify-center rounded-xl border">
           <LockKeyhole className="size-6" aria-hidden />
         </div>
         <h1 className="text-xl font-semibold">Abre Arca</h1>

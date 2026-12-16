@@ -17,8 +17,6 @@ import { Input, Select, Textarea } from '@/components/ui/input'
 import { Badge, RowMenu, Segmented, Switch } from '@/components/ui/misc'
 import { EmptyState, ErrorNote, Loading, PageHeader } from '@/components/layout'
 import { MoneyInput, useMoneyField } from '@/components/money'
-import { ColorPicker } from '@/components/pickers'
-import { ColorDot } from '@/components/visuals'
 import { call } from '@/lib/api'
 import { useAccounts } from '@/lib/data'
 import { useMoney } from '@/lib/format'
@@ -64,9 +62,8 @@ export function AccountsPage() {
 
   const row = (a: AccountDTO, index: number) => (
     <li key={a.id} className="flex items-center gap-4 px-5 py-4">
-      <ColorDot color={a.color} />
       <button
-        className="hover:text-primary min-w-0 flex-1 text-left"
+        className="min-w-0 flex-1 text-left underline-offset-4 hover:underline"
         onClick={() => navigate('transactions', { accountId: a.id })}
       >
         <p className="truncate font-medium">{a.name}</p>
@@ -141,7 +138,7 @@ export function AccountsPage() {
           action={<Button onClick={() => setEditing('new')}>Nueva cuenta</Button>}
         />
       ) : (
-        <div className="bg-surface rounded-2xl border">
+        <div className="bg-surface rounded-xl border">
           <ul className="divide-y">{active.map(row)}</ul>
           <div className="bg-surface-muted/50 flex items-center justify-between rounded-b-xl border-t px-5 py-3">
             <span className="text-muted-foreground">Total en cuentas</span>
@@ -161,7 +158,7 @@ export function AccountsPage() {
             Cuentas archivadas ({archived.length})
           </button>
           {showArchived && (
-            <ul className="bg-surface mt-3 divide-y rounded-2xl border">{archived.map(row)}</ul>
+            <ul className="bg-surface mt-3 divide-y rounded-xl border">{archived.map(row)}</ul>
           )}
         </div>
       )}
@@ -182,7 +179,8 @@ function AccountDialog({ account, onClose }: { account: AccountDTO | null; onClo
   const [name, setName] = useState(account?.name ?? '')
   const [type, setType] = useState<AccountType>(account?.type ?? 'checking')
   const [isLiquid, setIsLiquid] = useState(account?.isLiquid ?? true)
-  const [color, setColor] = useState<ColorName>(account?.color ?? 'blue')
+  // Colors are no longer chosen in the interface; the stored value is kept.
+  const color: ColorName = account?.color ?? 'blue'
   const opening = useMoneyField(0, { allowNegative: true, allowZero: true })
   const [date, setDate] = useState(todayISO())
   const [touched, setTouched] = useState(false)
@@ -266,7 +264,6 @@ function AccountDialog({ account, onClose }: { account: AccountDTO | null; onClo
             label="Dinero disponible para gastar"
           />
         </label>
-        <ColorPicker value={color} onChange={setColor} />
         <div className="flex justify-end gap-2 pt-2">
           <Button variant="secondary" onClick={onClose}>
             Cancelar
