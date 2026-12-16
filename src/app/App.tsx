@@ -41,6 +41,10 @@ export function App() {
         // With a PIN set, the app starts with the screen locked.
         if (firstReady.current && s.pinEnabled) setLocked(true)
         firstReady.current = false
+        // The browser version keeps its copy in Google Drive up to date, if connected.
+        if (import.meta.env.MODE === 'web') {
+          void import('@/web/cloudSync').then((m) => m.startCloudSync())
+        }
       }
       setStatus(s)
     } catch (err) {

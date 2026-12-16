@@ -130,6 +130,8 @@ crates/core/       the engine (pure Rust, no GUI): storage, crypto, finance rule
   tests/           integration tests that drive the real dispatcher
 src-tauri/         the desktop shell: window, `rpc` command, DPAPI, dialogs, PDF printing
 crates/web/        the engine for the browser (WebAssembly), run by src/web/ in a worker
+api/               the Vercel function that signs the browser version in to Google
+web-public/        files the browser version serves as they are (the page Google returns to)
 src/               the React frontend (features/<module>, components, lib)
   shared/          money in cents, dates, typed IPC contracts
 tests/
@@ -155,7 +157,7 @@ The same app also runs in a browser, with nothing on a server:
   tab.
 - There is no OS key store in a browser, so the data key is protected only by a master
   password, which Ajustes recommends setting. The data stays in that browser: Ajustes offers to
-  download encrypted backups.
+  download encrypted backups, or to keep a copy in Google Drive (below).
 - Only one tab can have the data open at a time.
 
 Requirements: the `wasm32-unknown-unknown` Rust target, `wasm-bindgen-cli` at the
@@ -171,6 +173,38 @@ It is published at https://arcaware.vercel.app. Vercel builds every push to `mai
 with `scripts/vercel-build.sh`, which installs the Rust toolchain first. `vercel.json`
 sets the security headers, including a CSP that allows WebAssembly and the worker. The
 browser tests serve the build with those same headers (`scripts/serve-web.mjs`).
+
+### Copy in Google Drive (browser version)
+
+Signing in with Google is optional. When connected, the browser version keeps an
+encrypted copy of everything in the person's own Google Drive, so a new phone gets it all
+back with "Recuperar con Google" on the first screen.
+
+- Arca asks only for `drive.appdata`: a hidden folder that only Arca can see. Google lists
+  it as non-sensitive, so the app needs no review by Google.
+- The copy is an ordinary encrypted backup (scrypt and AES-256-GCM) under a random key.
+  The key is stored next to it, in the same folder, so that nothing has to be remembered;
+  whoever controls the Google account can open it, and the app says so.
+- The engine never talks to the network. `src/web/google.ts` signs in (OAuth with PKCE in
+  a popup that returns to `web-public/oauth.html`) and moves the files;
+  `src/web/cloudSync.ts` uploads a few seconds after each change and when the app goes to
+  the background. Only the latest copy is kept.
+- Google hands out a long-lived token only to a client with a secret, which cannot live in
+  a web page. `api/google-token.mjs`, a Vercel function, adds it when exchanging the code and
+  renewing access. It never sees financial data.
+- The desktop app does not offer it yet; its own backups stay local.
+
+To turn it on:
+
+1. In [Google Cloud Console](https://console.cloud.google.com/), create a project and enable
+   the **Google Drive API**.
+2. Under **Google Auth Platform**, set up the consent screen (External), add the scope
+   `.../auth/drive.appdata` and publish the app (**In production**; while in testing,
+   Google expires the sign-in after 7 days).
+3. Create an OAuth client of type **Web application** with the authorized JavaScript origin
+   `https://arcaware.vercel.app` and the redirect URI `https://arcaware.vercel.app/oauth.html`.
+4. In the Vercel project, add the environment variables `GOOGLE_CLIENT_ID` and
+   `GOOGLE_CLIENT_SECRET` and redeploy. Until both exist, the Google buttons stay hidden.
 
 ## Tests
 

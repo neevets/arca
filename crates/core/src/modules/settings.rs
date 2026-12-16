@@ -108,8 +108,20 @@ pub fn set_lock(ctx: &Ctx, value: &LockSettings) -> Result<()> {
     set(ctx, "lock", value)
 }
 
+pub fn cloud(ctx: &Ctx) -> Result<crate::modules::cloud::CloudSettings> {
+    Ok(get(ctx, CLOUD_KEY)?.unwrap_or_default())
+}
+
+pub fn set_cloud(ctx: &Ctx, value: &crate::modules::cloud::CloudSettings) -> Result<()> {
+    set(ctx, CLOUD_KEY, value)
+}
+
+/// Where the Google Drive connection is kept. It is left out of backups (it holds a token
+/// that only this device should use).
+pub const CLOUD_KEY: &str = "cloud";
+
 /// Settings that belong to this computer and are never overwritten by a restore.
-pub const MACHINE_SETTINGS: &[&str] = &["backup", "lock"];
+pub const MACHINE_SETTINGS: &[&str] = &["backup", "lock", CLOUD_KEY];
 
 #[derive(Debug, Clone, Serialize)]
 #[serde(rename_all = "camelCase")]

@@ -19,7 +19,7 @@ use crate::modules::backup::{self, BACKUP_EXTENSION};
 use crate::modules::pin::PinLock;
 use crate::modules::settings::{self, CURRENCIES};
 use crate::modules::{
-    accounts, budgets, categories, csv, dashboard, debts, onboarding, pots, recurring, reports, transactions,
+    accounts, budgets, categories, cloud, csv, dashboard, debts, onboarding, pots, recurring, reports, transactions,
 };
 use crate::platform::{FileFilter, Platform};
 use crate::session::Session;
@@ -46,6 +46,14 @@ pub const CHANNELS: &[&str] = &[
     "backup.configure",
     "backup.createNow",
     "backup.restore",
+    "cloud.status",
+    "cloud.connect",
+    "cloud.disconnect",
+    "cloud.refreshToken",
+    "cloud.setRefreshToken",
+    "cloud.snapshot",
+    "cloud.recordSync",
+    "cloud.restore",
     "accounts.list",
     "accounts.create",
     "accounts.update",
@@ -281,6 +289,7 @@ impl App {
             "app" | "session" | "settings" | "onboarding" | "security" => self.system(channel, v),
             "updates" => self.updates(channel),
             "backup" => self.backup(channel, v),
+            "cloud" => self.cloud(channel, v),
             "reports" | "attachments" | "csv" => self.files(channel, v),
             _ => self.finance(channel, v),
         }
@@ -525,6 +534,66 @@ impl App {
                     crate::fs::write(
                         safety.join(name),
                         backup::create_file(ctx, &i.password, s.app_version(), s.kdf(), now)?,
+                    )?;
+                    Ok(())
+                })?;
+                data(json!({ "restoredAt": Utc::now().to_rfc3339_opts(chrono::SecondsFormat::Millis, true) }))
+            }
+            _ => Err(AppError::validation(msg::INVALID_DATA)),
+        }
+    }
+
+    // Google Drive copy -------------------------------------------------------------------
+
+    /// The interface signs in and moves the files; the engine keeps the connection and
+    /// makes or applies the encrypted snapshot.
+    fn cloud(&self, channel: &str, v: Value) -> Result<Value> {
+        let s = self.session();
+        let ctx = s.ctx()?;
+        match channel {
+            "cloud.status" => data(cloud::status(ctx)?),
+            "cloud.connect" => data(cloud::connect(ctx, parse::<cloud::ConnectInput>(v)?.validated()?)?),
+            "cloud.disconnect" => data(cloud::disconnect(ctx)?),
+            "cloud.refreshToken" => data(json!({ "refreshToken": cloud::refresh_token(ctx)? })),
+            "cloud.setRefreshToken" => {
+                #[derive(Deserialize)]
+                #[serde(rename_all = "camelCase", deny_unknown_fields)]
+                struct In {
+                    refresh_token: String,
+                }
+                cloud::set_refresh_token(ctx, &parse::<In>(v)?.refresh_token)?;
+                data(Value::Null)
+            }
+            "cloud.snapshot" => data(cloud::snapshot(ctx, s.app_version(), s.kdf(), Utc::now())?),
+            "cloud.recordSync" => {
+                #[derive(Deserialize)]
+                #[serde(deny_unknown_fields)]
+                struct In {
+                    error: Option<String>,
+                }
+                data(cloud::record_sync(ctx, parse::<In>(v)?.error, Utc::now())?)
+            }
+            "cloud.restore" => {
+                #[derive(Deserialize)]
+                #[serde(deny_unknown_fields)]
+                struct In {
+                    file: String,
+                    key: String,
+                }
+                let i: In = parse(v)?;
+                if !cloud::valid_key(&i.key) {
+                    return Err(AppError::field("key", msg::INVALID_DATA));
+                }
+                let bytes = cloud::decode_file(&i.file)?;
+                backup::restore(ctx, &bytes, &i.key, || {
+                    // The data being replaced is kept on this device, encrypted with the key.
+                    let safety = s.data_dir().join(msg::SAFETY_COPY_FOLDER);
+                    crate::fs::create_dir_all(&safety)?;
+                    let now = Utc::now();
+                    let name = format!("arca-{}.{BACKUP_EXTENSION}", now.timestamp_millis());
+                    crate::fs::write(
+                        safety.join(name),
+                        backup::create_file(ctx, &i.key, s.app_version(), s.kdf(), now)?,
                     )?;
                     Ok(())
                 })?;

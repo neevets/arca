@@ -1,5 +1,5 @@
 import { AlertTriangle, FolderOpen } from 'lucide-react'
-import { useState, type FormEvent } from 'react'
+import { lazy, Suspense, useState, type FormEvent } from 'react'
 import { MIN_PASSWORD, type BackupStatus } from '@shared/contracts/system'
 import { Button } from '@/components/ui/button'
 import { Dialog } from '@/components/ui/dialog'
@@ -10,6 +10,13 @@ import { call } from '@/lib/api'
 import { useMutation, useQuery } from '@/lib/hooks'
 import { useUi } from '@/lib/store'
 import { isWeb } from '@/lib/platform'
+
+// The Google Drive copy only exists in the browser version, and its code only loads there.
+// MODE is written out (not isWeb) so the desktop build drops the import entirely.
+const CloudSection =
+  import.meta.env.MODE === 'web'
+    ? lazy(() => import('@/web/CloudUi').then((m) => ({ default: m.CloudSection })))
+    : () => null
 
 const dateTime = new Intl.DateTimeFormat('es-ES', { dateStyle: 'long', timeStyle: 'short' })
 
@@ -29,6 +36,11 @@ export function BackupSection() {
 
   return (
     <div className="flex flex-col gap-6">
+      {isWeb && (
+        <Suspense fallback={null}>
+          <CloudSection />
+        </Suspense>
+      )}
       <div className="bg-surface rounded-xl border p-5">
         <p className="text-muted-foreground text-sm">Última copia</p>
         <p className="mt-1 font-medium">

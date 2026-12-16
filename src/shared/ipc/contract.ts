@@ -2,6 +2,7 @@ import type { z } from 'zod'
 import { accountsContract } from '../contracts/accounts'
 import { budgetsContract } from '../contracts/budgets'
 import { categoriesContract } from '../contracts/categories'
+import { cloudContract } from '../contracts/cloud'
 import { dashboardContract } from '../contracts/dashboard'
 import { debtsContract } from '../contracts/debts'
 import type { ChannelDef } from '../contracts/define'
@@ -15,6 +16,7 @@ import type { CHANNELS } from './channels'
 
 export const contract = {
   ...systemContract,
+  ...cloudContract,
   ...accountsContract,
   ...categoriesContract,
   ...transactionsContract,

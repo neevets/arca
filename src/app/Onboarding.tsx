@@ -1,5 +1,5 @@
 import { Plus, Trash2 } from 'lucide-react'
-import { useState, type ReactNode } from 'react'
+import { lazy, Suspense, useState, type ReactNode } from 'react'
 import { CURRENCIES, MIN_PASSWORD, type OnboardingInput } from '@shared/contracts/system'
 import type { AccountType } from '@shared/contracts/accounts'
 import { parseMoney } from '@shared/money'
@@ -12,6 +12,18 @@ import { call, errorMessage } from '@/lib/api'
 import { ACCOUNT_TYPE_LABEL } from '@/lib/labels'
 import { useUi } from '@/lib/store'
 import { isWeb } from '@/lib/platform'
+
+// Google Drive only exists in the browser version, and its code only loads there.
+// MODE is written out (not isWeb) so the desktop build drops the import entirely.
+const cloudUi = () => import('@/web/CloudUi')
+const RestoreWithGoogle =
+  import.meta.env.MODE === 'web'
+    ? lazy(() => cloudUi().then((m) => ({ default: m.RestoreWithGoogle })))
+    : () => null
+const BackupStep =
+  import.meta.env.MODE === 'web'
+    ? lazy(() => cloudUi().then((m) => ({ default: m.BackupStep })))
+    : () => null
 
 type EssentialKey = OnboardingInput['essentialExpenses'][number]['categoryKey']
 const ESSENTIALS: { key: EssentialKey; label: string }[] = [
@@ -168,6 +180,7 @@ export function Onboarding({ onDone }: { onDone(): void }) {
       const input = buildInput(skip)
       await call('onboarding.complete', input)
       setCurrencyUi(input.currency)
+      if (import.meta.env.MODE === 'web') void import('@/web/cloudSync').then((m) => m.syncNow())
       onDone()
     } catch (err) {
       toast(errorMessage(err), 'error')
@@ -196,14 +209,24 @@ export function Onboarding({ onDone }: { onDone(): void }) {
       title: 'Te damos la bienvenida a Arca',
       text: 'Vamos a preparar tus finanzas en unos minutos. Puedes omitir cualquier paso y completarlo más tarde.',
       body: (
-        <Field label="¿Cómo te llamas?" hint="Solo se usa para saludarte. Se guarda en tu equipo.">
-          <Input
-            autoFocus
-            value={userName}
-            onChange={(e) => setUserName(e.target.value)}
-            maxLength={60}
-          />
-        </Field>
+        <>
+          <Field
+            label="¿Cómo te llamas?"
+            hint="Solo se usa para saludarte. Se guarda en tu equipo."
+          >
+            <Input
+              autoFocus
+              value={userName}
+              onChange={(e) => setUserName(e.target.value)}
+              maxLength={60}
+            />
+          </Field>
+          {isWeb && (
+            <Suspense fallback={null}>
+              <RestoreWithGoogle onRestored={onDone} />
+            </Suspense>
+          )}
+        </>
       ),
     },
     1: {
@@ -399,8 +422,12 @@ export function Onboarding({ onDone }: { onDone(): void }) {
     7: isWeb
       ? {
           title: 'Copias de seguridad',
-          text: 'Tus datos se guardan solo en este navegador. Si borras sus datos, se pierden. Descarga de vez en cuando una copia cifrada desde Ajustes › Copias de seguridad.',
-          body: null,
+          text: 'Tus datos se guardan solo en este navegador.',
+          body: (
+            <Suspense fallback={null}>
+              <BackupStep />
+            </Suspense>
+          ),
         }
       : {
           title: 'Copias de seguridad',

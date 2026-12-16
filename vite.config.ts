@@ -25,6 +25,8 @@ export default defineConfig(({ mode }) => ({
   clearScreen: false,
   server: { port: 5173, strictPort: true, host: '127.0.0.1' },
   worker: { format: 'es' },
+  // Files only the browser version serves as they are (the page Google returns to).
+  publicDir: mode === 'web' ? 'web-public' : false,
   build: {
     outDir: mode === 'web' ? 'dist-web' : 'dist',
     emptyOutDir: true,

@@ -236,6 +236,7 @@ pub const BACKUP_INCOMPATIBLE: &str = "No se ha podido restaurar la copia: los d
 pub const BACKUP_NEEDS_PASSWORD: &str = "Para las copias automáticas necesitas indicar una contraseña.";
 pub const BACKUP_NEEDS_FOLDER: &str = "Elige primero la carpeta donde guardar las copias.";
 pub const BACKUP_PASSWORD_REQUIRED: &str = "Indica una contraseña para cifrar la copia.";
+pub const CLOUD_NOT_CONNECTED: &str = "Arca no está conectada a Google Drive.";
 pub const BACKUP_DEFAULT_FOLDER: [&str; 2] = ["Arca", "Copias de seguridad"];
 pub const SAFETY_COPY_FOLDER: &str = "antes-de-restaurar";
 

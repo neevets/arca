@@ -5,6 +5,7 @@ pub mod attachments;
 pub mod backup;
 pub mod budgets;
 pub mod categories;
+pub mod cloud;
 pub mod csv;
 pub mod dashboard;
 pub mod debts;
