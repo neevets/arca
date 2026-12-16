@@ -8,7 +8,7 @@ import { ChevronDown } from 'lucide-react'
 import { cn } from '@/lib/utils'
 
 const field =
-  'w-full rounded-lg border border-input bg-surface px-3 text-base text-foreground placeholder:text-muted-foreground/70 disabled:opacity-60 aria-[invalid=true]:border-danger'
+  'w-full rounded-lg border border-input bg-surface px-3 text-base text-foreground shadow-[0_1px_2px_rgb(16_24_40/0.04)] transition-colors placeholder:text-muted-foreground/70 hover:border-muted-foreground/40 focus-visible:border-primary focus-visible:outline-none focus-visible:ring-4 focus-visible:ring-primary/15 disabled:opacity-60 aria-[invalid=true]:border-danger'
 
 export const Input = forwardRef<HTMLInputElement, InputHTMLAttributes<HTMLInputElement>>(
   ({ className, ...props }, ref) => (

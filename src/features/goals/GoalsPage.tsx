@@ -2,7 +2,7 @@ import { ChevronDown, Plus, Target } from 'lucide-react'
 import { useState, type FormEvent } from 'react'
 import type { ColorName, IconName } from '@shared/contracts/define'
 import type { GoalDTO } from '@shared/contracts/pots'
-import { formatDate, formatLongDate } from '@shared/format'
+import { formatDate, formatFullDate, formatMonthOf } from '@shared/format'
 import { Button } from '@/components/ui/button'
 import { confirm } from '@/components/ui/confirm'
 import { Dialog } from '@/components/ui/dialog'
@@ -121,14 +121,14 @@ function GoalItem({ goal: g, onEdit }: { goal: GoalDTO; onEdit(): void }) {
   let forecast: string
   if (g.completed) forecast = '¡Conseguido!'
   else if (g.targetDate && g.requiredMonthlyCents !== null)
-    forecast = `Para llegar el ${formatLongDate(g.targetDate)} necesitas apartar ${fmt(g.requiredMonthlyCents)} al mes.`
+    forecast = `Para llegar el ${formatFullDate(g.targetDate)} necesitas apartar ${fmt(g.requiredMonthlyCents)} al mes.`
   else if (g.estimatedDate)
-    forecast = `A este ritmo lo conseguirás hacia el ${formatLongDate(g.estimatedDate)}.`
+    forecast = `A este ritmo lo conseguirás hacia ${formatMonthOf(g.estimatedDate)}.`
   else
     forecast = 'Aparta dinero o indica una aportación mensual para estimar cuándo lo conseguirás.'
 
   return (
-    <li className="bg-surface rounded-xl border px-5 py-4">
+    <li className="bg-surface rounded-2xl border px-5 py-4">
       <div className="flex items-start gap-4">
         <CategoryIcon icon={g.icon} color={g.color} />
         <div className="min-w-0 flex-1">

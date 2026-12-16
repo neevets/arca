@@ -1,4 +1,5 @@
 import { describe, expect, it } from 'vitest'
+import { formatFullDate, formatMonthOf } from '../../src/shared/format'
 import {
   addDays,
   addMonthsAnchored,
@@ -59,5 +60,12 @@ describe('recurrences', () => {
     expect(monthlyEquivalent(1200, 'yearly', 1)).toBe(100)
     expect(monthlyEquivalent(3000, 'quarterly', 1)).toBe(1000)
     expect(monthlyEquivalent(1000, 'weekly', 1)).toBe(4333)
+  })
+})
+
+describe('date formatting', () => {
+  it('includes the year in dates and estimates that may fall in another year', () => {
+    expect(formatFullDate('2027-06-30')).toBe('30 de junio de 2027')
+    expect(formatMonthOf('2029-01-27')).toBe('enero de 2029')
   })
 })

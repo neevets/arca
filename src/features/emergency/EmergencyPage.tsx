@@ -54,12 +54,9 @@ export function EmergencyPage() {
         }
       />
 
-      <section
-        className="bg-surface mb-6 rounded-xl border px-7 py-6"
-        aria-label="Estado del fondo"
-      >
+      <section className="mb-10" aria-label="Estado del fondo">
         <p className="text-muted-foreground">Tienes apartado</p>
-        <p className="num text-hero mt-1 leading-tight font-semibold tracking-tight">
+        <p className="num text-hero mt-2 leading-none font-semibold tracking-[-0.035em]">
           {fmt(data.balanceCents)}
         </p>
         {data.targetCents > 0 ? (

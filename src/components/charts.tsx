@@ -22,20 +22,20 @@ export function useChartColors() {
   const dark = useIsDark()
   return dark
     ? {
-        income: '#2fa77b',
-        expense: '#7f8cec',
-        line: '#62c3a2',
-        grid: '#232d29',
-        axis: '#95a29b',
-        cursor: '#1c2622',
+        income: '#20a97a',
+        expense: '#7383f5',
+        line: '#8796ff',
+        grid: '#222735',
+        axis: '#969dad',
+        cursor: '#1b1f29',
       }
     : {
-        income: '#1d8a62',
-        expense: '#5b6bd6',
-        line: '#1d6b57',
-        grid: '#e6eae8',
-        axis: '#5a6660',
-        cursor: '#eef2f0',
+        income: '#0e9f6e',
+        expense: '#4a5be0',
+        line: '#3448d6',
+        grid: '#eceef2',
+        axis: '#626a79',
+        cursor: '#f4f5f8',
       }
 }
 

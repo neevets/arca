@@ -13,6 +13,12 @@ const longDateFmt = new Intl.DateTimeFormat(LOCALE, {
   month: 'long',
   timeZone: 'UTC',
 })
+const fullDateFmt = new Intl.DateTimeFormat(LOCALE, {
+  day: 'numeric',
+  month: 'long',
+  year: 'numeric',
+  timeZone: 'UTC',
+})
 const monthFmt = new Intl.DateTimeFormat(LOCALE, {
   month: 'long',
   year: 'numeric',
@@ -33,6 +39,16 @@ export function formatDate(date: ISODate): string {
 
 export function formatLongDate(date: ISODate): string {
   return longDateFmt.format(toUTC(date))
+}
+
+/** "30 de junio de 2027": for dates that may fall in another year. */
+export function formatFullDate(date: ISODate): string {
+  return fullDateFmt.format(toUTC(date))
+}
+
+/** "enero de 2029": for estimates where only the month is meaningful. */
+export function formatMonthOf(date: ISODate): string {
+  return monthFmt.format(toUTC(`${date.slice(0, 7)}-01`))
 }
 
 export function formatMonth(month: ISOMonth): string {

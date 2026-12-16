@@ -109,7 +109,7 @@ export function CategoriesSection() {
           </Button>
         </div>
       </div>
-      <ul className="bg-surface divide-y rounded-xl border px-4">
+      <ul className="bg-surface divide-y rounded-2xl border px-4">
         {parents.map((p) => [
           row(p, false),
           ...list.filter((c) => c.parentId === p.id).map((c) => row(c, true)),

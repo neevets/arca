@@ -2,7 +2,7 @@ import { AlertTriangle, HandCoins, Plus } from 'lucide-react'
 import { useEffect, useState, type FormEvent } from 'react'
 import { DEBT_KINDS, type DebtDTO, type DebtKind } from '@shared/contracts/debts'
 import { todayISO } from '@shared/dates'
-import { formatDate, formatLongDate } from '@shared/format'
+import { formatDate, formatMonthOf } from '@shared/format'
 import { parseMoney } from '@shared/money'
 import { Button } from '@/components/ui/button'
 import { confirm } from '@/components/ui/confirm'
@@ -65,7 +65,7 @@ export function DebtsPage() {
         />
       ) : (
         <>
-          <div className="bg-surface mb-6 grid grid-cols-1 gap-6 rounded-xl border px-6 py-5 sm:grid-cols-3">
+          <div className="mb-8 grid grid-cols-1 gap-6 border-b pb-8 sm:grid-cols-3">
             <Stat label="Total pendiente" value={fmt(total)} />
             <Stat label="Cuotas al mes" value={fmt(monthly)} />
             <Stat label="Intereses este mes (aprox.)" value={fmt(interest)} />
@@ -118,7 +118,7 @@ function DebtItem({ debt: d, onEdit }: { debt: DebtDTO; onEdit(): void }) {
   }
 
   return (
-    <li className="bg-surface rounded-xl border px-5 py-4">
+    <li className="bg-surface rounded-2xl border px-5 py-4">
       <div className="flex items-start gap-4">
         <div className="min-w-0 flex-1">
           <div className="flex flex-wrap items-baseline justify-between gap-x-4 gap-y-1">
@@ -152,7 +152,7 @@ function DebtItem({ debt: d, onEdit }: { debt: DebtDTO; onEdit(): void }) {
           {!d.paidOff && (
             <p className="text-muted-foreground mt-2 text-sm">
               {d.nextDueDate && `Próxima cuota: ${formatDate(d.nextDueDate)}. `}
-              {d.payoffDate && `Terminarás de pagar hacia ${formatLongDate(d.payoffDate)}`}
+              {d.payoffDate && `Terminarás de pagar hacia ${formatMonthOf(d.payoffDate)}`}
               {d.payoffDate &&
                 d.remainingInterestCents !== null &&
                 `, con unos ${fmt(d.remainingInterestCents)} de intereses`}

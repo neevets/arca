@@ -141,7 +141,7 @@ export function AccountsPage() {
           action={<Button onClick={() => setEditing('new')}>Nueva cuenta</Button>}
         />
       ) : (
-        <div className="bg-surface rounded-xl border">
+        <div className="bg-surface rounded-2xl border">
           <ul className="divide-y">{active.map(row)}</ul>
           <div className="bg-surface-muted/50 flex items-center justify-between rounded-b-xl border-t px-5 py-3">
             <span className="text-muted-foreground">Total en cuentas</span>
@@ -161,7 +161,7 @@ export function AccountsPage() {
             Cuentas archivadas ({archived.length})
           </button>
           {showArchived && (
-            <ul className="bg-surface mt-3 divide-y rounded-xl border">{archived.map(row)}</ul>
+            <ul className="bg-surface mt-3 divide-y rounded-2xl border">{archived.map(row)}</ul>
           )}
         </div>
       )}

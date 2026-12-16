@@ -45,7 +45,7 @@ export function Progress({
       aria-valuemin={0}
       aria-valuemax={100}
       aria-valuenow={Math.round(pct)}
-      className="bg-surface-muted h-2 w-full overflow-hidden rounded-full"
+      className="bg-surface-muted h-1.5 w-full overflow-hidden rounded-full"
     >
       <div
         className={cn(
@@ -72,7 +72,7 @@ export function Badge({
       className={cn(
         'inline-flex items-center gap-1 rounded-md px-2 py-0.5 text-xs font-medium',
         tone === 'neutral' && 'bg-surface-muted text-muted-foreground',
-        tone === 'positive' && 'bg-primary-soft text-positive',
+        tone === 'positive' && 'bg-positive-soft text-positive',
         tone === 'primary' && 'bg-primary-soft text-primary',
         tone === 'warning' && 'bg-warning-soft text-warning',
         tone === 'danger' && 'bg-danger-soft text-danger',

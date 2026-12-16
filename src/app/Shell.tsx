@@ -127,8 +127,9 @@ export function Shell({
           aria-current={current ? 'page' : undefined}
           title={sidebarCollapsed ? item.label : undefined}
           className={cn(
-            'text-muted-foreground hover:bg-surface-muted hover:text-foreground flex h-10 w-full items-center gap-3 rounded-lg px-3 text-left text-[0.9375rem]',
-            current && 'bg-surface-muted text-foreground font-medium',
+            'text-muted-foreground hover:text-foreground flex h-10 w-full items-center gap-3 rounded-lg px-3 text-left text-[0.9375rem] transition-colors hover:bg-black/[0.04] dark:hover:bg-white/[0.05]',
+            current &&
+              'bg-surface text-foreground font-medium shadow-[0_1px_2px_rgb(16_24_40/0.06)] ring-1 ring-black/[0.04] dark:shadow-none dark:ring-white/[0.06]',
             sidebarCollapsed && 'justify-center px-0',
           )}
         >
@@ -148,7 +149,7 @@ export function Shell({
       <nav
         aria-label="Secciones"
         className={cn(
-          'no-print bg-surface flex shrink-0 flex-col border-r px-3 py-4',
+          'no-print bg-chrome flex shrink-0 flex-col px-3 py-4',
           sidebarCollapsed ? 'w-16 px-2' : 'w-62',
         )}
       >
@@ -158,10 +159,20 @@ export function Shell({
             sidebarCollapsed ? 'justify-center' : 'justify-between pl-3',
           )}
         >
-          {!sidebarCollapsed && <span className="text-lg font-semibold tracking-tight">Arca</span>}
+          {!sidebarCollapsed && (
+            <span className="flex items-center gap-2 text-[1.0625rem] font-semibold tracking-tight">
+              <span
+                aria-hidden
+                className="bg-primary text-primary-foreground flex size-7 items-center justify-center rounded-lg text-sm"
+              >
+                A
+              </span>
+              Arca
+            </span>
+          )}
           <button
             onClick={toggleSidebar}
-            className="text-muted-foreground hover:bg-surface-muted hover:text-foreground rounded-md p-2"
+            className="text-muted-foreground hover:text-foreground rounded-md p-2 hover:bg-black/[0.04] dark:hover:bg-white/[0.05]"
             aria-label={sidebarCollapsed ? 'Mostrar menú' : 'Plegar menú'}
           >
             {sidebarCollapsed ? (
@@ -176,7 +187,7 @@ export function Shell({
           onClick={() => openQuickAdd('expense')}
           title={sidebarCollapsed ? 'Anotar un movimiento (N)' : undefined}
           className={cn(
-            'bg-primary text-primary-foreground hover:bg-primary-hover mb-5 flex h-11 items-center gap-2 rounded-lg font-medium',
+            'bg-primary text-primary-foreground hover:bg-primary-hover mb-6 flex h-11 items-center gap-2 rounded-lg font-medium shadow-[0_1px_2px_rgb(16_24_40/0.12)] transition-colors',
             sidebarCollapsed ? 'justify-center' : 'px-3',
           )}
         >
@@ -191,13 +202,13 @@ export function Shell({
 
         <div className="flex-1 overflow-y-auto">
           {NAV.map((group, i) => (
-            <ul key={i} className={cn('flex flex-col gap-0.5', i > 0 && 'mt-4 border-t pt-4')}>
+            <ul key={i} className={cn('flex flex-col gap-0.5', i > 0 && 'mt-6')}>
               {group.map(navItem)}
             </ul>
           ))}
         </div>
 
-        <ul className="mt-4 flex flex-col gap-0.5 border-t pt-4">
+        <ul className="mt-4 flex flex-col gap-0.5">
           {navItem({ page: 'settings', label: 'Ajustes', icon: Settings })}
           <li>
             <SidebarAction
@@ -220,8 +231,8 @@ export function Shell({
         </ul>
       </nav>
 
-      <main className="print-full min-w-0 flex-1 overflow-y-auto">
-        <div className="print-full mx-auto max-w-[1120px] px-10 py-9" key={page}>
+      <main className="print-full bg-background my-2 mr-2 min-w-0 flex-1 overflow-y-auto rounded-2xl border shadow-[0_1px_3px_rgb(16_24_40/0.04)] print:m-0 print:rounded-none print:border-0">
+        <div className="print-full mx-auto max-w-[1080px] px-12 py-10" key={page}>
           {PAGES[page]()}
         </div>
       </main>
@@ -255,7 +266,7 @@ function SidebarAction({
       onClick={onClick}
       title={collapsed ? label : undefined}
       className={cn(
-        'text-muted-foreground hover:bg-surface-muted hover:text-foreground flex h-10 w-full items-center gap-3 rounded-lg px-3 text-left text-[0.9375rem]',
+        'text-muted-foreground hover:text-foreground flex h-10 w-full items-center gap-3 rounded-lg px-3 text-left text-[0.9375rem] transition-colors hover:bg-black/[0.04] dark:hover:bg-white/[0.05]',
         collapsed && 'justify-center px-0',
       )}
     >

@@ -53,13 +53,13 @@ export function DashboardPage() {
       </header>
 
       {/* The most important figure: how much can be spent without touching money set aside. */}
-      <section aria-labelledby="available-title" className="bg-surface rounded-xl border px-7 py-6">
+      <section aria-labelledby="available-title">
         <p id="available-title" className="text-muted-foreground text-base">
           Disponible para gastar
         </p>
         <p
           className={cn(
-            'num text-hero mt-1 leading-tight font-semibold tracking-tight',
+            'num text-hero mt-2 leading-none font-semibold tracking-[-0.035em]',
             data.availableCents < 0 && 'text-danger',
           )}
         >
@@ -87,7 +87,7 @@ export function DashboardPage() {
             emergencia o de tus objetivos.
           </p>
         )}
-        <div className="mt-6 grid grid-cols-2 gap-6 border-t pt-5 md:grid-cols-4">
+        <div className="mt-8 grid grid-cols-2 gap-6 border-t pt-6 md:grid-cols-4">
           <Stat
             label="Patrimonio neto"
             value={fmt(data.netWorthCents)}
@@ -188,7 +188,7 @@ export function DashboardPage() {
                 >
                   <span
                     className={cn(
-                      'num w-20 shrink-0 text-sm',
+                      'num w-28 shrink-0 text-sm whitespace-nowrap',
                       u.overdue ? 'text-danger font-medium' : 'text-muted-foreground',
                     )}
                   >

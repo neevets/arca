@@ -301,7 +301,7 @@ export function TransactionsPage() {
               }
             />
           ) : (
-            <div className="bg-surface rounded-xl border">
+            <div className="bg-surface rounded-2xl border">
               {groups.map(([date, items]) => (
                 <section key={date} aria-label={formatLongDate(date)}>
                   <h2 className="bg-surface-muted/80 text-muted-foreground sticky top-0 z-10 border-b px-5 py-1.5 text-sm font-medium backdrop-blur first:rounded-t-xl">

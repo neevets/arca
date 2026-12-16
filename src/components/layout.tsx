@@ -17,11 +17,11 @@ export function PageHeader({
   actions?: ReactNode
 }) {
   return (
-    <header className="mb-8 flex flex-wrap items-end justify-between gap-4">
+    <header className="mb-10 flex flex-wrap items-end justify-between gap-4">
       <div className="min-w-0">
-        <h1 className="text-xl font-semibold tracking-tight">{title}</h1>
+        <h1 className="text-[1.75rem] leading-tight font-semibold tracking-[-0.02em]">{title}</h1>
         {description && (
-          <p className="text-muted-foreground mt-1 max-w-2xl text-base">{description}</p>
+          <p className="text-muted-foreground mt-2 max-w-2xl text-base">{description}</p>
         )}
       </div>
       {actions && <div className="no-print flex flex-wrap items-center gap-2">{actions}</div>}
@@ -43,14 +43,14 @@ export function Panel({
   padded?: boolean
 }) {
   return (
-    <section className={cn('bg-surface rounded-xl border', className)}>
+    <section className={cn('bg-surface rounded-2xl border', className)}>
       {(title || action) && (
-        <div className="flex items-center justify-between gap-3 px-5 pt-4 pb-2">
+        <div className="flex items-center justify-between gap-3 px-6 pt-5 pb-3">
           {title && <h2 className="text-base font-semibold">{title}</h2>}
           {action}
         </div>
       )}
-      <div className={cn(padded && 'px-5 pb-5', !title && !action && padded && 'pt-5')}>
+      <div className={cn(padded && 'px-6 pb-6', !title && !action && padded && 'pt-6')}>
         {children}
       </div>
     </section>
@@ -116,7 +116,7 @@ export function Stat({
       <p className="text-muted-foreground text-sm">{label}</p>
       <p
         className={cn(
-          'num mt-1 truncate text-lg font-semibold',
+          'num mt-1.5 truncate text-[1.375rem] font-semibold tracking-[-0.01em]',
           tone === 'positive' && 'text-positive',
           tone === 'danger' && 'text-danger',
         )}
@@ -187,7 +187,7 @@ export function CategoryBars({
               {total > 0 ? `${Math.round((i.amountCents / total) * 100)} %` : ''}
             </span>
           </div>
-          <div className="bg-surface-muted h-2 rounded-full">
+          <div className="bg-surface-muted h-1.5 rounded-full">
             <div
               className="bg-primary h-full rounded-full"
               style={{ width: `${(i.amountCents / max) * 100}%` }}

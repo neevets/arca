@@ -71,18 +71,18 @@ export const ICON_COMPONENTS: Record<IconName, LucideIcon> = {
 
 /** Identity colors (categories and accounts): always shown with the name. */
 export const COLOR_HEX: Record<ColorName, { light: string; dark: string }> = {
-  slate: { light: '#64748b', dark: '#94a3b8' },
-  red: { light: '#dc4b47', dark: '#f07b77' },
-  orange: { light: '#e2752f', dark: '#f0965c' },
-  amber: { light: '#c98a0b', dark: '#e8b04a' },
-  lime: { light: '#6f9a1d', dark: '#9cc64a' },
-  emerald: { light: '#1d8a62', dark: '#3fbf8f' },
-  teal: { light: '#14857f', dark: '#3cc0b8' },
-  sky: { light: '#1f86c2', dark: '#5bb6ea' },
-  blue: { light: '#3b6fd8', dark: '#7aa2f2' },
-  indigo: { light: '#5b5bd6', dark: '#8f8ff0' },
-  violet: { light: '#8250c8', dark: '#b28cec' },
-  pink: { light: '#cc4a86', dark: '#ec84b5' },
+  slate: { light: '#667085', dark: '#98a2b3' },
+  red: { light: '#d9463e', dark: '#f4847c' },
+  orange: { light: '#dd6b20', dark: '#f39a5b' },
+  amber: { light: '#c27f0e', dark: '#eab54f' },
+  lime: { light: '#5f9420', dark: '#9ccd5a' },
+  emerald: { light: '#0e9f6e', dark: '#3ccb95' },
+  teal: { light: '#0f8f8a', dark: '#3cc6be' },
+  sky: { light: '#1c87c9', dark: '#5ab8ee' },
+  blue: { light: '#3366e0', dark: '#7ea2f7' },
+  indigo: { light: '#4a5be0', dark: '#8b98f7' },
+  violet: { light: '#7c4ddb', dark: '#ad8ef2' },
+  pink: { light: '#d0457f', dark: '#ef86b2' },
 }
 
 export function colorVar(color: ColorName | null | undefined, dark: boolean): string {
@@ -109,7 +109,7 @@ export function CategoryIcon({
         size === 'md' ? 'size-9' : 'size-7',
       )}
       style={{
-        backgroundColor: `color-mix(in srgb, ${hex.light} 14%, transparent)`,
+        backgroundColor: `color-mix(in srgb, light-dark(${hex.light}, ${hex.dark}) 12%, transparent)`,
         color: `light-dark(${hex.light}, ${hex.dark})`,
       }}
     >
