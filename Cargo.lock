@@ -111,6 +111,8 @@ dependencies = [
  "csv",
  "encoding_rs",
  "flate2",
+ "getrandom 0.2.17",
+ "libsqlite3-sys",
  "rand",
  "regex",
  "rusqlite",
@@ -123,7 +125,21 @@ dependencies = [
  "tiny_http",
  "unicode-normalization",
  "uuid",
+ "web-time",
  "zeroize",
+]
+
+[[package]]
+name = "arca-web"
+version = "0.1.0"
+dependencies = [
+ "arca-core",
+ "js-sys",
+ "serde_json",
+ "sqlite-wasm-rs",
+ "sqlite-wasm-vfs",
+ "wasm-bindgen",
+ "wasm-bindgen-futures",
 ]
 
 [[package]]
@@ -545,7 +561,9 @@ source = "registry+https://github.com/rust-lang/crates.io-index"
 checksum = "5431821880927e54cba8ee9780c01a498b96e7ae3e8fc9916bdd85c073c1e8cb"
 dependencies = [
  "iana-time-zone",
+ "js-sys",
  "num-traits",
+ "wasm-bindgen",
  "windows-link 0.2.1",
 ]
 
@@ -1411,8 +1429,10 @@ source = "registry+https://github.com/rust-lang/crates.io-index"
 checksum = "ff2abc00be7fca6ebc474524697ae276ad847ad0a6b3faa4bcb027e9a4614ad0"
 dependencies = [
  "cfg-if",
+ "js-sys",
  "libc",
  "wasi",
+ "wasm-bindgen",
 ]
 
 [[package]]
@@ -3674,8 +3694,24 @@ source = "registry+https://github.com/rust-lang/crates.io-index"
 checksum = "041d3b724dec5e8a8d664028967a027b9a02b304101e83f4db79af17efc8d860"
 dependencies = [
  "cc",
+ "js-sys",
  "rsqlite-vfs",
  "sqlcipher-src",
+ "wasm-bindgen",
+]
+
+[[package]]
+name = "sqlite-wasm-vfs"
+version = "0.3.0"
+source = "registry+https://github.com/rust-lang/crates.io-index"
+checksum = "11859fbd5ce417c37e9e8c1993b55b9dc21ea7dd6452ba9097115f06e54a7e4a"
+dependencies = [
+ "futures-util",
+ "js-sys",
+ "rsqlite-vfs",
+ "thiserror 2.0.21",
+ "wasm-bindgen",
+ "web-sys",
 ]
 
 [[package]]

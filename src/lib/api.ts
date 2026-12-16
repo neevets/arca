@@ -18,12 +18,22 @@ type Reply<T> = { ok: true; data: T } | { ok: false; error: SerializedError }
 
 type Args<C extends Channel> = undefined extends Input<C> ? [input?: Input<C>] : [input: Input<C>]
 
+async function send<T>(channel: Channel, input: unknown): Promise<Reply<T>> {
+  // Written out (not isWeb) so the desktop build drops the browser engine entirely.
+  if (import.meta.env.MODE === 'web') {
+    const { webCall } = await import('@/web/transport')
+    return (await webCall(channel, input)) as Reply<T>
+  }
+  return invoke<Reply<T>>('rpc', { channel, input })
+}
+
 /**
- * Calls a channel of the engine through the shell's single `rpc` command. The engine
- * validates the channel and its payload. Throws ApiError when the operation fails.
+ * Calls a channel of the engine: through the shell's single `rpc` command on the desktop,
+ * or the engine worker in the browser. The engine validates the channel and its payload.
+ * Throws ApiError when the operation fails.
  */
 export async function call<C extends Channel>(channel: C, ...args: Args<C>): Promise<Output<C>> {
-  const res = await invoke<Reply<Output<C>>>('rpc', { channel, input: args[0] ?? null })
+  const res = await send<Output<C>>(channel, args[0] ?? null)
   if (!res.ok) throw new ApiError(res.error)
   return res.data
 }

@@ -9,6 +9,7 @@ import { Switch } from '@/components/ui/misc'
 import { call } from '@/lib/api'
 import { useMutation, useQuery } from '@/lib/hooks'
 import { useUi } from '@/lib/store'
+import { isWeb } from '@/lib/platform'
 
 const dateTime = new Intl.DateTimeFormat('es-ES', { dateStyle: 'long', timeStyle: 'short' })
 
@@ -23,7 +24,7 @@ export function BackupSection() {
   const createNow = async (saveAs: boolean) => {
     if (!data.hasStoredPassword) return setDialog(saveAs ? 'saveAs' : 'now')
     const res = await run(() => call('backup.createNow', { password: null, saveAs }))
-    if (res) toast(`Copia guardada en ${res.file}`)
+    if (res) toast(isWeb ? 'Copia descargada' : `Copia guardada en ${res.file}`)
   }
 
   return (
@@ -35,7 +36,7 @@ export function BackupSection() {
             ? dateTime.format(new Date(data.lastBackupAt))
             : 'Todavía no has hecho ninguna copia'}
         </p>
-        {data.lastBackupFile && (
+        {data.lastBackupFile && !isWeb && (
           <p className="text-muted-foreground mt-0.5 text-sm break-all">{data.lastBackupFile}</p>
         )}
         {data.lastError && (
@@ -48,25 +49,35 @@ export function BackupSection() {
           </p>
         )}
         <div className="mt-4 flex flex-wrap gap-2">
-          <Button
-            onClick={() => createNow(false)}
-            disabled={pending || (!data.folder && data.hasStoredPassword)}
-          >
-            Hacer una copia ahora
-          </Button>
-          <Button variant="secondary" onClick={() => createNow(true)} disabled={pending}>
-            Guardar una copia en…
-          </Button>
+          {isWeb ? (
+            <Button onClick={() => createNow(true)} disabled={pending}>
+              Descargar una copia
+            </Button>
+          ) : (
+            <>
+              <Button
+                onClick={() => createNow(false)}
+                disabled={pending || (!data.folder && data.hasStoredPassword)}
+              >
+                Hacer una copia ahora
+              </Button>
+              <Button variant="secondary" onClick={() => createNow(true)} disabled={pending}>
+                Guardar una copia en…
+              </Button>
+            </>
+          )}
           <Button variant="ghost" onClick={() => setDialog('restore')}>
             Restaurar una copia
           </Button>
         </div>
       </div>
 
-      <AutoBackupForm
-        key={`${data.autoEnabled}-${data.frequencyDays}-${data.keepLast}`}
-        status={data}
-      />
+      {!isWeb && (
+        <AutoBackupForm
+          key={`${data.autoEnabled}-${data.frequencyDays}-${data.keepLast}`}
+          status={data}
+        />
+      )}
 
       {(dialog === 'now' || dialog === 'saveAs') && (
         <CreateDialog saveAs={dialog === 'saveAs'} onClose={() => setDialog(null)} />
@@ -210,7 +221,7 @@ function CreateDialog({ saveAs, onClose }: { saveAs: boolean; onClose(): void })
     setTouched(true)
     if (errors.password || errors.again) return
     const res = await run(() => call('backup.createNow', { password, saveAs }))
-    if (res) toast(`Copia guardada en ${res.file}`)
+    if (res) toast(isWeb ? 'Copia descargada' : `Copia guardada en ${res.file}`)
     if (res !== undefined) onClose()
   }
   return (

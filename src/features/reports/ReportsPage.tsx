@@ -12,6 +12,7 @@ import { useMoney } from '@/lib/format'
 import { useMutation, useQuery } from '@/lib/hooks'
 import { useUi } from '@/lib/store'
 import { cn } from '@/lib/utils'
+import { isWeb } from '@/lib/platform'
 
 type Preset = 'month' | 'year' | '12m' | 'custom'
 
@@ -79,7 +80,8 @@ export function ReportsPage() {
     const res = await run(() =>
       call('reports.exportPdf', { suggestedName: `Informe Arca ${range.from} ${range.to}` }),
     )
-    if (res) toast('Informe guardado en PDF.')
+    // In the browser the print dialog saves the PDF.
+    if (res && !isWeb) toast('Informe guardado en PDF.')
   }
 
   return (

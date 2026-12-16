@@ -222,24 +222,21 @@ pub fn write_to_folder(
     kdf: ScryptParams,
     now: DateTime<Utc>,
 ) -> Result<PathBuf> {
-    std::fs::create_dir_all(folder)?;
+    crate::fs::create_dir_all(folder)?;
     let file = folder.join(file_name(now));
-    std::fs::write(&file, create_file(ctx, password, app_version, kdf, now)?)?;
+    crate::fs::write(&file, create_file(ctx, password, app_version, kdf, now)?)?;
     record_success(ctx, &file, now)?;
     Ok(file)
 }
 
 /// Deletes the oldest automatic backups, keeping the `keep_last` most recent.
 pub fn prune(folder: &Path, keep_last: usize) -> Result<()> {
-    let mut files: Vec<String> = std::fs::read_dir(folder)?
-        .filter_map(|e| e.ok())
-        .filter_map(|e| e.file_name().into_string().ok())
-        .filter(|name| file_re().is_match(name))
-        .collect();
+    let mut files: Vec<String> =
+        crate::fs::file_names(folder)?.into_iter().filter(|name| file_re().is_match(name)).collect();
     files.sort();
     let excess = files.len().saturating_sub(keep_last);
     for name in &files[..excess] {
-        std::fs::remove_file(folder.join(name))?;
+        crate::fs::remove_file(&folder.join(name))?;
     }
     Ok(())
 }

@@ -1,7 +1,8 @@
 //! Screen-lock PIN. It only hides the interface: it does NOT encrypt anything. Stored as a
 //! salted scrypt hash; failed attempts are rate limited.
 
-use std::time::{Duration, Instant};
+use std::time::Duration;
+use web_time::Instant;
 
 use base64::engine::general_purpose::STANDARD as B64;
 use base64::Engine;

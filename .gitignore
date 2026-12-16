@@ -11,3 +11,7 @@ coverage
 # Rust
 /target/
 src-tauri/gen/schemas
+
+# Browser build
+dist-web
+src/web/pkg

@@ -6,7 +6,6 @@
 //!
 //! Switching modes only re-wraps the data key: the database itself is not re-encrypted.
 
-use std::fs;
 use std::path::Path;
 
 use base64::engine::general_purpose::STANDARD as B64;
@@ -76,23 +75,18 @@ impl KeystoreFile {
 const AAD: &[u8] = b"arca-keystore-v1";
 
 pub fn read_keystore(path: &Path) -> Result<Option<KeystoreFile>> {
-    if !path.exists() {
+    if !crate::fs::exists(path) {
         return Ok(None);
     }
-    let text = fs::read_to_string(path)?;
+    let text = crate::fs::read_to_string(path)?;
     serde_json::from_str(&text).map(Some).map_err(|_| AppError::internal(msg::KEYSTORE_DAMAGED))
 }
 
 /// Atomic write: a power cut never leaves a half-written keystore.
 pub fn write_keystore(path: &Path, ks: &KeystoreFile) -> Result<()> {
     let tmp = path.with_extension("json.tmp");
-    fs::write(&tmp, serde_json::to_vec_pretty(ks)?)?;
-    #[cfg(unix)]
-    {
-        use std::os::unix::fs::PermissionsExt;
-        fs::set_permissions(&tmp, fs::Permissions::from_mode(0o600))?;
-    }
-    fs::rename(&tmp, path)?;
+    crate::fs::write_private(&tmp, &serde_json::to_vec_pretty(ks)?)?;
+    crate::fs::rename(&tmp, path)?;
     Ok(())
 }
 

@@ -129,17 +129,43 @@ crates/core/       the engine (pure Rust, no GUI): storage, crypto, finance rule
   src/modules/     one module per feature: accounts, transactions, budgets, pots, debts…
   tests/           integration tests that drive the real dispatcher
 src-tauri/         the desktop shell: window, `rpc` command, DPAPI, dialogs, PDF printing
+crates/web/        the engine for the browser (WebAssembly), run by src/web/ in a worker
 src/               the React frontend (features/<module>, components, lib)
   shared/          money in cents, dates, typed IPC contracts
 tests/
   unit/            Vitest for the frontend helpers
   e2e/             Playwright: full user flows against the real engine
+  web/             Playwright: the browser version
 docs/ARCHITECTURE.md
 ```
 
 The financial logic lives in the engine, never in React components. Amounts are always
 integer cents, and every operation that touches several rows runs in one SQLite
 transaction.
+
+### Browser version
+
+The same app also runs in a browser, with nothing on a server:
+
+- `crates/web` compiles the engine to WebAssembly. It runs in a Web Worker
+  (`src/web/engine.worker.ts`) with SQLCipher storing the database in the browser's
+  origin-private file system (OPFS).
+- `src/web/transport.ts` stands in for the desktop shell. "Open" dialogs are a file input,
+  saved files are downloads, PDF export is the print dialog, and attachments open in a new
+  tab.
+- There is no OS key store in a browser, so the data key is protected only by a master
+  password, which Ajustes recommends setting. The data stays in that browser: Ajustes offers to
+  download encrypted backups.
+- Only one tab can have the data open at a time.
+
+Requirements: the `wasm32-unknown-unknown` Rust target, `wasm-bindgen-cli` at the
+version in `Cargo.lock`, and clang.
+
+```bash
+pnpm build:site
+```
+
+This writes `dist-web/`. Serve it from any static host over HTTPS.
 
 ## Tests
 
@@ -153,6 +179,10 @@ pnpm test
 
 ```bash
 pnpm test:e2e
+```
+
+```bash
+pnpm test:web
 ```
 
 - **Rust** (`crates/core`): the finance rules (inherited budgets, debt payment split,

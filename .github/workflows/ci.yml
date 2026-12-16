@@ -31,7 +31,12 @@ jobs:
       - uses: dtolnay/rust-toolchain@stable
         with:
           components: clippy, rustfmt
+          targets: wasm32-unknown-unknown
       - uses: Swatinem/rust-cache@v2
+      # Must match the wasm-bindgen version in Cargo.lock.
+      - uses: taiki-e/install-action@v2
+        with:
+          tool: wasm-bindgen@0.2.130
       - name: Install the WebKitGTK libraries the shell builds against
         run: |
           sudo apt-get update
@@ -50,6 +55,8 @@ jobs:
         run: cargo fmt --all --check
       - name: Rust lint
         run: cargo clippy --workspace --all-targets --features arca-core/e2e-bridge -- -D warnings
+      - name: Rust lint (browser build)
+        run: cargo clippy -p arca-web --target wasm32-unknown-unknown -- -D warnings
       - name: Rust tests (engine and shell)
         run: cargo test --workspace
 
@@ -60,6 +67,15 @@ jobs:
       - run: pnpm exec playwright install --with-deps chromium
       - name: E2E tests (real engine through the bridge)
         run: pnpm exec playwright test
+      - name: Build the browser version
+        run: pnpm build:site
+      - name: E2E tests (browser version, engine in WebAssembly)
+        run: pnpm exec playwright test -c playwright.web.config.ts
+      - uses: actions/upload-artifact@v4
+        with:
+          name: arca-web
+          path: dist-web/
+          retention-days: 14
       - if: failure()
         uses: actions/upload-artifact@v4
         with:
@@ -86,6 +102,8 @@ jobs:
       - run: pnpm install --frozen-lockfile
 
       # Includes the DPAPI round trip, which only runs on Windows.
+      - name: Rust lint (browser build)
+        run: cargo clippy -p arca-web --target wasm32-unknown-unknown -- -D warnings
       - name: Rust tests (engine and shell)
         run: cargo test --workspace
 

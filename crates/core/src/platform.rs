@@ -84,8 +84,11 @@ pub trait Platform: Send + Sync {
     fn install_update(&self) -> Result<()> {
         Err(AppError::validation(msg::UPDATE_NOT_READY))
     }
-    /// `win32`, `darwin` or `linux`, as the UI expects.
+    /// `win32`, `darwin`, `linux` or `web`, as the UI expects.
     fn platform_name(&self) -> &'static str {
+        if cfg!(target_arch = "wasm32") {
+            return "web";
+        }
         match std::env::consts::OS {
             "windows" => "win32",
             "macos" => "darwin",

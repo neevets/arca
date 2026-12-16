@@ -109,10 +109,10 @@ impl Session {
     }
 
     pub fn start(&mut self) -> Result<()> {
-        std::fs::create_dir_all(&self.data_dir)?;
+        crate::fs::create_dir_all(&self.data_dir)?;
         match read_keystore(&self.keystore_path())? {
             None => {
-                if self.db_path().exists() {
+                if crate::fs::exists(&self.db_path()) {
                     return Err(AppError::internal(msg::DB_WITHOUT_KEY));
                 }
                 let key = new_data_key();

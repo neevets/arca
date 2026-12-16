@@ -13,6 +13,7 @@ import { BackupSection } from './BackupSection'
 import { CategoriesSection } from './CategoriesSection'
 import { SecuritySection } from './SecuritySection'
 import { UpdatesSection } from './UpdatesSection'
+import { isWeb } from '@/lib/platform'
 
 export function Section({
   title,
@@ -80,15 +81,21 @@ export function SettingsPage() {
       <Section title="Copias de seguridad">
         <BackupSection />
       </Section>
-      <Section title="Actualizaciones">
-        <UpdatesSection />
-      </Section>
+      {!isWeb && (
+        <Section title="Actualizaciones">
+          <UpdatesSection />
+        </Section>
+      )}
       <Section title="Acerca de Arca">
         <dl className="grid grid-cols-[10rem_1fr] gap-y-2 text-sm">
           <dt className="text-muted-foreground">Versión</dt>
           <dd>{info.data?.version}</dd>
-          <dt className="text-muted-foreground">Carpeta de datos</dt>
-          <dd className="break-all">{info.data?.dataPath}</dd>
+          {!isWeb && (
+            <>
+              <dt className="text-muted-foreground">Carpeta de datos</dt>
+              <dd className="break-all">{info.data?.dataPath}</dd>
+            </>
+          )}
         </dl>
       </Section>
     </>

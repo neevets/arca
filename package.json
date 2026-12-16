@@ -14,10 +14,12 @@
     "dev": "tauri dev",
     "dev:web": "vite",
     "build:web": "vite build",
+    "build:wasm": "cargo build -p arca-web --target wasm32-unknown-unknown --release && wasm-bindgen --target web --out-dir src/web/pkg --no-typescript target/wasm32-unknown-unknown/release/arca_web.wasm",
+    "build:site": "pnpm build:wasm && vite build --mode web",
     "build": "tauri build",
     "build:e2e": "tauri build --debug --no-bundle --features e2e",
     "bridge": "cargo build -p arca-core --features e2e-bridge --bin arca-e2e-bridge",
-    "typecheck": "tsc --noEmit -p tsconfig.node.json && tsc --noEmit -p tsconfig.web.json",
+    "typecheck": "tsc --noEmit -p tsconfig.node.json && tsc --noEmit -p tsconfig.web.json && tsc --noEmit -p tsconfig.worker.json",
     "lint": "eslint . --max-warnings 0",
     "format": "prettier --write .",
     "format:check": "prettier --check .",
@@ -25,6 +27,7 @@
     "version:set": "node scripts/set-version.mjs",
     "test:rust": "cargo test --workspace",
     "test:e2e": "vite build && pnpm bridge && playwright test",
+    "test:web": "pnpm build:site && playwright test -c playwright.web.config.ts",
     "tauri": "tauri"
   },
   "dependencies": {

@@ -11,6 +11,7 @@ import { MoneyInput } from '@/components/money'
 import { call, errorMessage } from '@/lib/api'
 import { ACCOUNT_TYPE_LABEL } from '@/lib/labels'
 import { useUi } from '@/lib/store'
+import { isWeb } from '@/lib/platform'
 
 type EssentialKey = OnboardingInput['essentialExpenses'][number]['categoryKey']
 const ESSENTIALS: { key: EssentialKey; label: string }[] = [
@@ -70,7 +71,7 @@ export function Onboarding({ onDone }: { onDone(): void }) {
   const [essentials, setEssentials] = useState<Partial<Record<EssentialKey, string>>>({})
   const [goal, setGoal] = useState({ name: '', target: '', date: '' })
   const [emergency, setEmergency] = useState({ months: '6', current: '' })
-  const [backup, setBackup] = useState({ enable: true, password: '', confirm: '' })
+  const [backup, setBackup] = useState({ enable: !isWeb, password: '', confirm: '' })
 
   // Skipped steps are tracked here so they are not sent at the end.
   const [skipped, setSkipped] = useState<Set<number>>(new Set())
@@ -395,46 +396,52 @@ export function Onboarding({ onDone }: { onDone(): void }) {
         </div>
       ),
     },
-    7: {
-      title: 'Copias de seguridad',
-      text: 'Arca guarda una copia cifrada cada semana en Documentos › Arca › Copias de seguridad. Puedes cambiar la carpeta luego (por ejemplo, a un disco externo).',
-      body: (
-        <div className="flex flex-col gap-4">
-          <label className="flex items-center justify-between gap-4">
-            <span>Hacer copias automáticas</span>
-            <Switch
-              checked={backup.enable}
-              onCheckedChange={(v) => setBackup({ ...backup, enable: v })}
-              label="Hacer copias automáticas"
-            />
-          </label>
-          {backup.enable && (
-            <>
-              <Field
-                label="Contraseña de las copias"
-                hint="Necesitarás esta contraseña para restaurar una copia. Apúntala en un lugar seguro: no se puede recuperar."
-                error={errors.password}
-              >
-                <Input
-                  type="password"
-                  autoComplete="new-password"
-                  value={backup.password}
-                  onChange={(e) => setBackup({ ...backup, password: e.target.value })}
+    7: isWeb
+      ? {
+          title: 'Copias de seguridad',
+          text: 'Tus datos se guardan solo en este navegador. Si borras sus datos, se pierden. Descarga de vez en cuando una copia cifrada desde Ajustes › Copias de seguridad.',
+          body: null,
+        }
+      : {
+          title: 'Copias de seguridad',
+          text: 'Arca guarda una copia cifrada cada semana en Documentos › Arca › Copias de seguridad. Puedes cambiar la carpeta luego (por ejemplo, a un disco externo).',
+          body: (
+            <div className="flex flex-col gap-4">
+              <label className="flex items-center justify-between gap-4">
+                <span>Hacer copias automáticas</span>
+                <Switch
+                  checked={backup.enable}
+                  onCheckedChange={(v) => setBackup({ ...backup, enable: v })}
+                  label="Hacer copias automáticas"
                 />
-              </Field>
-              <Field label="Repite la contraseña" error={errors.confirm}>
-                <Input
-                  type="password"
-                  autoComplete="new-password"
-                  value={backup.confirm}
-                  onChange={(e) => setBackup({ ...backup, confirm: e.target.value })}
-                />
-              </Field>
-            </>
-          )}
-        </div>
-      ),
-    },
+              </label>
+              {backup.enable && (
+                <>
+                  <Field
+                    label="Contraseña de las copias"
+                    hint="Necesitarás esta contraseña para restaurar una copia. Apúntala en un lugar seguro: no se puede recuperar."
+                    error={errors.password}
+                  >
+                    <Input
+                      type="password"
+                      autoComplete="new-password"
+                      value={backup.password}
+                      onChange={(e) => setBackup({ ...backup, password: e.target.value })}
+                    />
+                  </Field>
+                  <Field label="Repite la contraseña" error={errors.confirm}>
+                    <Input
+                      type="password"
+                      autoComplete="new-password"
+                      value={backup.confirm}
+                      onChange={(e) => setBackup({ ...backup, confirm: e.target.value })}
+                    />
+                  </Field>
+                </>
+              )}
+            </div>
+          ),
+        },
   }
 
   const current = content[step]!

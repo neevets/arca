@@ -249,7 +249,7 @@ impl App {
     /// Closes the data and removes temporary files. Called when the app quits.
     pub fn shutdown(&self) {
         for dir in self.temp_dirs.lock().unwrap_or_else(|p| p.into_inner()).drain(..) {
-            let _ = std::fs::remove_dir_all(dir);
+            let _ = crate::fs::remove_dir_all(&dir);
         }
         self.session().close();
     }
@@ -355,7 +355,7 @@ impl App {
                 let ctx = s.ctx()?;
                 onboarding::complete(ctx, &i, &folder.to_string_lossy())?;
                 if i.backup.enable && i.backup.password.is_some() {
-                    std::fs::create_dir_all(&folder)?;
+                    crate::fs::create_dir_all(&folder)?;
                     backup::run_auto_backup_if_due(ctx, s.app_version(), s.kdf(), Utc::now());
                 }
                 done(())
@@ -412,7 +412,7 @@ impl App {
                 }
                 let mut s = self.session();
                 let ready = s.ready_mut()?;
-                data(ready.pin.verify(&ready.ctx, &i.pin, std::time::Instant::now())?)
+                data(ready.pin.verify(&ready.ctx, &i.pin, web_time::Instant::now())?)
             }
             "security.setAutoLock" => {
                 #[derive(Deserialize)]
@@ -492,7 +492,7 @@ impl App {
                 let s = self.session();
                 let ctx = s.ctx()?;
                 let now = Utc::now();
-                std::fs::write(&target, backup::create_file(ctx, &password, s.app_version(), s.kdf(), now)?)?;
+                crate::fs::write(&target, backup::create_file(ctx, &password, s.app_version(), s.kdf(), now)?)?;
                 backup::record_success(ctx, &target, now)?;
                 data(json!({ "file": target.to_string_lossy() }))
             }
@@ -512,17 +512,17 @@ impl App {
                 let picked =
                     self.platform.open_files(msg::DIALOG_RESTORE_BACKUP, Some(&default_dir), &backup_filter(), false);
                 let Some(file) = picked.into_iter().next() else { return Ok(Value::Null) };
-                let bytes = std::fs::read(&file)?;
+                let bytes = crate::fs::read(&file)?;
                 let s = self.session();
                 let ctx = s.ctx()?;
                 backup::restore(ctx, &bytes, &i.password, || {
                     // Before replacing anything, the current state is saved, encrypted with the
                     // same password.
                     let safety = s.data_dir().join(msg::SAFETY_COPY_FOLDER);
-                    std::fs::create_dir_all(&safety)?;
+                    crate::fs::create_dir_all(&safety)?;
                     let now = Utc::now();
                     let name = format!("arca-{}.{BACKUP_EXTENSION}", now.timestamp_millis());
-                    std::fs::write(
+                    crate::fs::write(
                         safety.join(name),
                         backup::create_file(ctx, &i.password, s.app_version(), s.kdf(), now)?,
                     )?;
@@ -741,7 +741,7 @@ impl App {
                 else {
                     return Ok(Value::Null);
                 };
-                std::fs::write(&target, csv::to_csv(&rows, &[1, 2, 3, 5]))?;
+                crate::fs::write(&target, csv::to_csv(&rows, &[1, 2, 3, 5]))?;
                 data(json!({ "file": target.to_string_lossy() }))
             }
             "reports.exportPdf" => {
@@ -776,10 +776,10 @@ impl App {
                 let mut files = Vec::with_capacity(picked.len());
                 for path in picked {
                     let name = path.file_name().map(|n| n.to_string_lossy().into_owned()).unwrap_or_default();
-                    if std::fs::metadata(&path)?.len() > attachments::MAX_ATTACHMENT_BYTES as u64 {
+                    if crate::fs::len(&path)? > attachments::MAX_ATTACHMENT_BYTES as u64 {
                         return Err(AppError::validation(msg::attachment_too_big(&name)));
                     }
-                    files.push(NewFile { data: std::fs::read(&path)?, name });
+                    files.push(NewFile { data: crate::fs::read(&path)?, name });
                 }
                 let s = self.session();
                 let ctx = s.ctx()?;
@@ -791,11 +791,11 @@ impl App {
             }
             "attachments.open" => {
                 let file = attachments::get(self.session().ctx()?, id_of(v)?)?;
-                let dir = std::env::temp_dir().join(format!("arca-{}", uuid::Uuid::new_v4()));
-                std::fs::create_dir_all(&dir)?;
+                let dir = crate::fs::temp_dir().join(format!("arca-{}", uuid::Uuid::new_v4()));
+                crate::fs::create_dir_all(&dir)?;
                 self.temp_dirs.lock().unwrap_or_else(|p| p.into_inner()).push(dir.clone());
                 let path = dir.join(safe_file_name(&file.file_name));
-                write_private(&path, &file.data)?;
+                crate::fs::write_private(&path, &file.data)?;
                 if !self.platform.open_path(&path) {
                     return Err(AppError::internal(msg::NO_APP_TO_OPEN));
                 }
@@ -807,7 +807,7 @@ impl App {
                 let Some(target) = self.platform.save_file(msg::DIALOG_SAVE_ATTACHMENT, &default_path, &[]) else {
                     return Ok(Value::Null);
                 };
-                std::fs::write(&target, &file.data)?;
+                crate::fs::write(&target, &file.data)?;
                 data(json!({ "file": target.to_string_lossy() }))
             }
             "attachments.delete" => done(attachments::delete(self.session().ctx()?, id_of(v)?)?),
@@ -820,7 +820,7 @@ impl App {
                 else {
                     return Ok(Value::Null);
                 };
-                std::fs::write(&target, exported.csv)?;
+                crate::fs::write(&target, exported.csv)?;
                 data(json!({ "file": target.to_string_lossy(), "count": exported.count }))
             }
             "csv.pickImport" => {
@@ -828,11 +828,11 @@ impl App {
                 let filters = [FileFilter::new("CSV", &["csv", "txt"])];
                 let picked = self.platform.open_files(msg::DIALOG_IMPORT_CSV, None, &filters, false);
                 let Some(path) = picked.into_iter().next() else { return Ok(Value::Null) };
-                if std::fs::metadata(&path)?.len() > MAX_IMPORT_BYTES {
+                if crate::fs::len(&path)? > MAX_IMPORT_BYTES {
                     return Err(AppError::validation(msg::FILE_TOO_BIG_20MB));
                 }
                 // Spanish banks sometimes export in Windows-1252.
-                let text = csv::decode_text(&std::fs::read(&path)?);
+                let text = csv::decode_text(&crate::fs::read(&path)?);
                 let name = path.file_name().map(|n| n.to_string_lossy().into_owned()).unwrap_or_default();
                 let mut s = self.session();
                 data(s.ready_mut()?.csv.preview(&name, &text)?)
@@ -855,21 +855,4 @@ fn transaction_id(v: Value) -> Result<i64> {
         transaction_id: i64,
     }
     input::id("transactionId", parse::<In>(v)?.transaction_id)
-}
-
-/// Writes a file readable only by the current user where the OS supports it.
-fn write_private(path: &Path, bytes: &[u8]) -> Result<()> {
-    #[cfg(unix)]
-    {
-        use std::io::Write;
-        use std::os::unix::fs::OpenOptionsExt;
-        let mut f = std::fs::OpenOptions::new().write(true).create(true).truncate(true).mode(0o600).open(path)?;
-        f.write_all(bytes)?;
-        Ok(())
-    }
-    #[cfg(not(unix))]
-    {
-        std::fs::write(path, bytes)?;
-        Ok(())
-    }
 }

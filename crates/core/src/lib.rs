@@ -7,6 +7,7 @@ pub mod db;
 #[cfg(feature = "e2e")]
 pub mod e2e;
 pub mod error;
+pub mod fs;
 pub mod input;
 pub mod messages;
 pub mod modules;
