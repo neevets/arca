@@ -124,7 +124,7 @@ export function BudgetsPage() {
 function BudgetRow({ item, onEdit }: { item: BudgetItemDTO; onEdit(): void }) {
   const fmt = useMoney()
   const tone =
-    item.status === 'exceeded' ? 'danger' : item.status === 'warning' ? 'warning' : 'primary'
+    item.status === 'exceeded' ? 'danger' : item.status === 'warning' ? 'warning' : 'neutral'
   return (
     <li className="px-5 py-4">
       <div className="flex items-center gap-3">

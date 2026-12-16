@@ -6,7 +6,9 @@
 /*
  * Three colors and nothing else:
  *   ink   (primary)   text, primary actions, neutral data
- *   green (secondary) money coming in, goals reached
+ *   brand (secondary) the user's color (pastel pink by default): money coming in, progress,
+ *                     the current section. Its shades are derived in src/lib/accent.ts and
+ *                     set on <html>; the values here are the defaults before that runs.
  *   red   (tertiary)  money going out of bounds: overspending, overdue, errors
  * Everything else is a grey of the ink.
  */
@@ -24,8 +26,11 @@
   --primary-hover: #3f3f46;
   --primary-foreground: #ffffff;
   --primary-soft: #f4f4f5;
-  --positive: #0d7a52;
-  --positive-soft: #e8f5ef;
+  --brand-soft: #fee3eb;
+  --brand: #c87e98;
+  --brand-ink: #a7607a;
+  --positive: var(--brand-ink);
+  --positive-soft: var(--brand-soft);
   --danger: #b42318;
   --danger-soft: #fdf0ef;
   --warning: #b42318;
@@ -47,8 +52,11 @@
   --primary-hover: #d4d4d8;
   --primary-foreground: #18181b;
   --primary-soft: #1d1d21;
-  --positive: #3fbf8a;
-  --positive-soft: #132a20;
+  --brand-soft: #45202e;
+  --brand: #f4a6c1;
+  --brand-ink: #f4a6c1;
+  --positive: var(--brand-ink);
+  --positive-soft: var(--brand-soft);
   --danger: #f97066;
   --danger-soft: #2f1716;
   --warning: #f97066;
@@ -70,6 +78,9 @@
   --color-primary-hover: var(--primary-hover);
   --color-primary-foreground: var(--primary-foreground);
   --color-primary-soft: var(--primary-soft);
+  --color-brand: var(--brand);
+  --color-brand-ink: var(--brand-ink);
+  --color-brand-soft: var(--brand-soft);
   --color-positive: var(--positive);
   --color-positive-soft: var(--positive-soft);
   --color-danger: var(--danger);

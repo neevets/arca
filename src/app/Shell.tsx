@@ -128,11 +128,15 @@ export function Shell({
           title={sidebarCollapsed ? item.label : undefined}
           className={cn(
             'text-muted-foreground hover:text-foreground hover:bg-surface-muted flex h-9 w-full items-center gap-3 rounded-md px-2.5 text-left text-[0.9375rem] transition-colors',
-            current && 'bg-surface-muted text-foreground font-medium',
+            current && 'bg-brand-soft text-foreground font-medium',
             sidebarCollapsed && 'justify-center px-0',
           )}
         >
-          <Icon className="size-[18px] shrink-0" strokeWidth={1.75} aria-hidden />
+          <Icon
+            className={cn('size-[18px] shrink-0', current && 'text-brand-ink')}
+            strokeWidth={1.75}
+            aria-hidden
+          />
           {sidebarCollapsed ? (
             <span className="sr-only">{item.label}</span>
           ) : (

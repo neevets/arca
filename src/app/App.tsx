@@ -4,6 +4,7 @@ import { ConfirmHost } from '@/components/ui/confirm'
 import { Toaster } from '@/components/toaster'
 import { call, errorMessage } from '@/lib/api'
 import { useIsDark } from '@/lib/data'
+import { deriveAccent } from '@shared/accent'
 import { useUi } from '@/lib/store'
 import { Onboarding } from './Onboarding'
 import { Shell } from './Shell'
@@ -13,6 +14,7 @@ export function App() {
   const isDark = useIsDark()
   const setCurrency = useUi((s) => s.setCurrency)
   const setLocked = useUi((s) => s.setLocked)
+  const accent = useUi((s) => s.accent)
   const firstReady = useRef(true)
   const [status, setStatus] = useState<SessionStatus | null>(null)
   const [fatal, setFatal] = useState<string | null>(null)
@@ -20,6 +22,14 @@ export function App() {
   useEffect(() => {
     document.documentElement.classList.toggle('dark', isDark)
   }, [isDark])
+
+  useEffect(() => {
+    const shades = deriveAccent(accent, isDark)
+    const root = document.documentElement.style
+    root.setProperty('--brand-soft', shades.soft)
+    root.setProperty('--brand', shades.mark)
+    root.setProperty('--brand-ink', shades.ink)
+  }, [accent, isDark])
 
   const refresh = useCallback(async () => {
     try {

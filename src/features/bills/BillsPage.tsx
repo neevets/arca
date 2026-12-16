@@ -181,7 +181,7 @@ function Calendar({ month, entries }: { month: string; entries: CalendarEntry[] 
                 className={cn(
                   'mb-1 text-xs',
                   date === today
-                    ? 'bg-primary text-primary-foreground inline-flex size-6 items-center justify-center rounded-full font-semibold'
+                    ? 'bg-brand-soft text-brand-ink inline-flex size-6 items-center justify-center rounded-full font-semibold'
                     : 'text-muted-foreground',
                 )}
               >

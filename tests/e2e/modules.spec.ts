@@ -184,3 +184,18 @@ test('every section loads without errors in light and dark mode', async ({ ctx: 
   await expect(win.getByRole('button', { name: 'Mostrar menú' })).toBeVisible()
   await win.getByRole('button', { name: 'Mostrar menú' }).click()
 })
+
+test('the accent color can be changed and is kept after restarting', async ({ ctx: { win } }) => {
+  await setup(win)
+  const brand = () =>
+    win.evaluate(() => getComputedStyle(document.documentElement).getPropertyValue('--brand-soft'))
+  const pink = await brand()
+  await nav(win, 'Ajustes')
+  await win.getByRole('button', { name: 'Lavanda' }).click()
+  await expect(win.getByRole('button', { name: 'Lavanda' })).toHaveAttribute('aria-pressed', 'true')
+  const lavender = await brand()
+  expect(lavender).not.toBe(pink)
+  await win.reload()
+  await expect(win.getByText('Disponible para gastar')).toBeVisible()
+  expect(await brand()).toBe(lavender)
+})

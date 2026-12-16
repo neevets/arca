@@ -8,6 +8,7 @@ import { ErrorNote, Loading, PageHeader } from '@/components/layout'
 import { call } from '@/lib/api'
 import { useMutation, useQuery } from '@/lib/hooks'
 import { useUi, type Theme } from '@/lib/store'
+import { AccentPicker } from './AccentPicker'
 import { BackupSection } from './BackupSection'
 import { CategoriesSection } from './CategoriesSection'
 import { SecuritySection } from './SecuritySection'
@@ -23,7 +24,7 @@ export function Section({
 }) {
   return (
     <section
-      className="grid gap-6 border-t py-8 first:border-t-0 first:pt-0 md:grid-cols-[16rem_1fr]"
+      className="grid gap-6 border-t py-8 first-of-type:border-t-0 first-of-type:pt-0 md:grid-cols-[16rem_1fr]"
       aria-label={title}
     >
       <div>
@@ -65,6 +66,9 @@ export function SettingsPage() {
             { value: 'system', label: 'Como el sistema' },
           ]}
         />
+        <div className="mt-6">
+          <AccentPicker />
+        </div>
       </Section>
       <Section
         title="Categorías"

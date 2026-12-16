@@ -30,11 +30,11 @@ export function Switch({
 
 export function Progress({
   value,
-  tone = 'primary',
+  tone = 'brand',
   label,
 }: {
   value: number
-  tone?: 'primary' | 'warning' | 'danger'
+  tone?: 'brand' | 'neutral' | 'warning' | 'danger'
   label: string
 }) {
   const pct = Math.max(0, Math.min(100, value * 100))
@@ -50,7 +50,8 @@ export function Progress({
       <div
         className={cn(
           'h-full rounded-full',
-          tone === 'primary' && 'bg-foreground',
+          tone === 'brand' && 'bg-brand',
+          tone === 'neutral' && 'bg-foreground',
           (tone === 'warning' || tone === 'danger') && 'bg-danger',
         )}
         style={{ width: `${pct}%` }}

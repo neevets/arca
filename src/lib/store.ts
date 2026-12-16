@@ -1,4 +1,5 @@
 import { create } from 'zustand'
+import { DEFAULT_ACCENT, isHexColor } from '@shared/accent'
 
 export type Page =
   | 'dashboard'
@@ -30,6 +31,8 @@ interface UiState {
   sessionRevision: number
   sidebarCollapsed: boolean
   theme: Theme
+  /** Base of the secondary color, chosen in Settings. */
+  accent: string
   quickAdd: QuickAddKind | null
   toasts: Toast[]
   locked: boolean
@@ -39,6 +42,7 @@ interface UiState {
   refreshSession(): void
   toggleSidebar(): void
   setTheme(theme: Theme): void
+  setAccent(hex: string): void
   openQuickAdd(kind: QuickAddKind): void
   closeQuickAdd(): void
   toast(message: string, tone?: Toast['tone']): void
@@ -52,6 +56,11 @@ const stored = <T extends string>(key: string, fallback: T, allowed: readonly T[
   return v && (allowed as readonly string[]).includes(v) ? (v as T) : fallback
 }
 
+function storedAccent(): string {
+  const v = localStorage.getItem('arca.accent')
+  return v && isHexColor(v) ? v : DEFAULT_ACCENT
+}
+
 let toastId = 0
 
 export const useUi = create<UiState>((set, get) => ({
@@ -61,6 +70,7 @@ export const useUi = create<UiState>((set, get) => ({
   sessionRevision: 0,
   sidebarCollapsed: localStorage.getItem('arca.sidebar') === 'collapsed',
   theme: stored<Theme>('arca.theme', 'system', ['light', 'dark', 'system']),
+  accent: storedAccent(),
   quickAdd: null,
   toasts: [],
   locked: false,
@@ -76,6 +86,12 @@ export const useUi = create<UiState>((set, get) => ({
   setTheme: (theme) => {
     localStorage.setItem('arca.theme', theme)
     set({ theme })
+  },
+  setAccent: (hex) => {
+    if (!isHexColor(hex)) return
+    const accent = hex.toLowerCase()
+    localStorage.setItem('arca.accent', accent)
+    set({ accent })
   },
   openQuickAdd: (quickAdd) => set({ quickAdd }),
   closeQuickAdd: () => set({ quickAdd: null }),

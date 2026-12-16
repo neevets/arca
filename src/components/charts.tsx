@@ -15,14 +15,19 @@ import type { NameType, ValueType } from 'recharts/types/component/DefaultToolti
 import { formatShortMonth, formatMonth } from '@shared/format'
 import { useIsDark } from '@/lib/data'
 import { useMoney } from '@/lib/format'
+import { deriveAccent } from '@shared/accent'
 import { useUi } from '@/lib/store'
 
-/** Income in green, expenses in grey, balance in ink; checked for CVD and contrast. */
+/** Income in the user's color, expenses in grey, balance in ink. */
 export function useChartColors() {
   const dark = useIsDark()
+  const income = deriveAccent(
+    useUi((s) => s.accent),
+    dark,
+  ).mark
   return dark
     ? {
-        income: '#3fbf8a',
+        income,
         expense: '#8b8b95',
         line: '#f4f4f5',
         grid: '#27272a',
@@ -30,7 +35,7 @@ export function useChartColors() {
         cursor: '#1d1d21',
       }
     : {
-        income: '#0d7a52',
+        income,
         expense: '#8b8b95',
         line: '#18181b',
         grid: '#ececee',

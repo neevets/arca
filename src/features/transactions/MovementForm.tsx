@@ -404,7 +404,7 @@ function CategoryChip({
         'bg-surface flex h-10 items-center gap-2 rounded-lg border pr-3 text-sm',
         children ? 'pl-1.5' : 'pl-3',
         active
-          ? 'border-foreground bg-surface-muted text-foreground font-medium'
+          ? 'border-brand bg-brand-soft text-foreground font-medium'
           : 'hover:bg-surface-muted',
       )}
     >
