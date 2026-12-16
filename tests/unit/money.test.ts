@@ -18,18 +18,18 @@ describe('parseMoney', () => {
     ['  12 € ', 1200],
     ['+7', 700],
     ['0,1', 10],
-  ])('"%s" → %i céntimos', (input, expected) => {
+  ])('"%s" → %i cents', (input, expected) => {
     expect(parseMoney(input)).toBe(expected)
   })
 
   it.each(['', 'abc', '12,345', '1,2,3', '1.23.4', '12..5', '--1', '1e5', '12,3a'])(
-    'rechaza "%s"',
+    'rejects "%s"',
     (input) => {
       expect(parseMoney(input)).toBeNull()
     },
   )
 
-  it('evita errores de coma flotante (0,1 + 0,2)', () => {
+  it('avoids floating point errors (0,1 + 0,2)', () => {
     const a = parseMoney('0,1')!
     const b = parseMoney('0,2')!
     expect(a + b).toBe(30)
@@ -37,18 +37,18 @@ describe('parseMoney', () => {
 })
 
 describe('formatMoney', () => {
-  it('formatea en es-ES con euro', () => {
+  it('formats in es-ES with euro', () => {
     expect(formatMoney(123456).replace(/\u00a0/g, ' ')).toBe('1.234,56 €')
     expect(formatMoney(12345678).replace(/\u00a0/g, ' ')).toBe('123.456,78 €')
     expect(formatMoney(-500).replace(/\u00a0/g, ' ')).toBe('-5,00 €')
   })
-  it('muestra signo cuando se pide', () => {
+  it('shows the sign when asked', () => {
     expect(formatMoney(500, 'EUR', { signed: true }).replace(/\u00a0/g, ' ')).toBe('+5,00 €')
   })
 })
 
 describe('centsToInput', () => {
-  it('convierte céntimos a texto editable', () => {
+  it('turns cents into editable text', () => {
     expect(centsToInput(123456)).toBe('1234,56')
     expect(centsToInput(5)).toBe('0,05')
     expect(centsToInput(-1050)).toBe('-10,50')
@@ -57,11 +57,11 @@ describe('centsToInput', () => {
 })
 
 describe('percentOf / ratio', () => {
-  it('no divide por cero', () => {
+  it('never divides by zero', () => {
     expect(percentOf(10, 0)).toBe(0)
     expect(ratio(10, 0)).toBe(0)
   })
-  it('calcula porcentajes', () => {
+  it('computes percentages', () => {
     expect(percentOf(50, 200)).toBe(25)
     expect(percentOf(250, 200)).toBe(125)
     expect(ratio(1, 3)).toBe(0.3333)

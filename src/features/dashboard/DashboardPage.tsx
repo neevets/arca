@@ -52,7 +52,7 @@ export function DashboardPage() {
         <MonthPicker month={month} onChange={setMonth} max={thisMonth} />
       </header>
 
-      {/* Lo más importante: cuánto se puede gastar sin tocar lo apartado. */}
+      {/* The most important figure: how much can be spent without touching money set aside. */}
       <section aria-labelledby="available-title" className="bg-surface rounded-xl border px-7 py-6">
         <p id="available-title" className="text-muted-foreground text-base">
           Disponible para gastar

@@ -2,10 +2,10 @@ import { z } from 'zod'
 import { isISODate, isISOMonth } from '../dates'
 import { MAX_ABS_CENTS } from '../money'
 
-/** Un canal IPC: esquema de entrada (validado en main) y tipo de salida (solo TS). */
+/** An IPC channel: input schema (for types; the engine validates it again) and output type (TS only). */
 export interface ChannelDef<I extends z.ZodType, O> {
   input: I
-  /** Marcador de tipo; nunca tiene valor en tiempo de ejecución. */
+  /** Type marker; never has a value at runtime. */
   output?: O
 }
 

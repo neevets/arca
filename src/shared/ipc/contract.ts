@@ -34,7 +34,7 @@ export type ParsedInput<C extends Channel> = z.output<Contract[C]['input']>
 export type Output<C extends Channel> =
   Contract[C] extends ChannelDef<z.ZodType, infer O> ? O : never
 
-// La lista de canales del preload debe coincidir exactamente con el contrato.
+// The channel list must match the contract exactly.
 type Listed = (typeof CHANNELS)[number]
 type Exact<A, B> = [A] extends [B] ? ([B] extends [A] ? true : false) : false
 const _channelsMatch: Exact<Listed, Channel> = true

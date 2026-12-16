@@ -22,7 +22,7 @@ function accountRow(win: Page, name: string) {
     .first()
 }
 
-test('gasto rápido con el teclado, búsqueda, edición y borrado', async ({ ctx: { win } }) => {
+test('quick expense from the keyboard, search, edit and delete', async ({ ctx: { win } }) => {
   await setup(win)
   await quickAdd(win, { amount: '42,15', category: 'Alimentación', description: 'Supermercado' })
   await expect(win.getByText('Gasto guardado')).toBeVisible()
@@ -38,7 +38,7 @@ test('gasto rápido con el teclado, búsqueda, edición y borrado', async ({ ctx
   await win.getByLabel('Buscar movimientos').fill('super')
   await expect(row).toBeVisible()
 
-  // Editar el importe.
+  // Edit the amount.
   await row.click()
   const edit = win.getByRole('dialog', { name: 'Editar gasto' })
   await edit.getByLabel('Importe').fill('50')
@@ -46,7 +46,7 @@ test('gasto rápido con el teclado, búsqueda, edición y borrado', async ({ ctx
   await expect(edit).toBeHidden()
   await expect(win.getByText(eur('-50,00 €'))).toBeVisible()
 
-  // Borrar con confirmación (primero se cancela).
+  // Delete with confirmation (cancelled first).
   await win.getByRole('button', { name: 'Acciones de Supermercado' }).click()
   await win.getByRole('menuitem', { name: 'Eliminar' }).click()
   await win.getByRole('alertdialog').getByRole('button', { name: 'Cancelar' }).click()
@@ -58,9 +58,7 @@ test('gasto rápido con el teclado, búsqueda, edición y borrado', async ({ ctx
   await expect(win.getByText('No hay movimientos con estos filtros')).toBeVisible()
 })
 
-test('una transferencia mueve dinero sin contar como ingreso ni gasto', async ({
-  ctx: { win },
-}) => {
+test('a transfer moves money without counting as income or expense', async ({ ctx: { win } }) => {
   await setup(win)
   await win.keyboard.press('t')
   const dialog = win.getByRole('dialog', { name: 'Anotar un movimiento' })
@@ -80,7 +78,7 @@ test('una transferencia mueve dinero sin contar como ingreso ni gasto', async ({
   await expect(accountRow(win, 'Efectivo')).toContainText(eur('400,00 €'))
 })
 
-test('ajustar el saldo deja constancia en el historial', async ({ ctx: { win } }) => {
+test('a balance adjustment is kept in the history', async ({ ctx: { win } }) => {
   await setup(win)
   await nav(win, 'Cuentas')
   await win.getByRole('button', { name: 'Acciones de Efectivo' }).click()
@@ -97,8 +95,8 @@ test('ajustar el saldo deja constancia en el historial', async ({ ctx: { win } }
   await expect(win.getByText(eur('-30,00 €'))).toBeVisible()
 })
 
-test('los presupuestos avisan al acercarse y al superar el límite', async ({ ctx: { win } }) => {
-  await setup(win) // Alimentación: 300 €
+test('budgets warn when close to and over the limit', async ({ ctx: { win } }) => {
+  await setup(win) // Food budget: 300 €
   await quickAdd(win, { amount: '250', category: 'Alimentación' })
   await expect(win.getByText('Llevas el 83 % del presupuesto de Alimentación.')).toBeVisible()
   await quickAdd(win, { amount: '100', category: 'Alimentación' })
@@ -112,7 +110,7 @@ test('los presupuestos avisan al acercarse y al superar el límite', async ({ ct
   await expect(row).toContainText('Superado')
   await expect(row).toContainText(eur('Te has pasado 50,00 €'))
 
-  // Fijar un presupuesto nuevo para una categoría sin presupuesto.
+  // Set a new budget for a category without one.
   await win
     .getByRole('region', { name: 'Sin presupuesto' })
     .getByRole('listitem')
@@ -124,7 +122,7 @@ test('los presupuestos avisan al acercarse y al superar el límite', async ({ ct
   await expect(win.getByRole('region', { name: 'Esenciales' })).toContainText('Transporte')
 })
 
-test('el fondo de emergencia reserva dinero sin contarlo dos veces', async ({ ctx: { win } }) => {
+test('the emergency fund reserves money without counting it twice', async ({ ctx: { win } }) => {
   await setup(win)
   await nav(win, 'Fondo de emergencia')
   await win.getByRole('button', { name: 'Apartar dinero' }).click()
@@ -134,7 +132,7 @@ test('el fondo de emergencia reserva dinero sin contarlo dos veces', async ({ ct
   await expect(dialog).toBeHidden()
   await expect(win.getByRole('region', { name: 'Estado del fondo' })).toContainText(eur('500,00 €'))
 
-  // No se puede apartar más de lo disponible (2.100 − 500 = 1.600).
+  // Cannot set aside more than is available (2,100 − 500 = 1,600).
   await win.getByRole('button', { name: 'Apartar dinero' }).click()
   await dialog.getByLabel('Cantidad').fill('5000')
   await dialog.getByRole('button', { name: 'Apartar' }).last().click()
@@ -144,6 +142,6 @@ test('el fondo de emergencia reserva dinero sin contarlo dos veces', async ({ ct
   await nav(win, 'Resumen')
   const hero = win.getByRole('region', { name: 'Disponible para gastar' })
   await expect(hero).toContainText(eur('1.600,00 €'))
-  // El patrimonio no cambia: el dinero sigue en las cuentas.
+  // Net worth does not change: the money is still in the accounts.
   await expect(hero.getByText('Patrimonio neto').locator('..')).toContainText(eur('2.100,00 €'))
 })

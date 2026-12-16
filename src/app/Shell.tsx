@@ -265,7 +265,7 @@ function SidebarAction({
   )
 }
 
-/** Recarga el estado de sesión (PIN, nombre…) cuando Ajustes lo cambia. */
+/** Reloads the session state (PIN, name…) when Settings changes it. */
 function StatusWatcher({ onStatusChange }: { onStatusChange(): void }) {
   const revision = useUi((s) => s.sessionRevision)
   useEffect(() => {

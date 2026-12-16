@@ -24,7 +24,7 @@ export interface SecurityStatus {
   protection: KeyProtection
   osBackend: string
   osAvailable: boolean
-  /** En Linux sin llavero, Electron usa una clave fija: no protege de verdad. */
+  /** The OS offers no real protection for the key (no DPAPI available): the UI warns about it. */
   osWeak: boolean
   pinEnabled: boolean
   autoLockMinutes: number
@@ -126,7 +126,7 @@ export const systemContract = {
       autoEnabled: z.boolean(),
       frequencyDays: z.number().int().min(1).max(90),
       keepLast: z.number().int().min(1).max(100),
-      /** null mantiene la contraseña guardada; "" la borra. */
+      /** null keeps the stored password; "" clears it. */
       password: z.union([password, z.literal('')]).nullable(),
     }),
   ),

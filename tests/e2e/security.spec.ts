@@ -3,7 +3,7 @@ import { tmpdir } from 'node:os'
 import { join } from 'node:path'
 import { expect, launch, nav, setup, stubDialogs, test } from './fixtures'
 
-test('contraseña maestra: la app arranca bloqueada y la valida', async ({ ctx, dataDir }) => {
+test('master password: the app starts locked and checks it', async ({ ctx, dataDir }) => {
   const { win } = ctx
   await setup(win)
   await nav(win, 'Ajustes')
@@ -33,9 +33,7 @@ test('contraseña maestra: la app arranca bloqueada y la valida', async ({ ctx, 
   expect(again.errors).toEqual([])
 })
 
-test('PIN: bloquea la pantalla y solo se desbloquea con el PIN correcto', async ({
-  ctx: { win },
-}) => {
+test('PIN: locks the screen and only the right PIN unlocks it', async ({ ctx: { win } }) => {
   await setup(win)
   await nav(win, 'Ajustes')
   await win.getByRole('button', { name: 'Activar PIN' }).click()
@@ -55,7 +53,7 @@ test('PIN: bloquea la pantalla y solo se desbloquea con el PIN correcto', async 
   await expect(win.getByRole('heading', { name: 'Ajustes' })).toBeVisible()
 })
 
-test('copia de seguridad cifrada y restauración', async ({ ctx: { win }, dataDir }) => {
+test('encrypted backup and restore', async ({ ctx: { win }, dataDir }) => {
   await setup(win)
   const folder = mkdtempSync(join(tmpdir(), 'arca-copias-'))
   await stubDialogs(dataDir, { open: folder })
@@ -73,7 +71,7 @@ test('copia de seguridad cifrada y restauración', async ({ ctx: { win }, dataDi
   expect(backups.length).toBeGreaterThan(0)
   const backup = join(folder, backups.sort().at(-1)!)
 
-  // Un movimiento posterior a la copia…
+  // A movement recorded after the backup…
   await win.keyboard.press('n')
   await win.keyboard.type('2,50')
   await win.getByRole('dialog').getByLabel('Descripción (opcional)').fill('Café')
@@ -81,7 +79,7 @@ test('copia de seguridad cifrada y restauración', async ({ ctx: { win }, dataDi
   await nav(win, 'Movimientos')
   await expect(win.locator('li').getByText('Café', { exact: true })).toBeVisible()
 
-  // …desaparece al restaurar.
+  // …is gone after restoring.
   await stubDialogs(dataDir, { open: backup })
   await nav(win, 'Ajustes')
   await win.getByRole('button', { name: 'Restaurar una copia' }).click()
@@ -100,6 +98,6 @@ test('copia de seguridad cifrada y restauración', async ({ ctx: { win }, dataDi
   await nav(win, 'Movimientos')
   await expect(win.locator('li').getByText('Saldo inicial').first()).toBeVisible()
   await expect(win.locator('li').getByText('Café', { exact: true })).toHaveCount(0)
-  // Se guardó el estado anterior por seguridad.
+  // The previous state was saved first, as a safety copy.
   expect(readdirSync(join(dataDir, 'antes-de-restaurar')).length).toBe(1)
 })

@@ -33,7 +33,7 @@ export interface EmergencyFundDTO {
   targetCents: number
   /** 0..1 */
   progress: number
-  /** Meses de gastos esenciales que cubre el fondo (1 decimal). */
+  /** Months of essential spending the fund covers (1 decimal). */
   monthsCovered: number
   remainingCents: number
 }
@@ -50,9 +50,9 @@ export interface GoalDTO {
   balanceCents: number
   progress: number
   remainingCents: number
-  /** Fecha estimada de cumplimiento según aportaciones planificadas o el ritmo real. */
+  /** Estimated completion date from planned contributions or the actual pace. */
   estimatedDate: string | null
-  /** Aportación mensual necesaria para llegar a la fecha límite. */
+  /** Monthly contribution needed to reach the deadline. */
   requiredMonthlyCents: number | null
   onTrack: boolean | null
   completed: boolean
@@ -71,7 +71,7 @@ export const goalInput = z.object({
 
 export const potMovementInput = z.object({
   potId: id,
-  /** Positivo: aportación; negativo: retirada. */
+  /** Positive: contribution; negative: withdrawal. */
   amountCents: cents.refine((v) => v !== 0, 'El importe no puede ser cero.'),
   date: isoDate,
   note: z.string().trim().max(200).nullable(),

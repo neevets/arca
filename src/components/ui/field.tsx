@@ -9,7 +9,7 @@ interface FieldProps {
   children: ReactElement<{ id?: string; 'aria-invalid'?: boolean; 'aria-describedby'?: string }>
 }
 
-/** Etiqueta + control + ayuda/error, enlazados para lectores de pantalla. */
+/** Label + control + hint/error, linked for screen readers. */
 export function Field({ label, hint, error, className, children }: FieldProps) {
   const id = useId()
   const descId = `${id}-desc`

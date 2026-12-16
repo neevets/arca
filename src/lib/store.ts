@@ -23,10 +23,10 @@ export interface Toast {
 
 interface UiState {
   page: Page
-  /** Filtro inicial al saltar a Movimientos desde otra pantalla. */
+  /** Initial filter when jumping to Movements from another screen. */
   transactionsAccountId: number | null
   revision: number
-  /** Cambia cuando hay que recargar el estado de sesión (PIN, nombre, moneda). */
+  /** Changes when the session state (PIN, name, currency) must be reloaded. */
   sessionRevision: number
   sidebarCollapsed: boolean
   theme: Theme
@@ -81,7 +81,7 @@ export const useUi = create<UiState>((set, get) => ({
   closeQuickAdd: () => set({ quickAdd: null }),
   toast: (message, tone = 'success') => {
     const id = ++toastId
-    // Un aviso repetido sustituye al anterior y nunca se acumulan más de tres.
+    // A repeated toast replaces the previous one and no more than three pile up.
     const rest = get().toasts.filter((t) => t.message !== message || t.tone !== tone)
     set({ toasts: [...rest, { id, message, tone }].slice(-3) })
     setTimeout(() => get().dismissToast(id), tone === 'error' ? 7000 : 4500)

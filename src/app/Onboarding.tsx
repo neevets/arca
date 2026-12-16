@@ -52,7 +52,7 @@ const STEPS = [
   'Copias de seguridad',
 ] as const
 
-/** Asistente inicial: cada paso se puede omitir y configurar más tarde. */
+/** Onboarding: every step can be skipped and set up later. */
 export function Onboarding({ onDone }: { onDone(): void }) {
   const toast = useUi((s) => s.toast)
   const setCurrencyUi = useUi((s) => s.setCurrency)
@@ -72,7 +72,7 @@ export function Onboarding({ onDone }: { onDone(): void }) {
   const [emergency, setEmergency] = useState({ months: '6', current: '' })
   const [backup, setBackup] = useState({ enable: true, password: '', confirm: '' })
 
-  // Lo omitido se guarda aquí para no enviarlo al terminar.
+  // Skipped steps are tracked here so they are not sent at the end.
   const [skipped, setSkipped] = useState<Set<number>>(new Set())
 
   const validate = (i: number): Record<string, string> => {

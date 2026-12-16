@@ -7,8 +7,8 @@ import { call, errorMessage } from '@/lib/api'
 import { useUi } from '@/lib/store'
 
 /**
- * Bloqueo de pantalla con PIN. Solo oculta la interfaz: el cifrado de los datos
- * en disco depende de la protección de la clave (sistema o contraseña maestra).
+ * Screen lock with a PIN. It only hides the interface: the encryption of the data
+ * on disk depends on how the key is protected (OS or master password).
  */
 export function PinLock({ userName, onUnlocked }: { userName: string; onUnlocked(): void }) {
   const [pin, setPin] = useState('')
@@ -63,7 +63,7 @@ export function PinLock({ userName, onUnlocked }: { userName: string; onUnlocked
   )
 }
 
-/** Bloquea la pantalla tras `minutes` sin actividad (0 = nunca). */
+/** Locks the screen after `minutes` without activity (0 = never). */
 export function useAutoLock(minutes: number) {
   const setLocked = useUi((s) => s.setLocked)
   const locked = useUi((s) => s.locked)

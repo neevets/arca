@@ -25,7 +25,7 @@ export interface DashboardDTO {
   liquidCents: number
   reservedCents: number
   debtCents: number
-  /** Lo reservado supera el dinero líquido: hay dinero apartado que ya no existe. */
+  /** Reserved money exceeds liquid money: some money set aside no longer exists. */
   overReserved: boolean
   accounts: {
     id: number

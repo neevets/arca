@@ -19,7 +19,7 @@ const LAST_ACCOUNT = 'arca.lastAccount'
 
 interface Props {
   initialKind: QuickAddKind
-  /** Movimiento a editar (en una transferencia, cualquiera de sus dos partes). */
+  /** Movement to edit (for a transfer, either of its two legs). */
   editing?: TransactionDTO
   onDone(): void
 }
@@ -69,7 +69,7 @@ export function MovementForm({ initialKind, editing, onDone }: Props) {
 
   const active = useMemo(() => (accounts.data ?? []).filter((a) => !a.archived), [accounts.data])
 
-  // Por defecto: la última cuenta usada y, en transferencias, otra distinta como destino.
+  // Defaults: the last account used and, for transfers, a different one as destination.
   const defaultAccountId = useMemo(() => {
     const last = Number(localStorage.getItem(LAST_ACCOUNT))
     return active.find((a) => a.id === last)?.id ?? active[0]?.id ?? null
@@ -92,7 +92,7 @@ export function MovementForm({ initialKind, editing, onDone }: Props) {
   const selected = options.find((o) => o.id === categoryId)
   const parentId = selected ? (selected.category.parentId ?? selected.id) : null
   const [allCategories, setAllCategories] = useState(false)
-  // Las más usadas primero; el resto queda a un clic para que el formulario sea corto.
+  // Most used first; the rest is one click away so the form stays short.
   const topLevel = useMemo(() => {
     const parents = options.filter((o) => o.depth === 0)
     const usage = (id: number) =>
@@ -393,7 +393,7 @@ function CategoryChip({
       type="button"
       aria-pressed={active}
       onClick={onClick}
-      // Intro guarda el movimiento también después de elegir una categoría (Espacio la marca).
+      // Enter saves the movement also after picking a category (Space selects it).
       onKeyDown={(e) => {
         if (e.key === 'Enter') {
           e.preventDefault()

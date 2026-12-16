@@ -25,7 +25,7 @@ export const Textarea = forwardRef<
 ))
 Textarea.displayName = 'Textarea'
 
-/** Select nativo: accesible con teclado y lector de pantalla sin configuración extra. */
+/** Native select: keyboard and screen reader accessible with no extra setup. */
 export const Select = forwardRef<HTMLSelectElement, SelectHTMLAttributes<HTMLSelectElement>>(
   ({ className, children, ...props }, ref) => (
     <div className="relative">

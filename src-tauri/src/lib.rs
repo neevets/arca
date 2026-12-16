@@ -38,12 +38,8 @@ async fn rpc(engine: State<'_, Arc<App>>, channel: String, input: Option<Value>)
 
 /// Navigation stays inside the bundled app; anything else (links, dropped files) is refused.
 fn is_app_url(url: &Url) -> bool {
-    match (url.scheme(), url.host_str()) {
-        ("tauri", _) => true,
-        ("http" | "https", Some("tauri.localhost")) => true,
-        ("http", Some("localhost")) => cfg!(debug_assertions),
-        _ => false,
-    }
+    matches!((url.scheme(), url.host_str()), ("tauri", _) | ("http" | "https", Some("tauri.localhost")))
+        || (cfg!(debug_assertions) && matches!((url.scheme(), url.host_str()), ("http", Some("localhost"))))
 }
 
 fn os_protector() -> Arc<dyn OsProtector> {

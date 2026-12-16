@@ -13,7 +13,7 @@ import { useMoney } from '@/lib/format'
 import { useMutation, useQuery } from '@/lib/hooks'
 import { cn } from '@/lib/utils'
 
-/** Historial de aportaciones y retiradas de un fondo u objetivo. */
+/** History of contributions and withdrawals of a fund or goal. */
 export function PotHistory({ potId, emptyText }: { potId: number; emptyText: string }) {
   const { data } = useQuery(`pot:${potId}`, () => call('pots.movements', { potId }))
   const fmt = useMoney()

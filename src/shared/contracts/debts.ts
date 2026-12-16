@@ -25,7 +25,7 @@ export interface DebtDTO {
   remainingMonths: number | null
   payoffDate: string | null
   remainingInterestCents: number | null
-  /** La cuota no cubre los intereses. */
+  /** The payment does not cover the interest. */
   paymentTooLow: boolean
   progress: number
   paidOff: boolean
@@ -47,7 +47,7 @@ export const debtInput = z.object({
   lender: z.string().trim().max(60).nullable(),
   kind: z.enum(DEBT_KINDS),
   initialBalanceCents: positiveCents,
-  /** TIN anual en puntos básicos: 3,5 % = 350. */
+  /** Annual nominal rate in basis points: 3.5 % = 350. */
   interestRateBps: z.number().int().min(0).max(10_000),
   monthlyPaymentCents: nonNegativeCents,
   startDate: isoDate,
@@ -60,9 +60,9 @@ export const debtPaymentInput = z.object({
   debtId: id,
   date: isoDate,
   amountCents: positiveCents,
-  /** null: se calcula con el TIN. */
+  /** null: computed from the nominal rate. */
   interestCents: nonNegativeCents.nullable(),
-  /** Si se indica, se registra también el gasto en esa cuenta. */
+  /** When given, the expense is also recorded in that account. */
   accountId: id.nullable(),
 })
 

@@ -93,7 +93,7 @@ export function TransactionsPage() {
   const fmt = useMoney()
   const { run } = useMutation()
 
-  // La búsqueda se aplica al dejar de escribir.
+  // The search applies once typing stops.
   useEffect(() => {
     const t = setTimeout(() => setFilters((f) => ({ ...f, search })), 250)
     return () => clearTimeout(t)

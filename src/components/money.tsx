@@ -12,7 +12,7 @@ interface MoneyInputProps extends Omit<
   size?: 'md' | 'lg'
 }
 
-/** Campo de importe: se escribe como texto (12,50) y se convierte a céntimos sin decimales flotantes. */
+/** Amount field: typed as text (12,50) and converted to cents without floating point. */
 export const MoneyInput = forwardRef<HTMLInputElement, MoneyInputProps>(
   ({ value, onValueChange, size = 'md', className, ...props }, ref) => (
     <div className="relative">
@@ -44,7 +44,7 @@ export const MoneyInput = forwardRef<HTMLInputElement, MoneyInputProps>(
 )
 MoneyInput.displayName = 'MoneyInput'
 
-/** Estado de un campo de dinero con validación. */
+/** State of a money field with validation. */
 export function useMoneyField(
   initialCents: number | null = null,
   opts: { allowNegative?: boolean; allowZero?: boolean } = {},

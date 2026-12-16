@@ -5,7 +5,7 @@ import { Field } from '@/components/ui/field'
 import { Input } from '@/components/ui/input'
 import { call, errorMessage } from '@/lib/api'
 
-/** Descifrado real de la base de datos con la contraseña maestra. */
+/** Actual decryption of the database with the master password. */
 export function Unlock({ onUnlocked }: { onUnlocked(): void }) {
   const [password, setPassword] = useState('')
   const [error, setError] = useState<string>()

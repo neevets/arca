@@ -1,129 +1,86 @@
-# Arca — Arquitectura
+# Arca — Architecture
 
-Arca es una aplicación de escritorio de finanzas personales, local-first, para una
-persona sin conocimientos técnicos. Este documento recoge las decisiones de diseño,
-el esquema de datos, los riesgos identificados y el plan por fases.
+Arca is a local-first personal finance desktop app for a non-technical user. This document
+records the design decisions, the data model, the identified risks and the phases.
 
 ## 1. Stack
 
-| Capa                | Tecnología                                                                                  |
-| ------------------- | ------------------------------------------------------------------------------------------- |
-| Shell de escritorio | Electron 45 + electron-vite                                                                 |
-| UI                  | React 19, TypeScript (strict), Tailwind CSS 4, componentes estilo shadcn/ui (Radix), Lucide |
-| Estado de UI        | Zustand                                                                                     |
-| Gráficos            | Recharts                                                                                    |
-| Base de datos       | SQLite cifrado con `better-sqlite3-multiple-ciphers` (alias `better-sqlite3`) + Drizzle ORM |
-| Validación          | Zod (en el proceso principal para todo IPC)                                                 |
-| Pruebas             | Vitest (unitarias/integración), Playwright (E2E sobre Electron)                             |
-| Distribución        | electron-builder (instalador NSIS para Windows)                                             |
-| Paquetes            | pnpm                                                                                        |
+| Layer         | Technology                                                                                |
+| ------------- | ----------------------------------------------------------------------------------------- |
+| Desktop shell | Tauri 2 (WebView2 on Windows), plugins: dialog, opener, single-instance                   |
+| Engine        | Rust: `rusqlite` with bundled SQLCipher, RustCrypto (`aes-gcm`, `scrypt`), `serde`        |
+| UI            | React 19, TypeScript (strict), Tailwind CSS 4, shadcn/ui-style components (Radix), Lucide |
+| UI state      | Zustand                                                                                   |
+| Charts        | Recharts                                                                                  |
+| Tests         | `cargo test` (unit + integration), Vitest (frontend helpers), Playwright (E2E)            |
+| Distribution  | Tauri bundler: per-user NSIS installer for Windows                                        |
+| Packages      | Cargo workspace (`crates/core`, `src-tauri`) and pnpm                                     |
 
-`better-sqlite3-multiple-ciphers` es un fork de `better-sqlite3` que compila
-[SQLite3MultipleCiphers](https://utelle.github.io/SQLite3MultipleCiphers/). Se instala con
-un alias de pnpm (`"better-sqlite3": "npm:better-sqlite3-multiple-ciphers"`), de modo que
-Drizzle y los tipos de `better-sqlite3` funcionan sin cambios. Incluye binarios N-API
-precompilados para Windows, macOS y Linux, válidos tanto en Node como en Electron.
-
-## 2. Procesos y capas
+## 2. Processes and layers
 
 ```
-┌──────────────────────── Renderer (sandbox, sin Node) ───────────────────────┐
-│ React · Zustand · Recharts   →   call('accounts.list', payload)            │
-└───────────────────────────────────────┬────────────────────────────────────┘
-                                        │ contextBridge (lista blanca de canales)
-┌──────────────────────── Preload (sandbox) ─────────────────────────────────┐
-│ Expone `window.arca` congelado: una función por canal de la lista blanca   │
-└───────────────────────────────────────┬────────────────────────────────────┘
-                                        │ ipcRenderer.invoke
-┌──────────────────────── Main (Node) ───────────────────────────────────────┐
-│ core/ipc/handle.ts verifica el frame emisor, valida con Zod, mapea errores │
-│ ipc/*.ts           registra los handlers de cada grupo de canales          │
-│ modules/<feature>/                                                         │
-│   domain.ts        reglas financieras puras (sin E/S)                      │
-│   service.ts       casos de uso, transacciones SQLite                      │
-│   repository.ts    consultas Drizzle (parametrizadas)                      │
-│ core/db            conexión cifrada, migraciones (PRAGMA user_version)     │
-│ core/crypto        keystore (safeStorage / contraseña), cifrado de copias  │
-└────────────────────────────────────────────────────────────────────────────┘
+┌──────────── WebView2 (no Node, no Tauri APIs except `rpc`) ───────────────┐
+│ React · Zustand · Recharts  →  call('accounts.list', payload)            │
+│                                  = invoke('rpc', { channel, input })     │
+└──────────────────────────────────────┬───────────────────────────────────┘
+                                       │ Tauri IPC (capability: allow-rpc only)
+┌──────────── src-tauri (shell) ───────▼───────────────────────────────────┐
+│ rpc command → spawn_blocking(App::dispatch)                              │
+│ Platform impl: native dialogs, open with default app, PrintToPdf         │
+│ OsProtector impl: DPAPI · navigation lock · periodic tick · shutdown     │
+└──────────────────────────────────────┬───────────────────────────────────┘
+                                       │ plain Rust calls
+┌──────────── crates/core (engine, no GUI dependency) ─────────────────────┐
+│ rpc.rs       channel whitelist, payload parsing and validation, routing  │
+│ session.rs   keystore, opening/locking the database, master password     │
+│ modules/     one module per feature: domain rules + SQL in transactions  │
+│ db/          SQLCipher connection, migrations, seed, nested savepoints   │
+│ crypto/      AES-GCM + scrypt, keystore file, backup file format         │
+└──────────────────────────────────────────────────────────────────────────┘
 ```
 
-- **Domain**: funciones puras y testeables (dinero, fechas, recurrencias, presupuestos,
-  amortización, fondo de emergencia, estimación de objetivos). No importa Node, Electron
-  ni React.
-- **Application**: servicios que orquestan repositorios y reglas de dominio. Toda operación
-  que toca varias filas o cuentas (transferencias, pagos de deudas, restauraciones) se
-  ejecuta dentro de `db.transaction()`.
-- **Infrastructure**: repositorios Drizzle, conexión SQLite, keystore, sistema de ficheros.
-- **Presentation**: renderer React y adaptadores IPC. Los componentes solo muestran datos
-  ya calculados por el proceso principal; no contienen reglas financieras.
+- The engine knows nothing about Tauri. What it needs from the desktop is the `Platform`
+  trait (dialogs, folders, opening files, printing) and the `OsProtector` trait (DPAPI).
+  That makes every channel testable end to end with fakes.
+- Each module keeps its pure rules (e.g. `debts::split_payment`, `budgets::evaluate`,
+  `pots::project_goal`) as plain functions with unit tests, next to the functions that read
+  and write the database.
+- Every operation that touches several rows or accounts (transfers, debt payments,
+  onboarding, restores) runs inside `ctx.tx(...)`: a SQLite savepoint, nestable.
+- React components only show data the engine already computed; they hold no financial
+  rules. `src/shared/contracts` types every channel's input and output.
+- Native dialogs and slow work (scrypt) run in `spawn_blocking`, never on the UI thread, and
+  without holding the session lock while a dialog is open.
 
-### Estructura de directorios
+## 3. Data model
 
-```
-src/
-  shared/                 código puro compartido por main, preload y renderer
-    money.ts              céntimos ↔ texto es-ES
-    dates.ts              fechas ISO locales (YYYY-MM-DD), meses
-    format.ts             formato es-ES de fechas y porcentajes
-    contracts/            esquemas Zod de entrada y tipos de salida por canal
-    ipc/                  lista de canales (usada por el preload) y sobre de respuesta
-    errors.ts             códigos de error compartidos
-  main/
-    index.ts              ciclo de vida, ventana, endurecimiento de seguridad
-    security.ts           protocolo app://, CSP, navegación, permisos
-    session.ts            apertura/bloqueo de la base de datos y modo de protección
-    platform.ts           adaptadores de Electron (safeStorage, rutas)
-    services.ts           composición de servicios por sesión abierta
-    core/
-      db/                 conexión, esquema Drizzle, migraciones SQL, seed
-      crypto/             AES-GCM, keystore y formato de copias
-      ipc/handle.ts       registro validado de handlers
-    ipc/                  handlers: finanzas, sistema (sesión, seguridad, copias), ficheros
-    modules/
-      accounts/ transactions/ categories/ budgets/ pots/ recurring/ debts/ wealth/
-      dashboard/ reports/ backup/ settings/ security/ csv/ attachments/ onboarding/
-  preload/index.ts
-  renderer/
-    index.html
-    src/
-      app/                layout, navegación, providers
-      components/ui/      primitivas estilo shadcn/ui
-      features/<módulo>/  páginas y componentes de cada módulo
-      lib/                cliente API, formato, hooks
-tests/
-  unit/                   Vitest
-  e2e/                    Playwright
-```
+General rules:
 
-## 3. Modelo de datos
-
-Reglas generales:
-
-- **Dinero en céntimos enteros** (`INTEGER`). Nunca `REAL`.
-- **Fechas como texto ISO local** `YYYY-MM-DD` (sin zona horaria: un gasto del día 31 es
-  del día 31 en cualquier huso). Meses como `YYYY-MM`.
-- **El saldo de una cuenta no se almacena**: es `SUM(amount_cents)` de sus movimientos.
-  Única fuente de verdad, imposible que se desincronice.
-- Los movimientos guardan el importe **con signo desde el punto de vista de la cuenta**
-  (positivo entra, negativo sale). `CHECK` en SQLite impone la coherencia signo/tipo.
+- **Money is integer cents** (`INTEGER`). Never `REAL`.
+- **Dates are local ISO text** `YYYY-MM-DD` (no time zone: an expense on the 31st is on the
+  31st everywhere). Months are `YYYY-MM`.
+- **An account's balance is never stored**: it is `SUM(amount_cents)` of its movements. One
+  source of truth that cannot drift.
+- Movements store the amount **signed from the account's point of view** (positive comes
+  in, negative goes out). SQLite `CHECK` constraints enforce sign/kind consistency.
 
 ```
 settings        key PK, value (JSON)
 accounts        id, name, type[checking|cash|savings|deposit|other], is_liquid, color,
                 sort_order, archived_at, created_at
-categories      id, name, kind[income|expense], parent_id → categories, is_essential,
+categories      id, system_key, name, kind[income|expense], parent_id → categories, is_essential,
                 color, icon, sort_order, archived_at
 transactions    id, account_id → accounts, kind[opening|income|expense|transfer|adjustment],
-                amount_cents (con signo), date, category_id → categories, description,
-                notes, transfer_id (une las dos patas), adjustment_reason[loss|theft|error|other],
+                amount_cents (signed), date, category_id → categories, description,
+                notes, transfer_id (joins both legs), adjustment_reason[loss|theft|error|other],
                 recurring_id → recurring_items, created_at, updated_at
 attachments     id, transaction_id → transactions (CASCADE), file_name, mime_type,
                 size_bytes, data BLOB
 budgets         id, category_id → categories, month, amount_cents, UNIQUE(category_id, month)
 pots            id, kind[emergency|goal], name, target_cents, target_date,
                 planned_monthly_cents, account_id → accounts, color, icon,
-                created_at, completed_at, archived_at   (máx. 1 de tipo emergency)
-pot_movements   id, pot_id → pots (CASCADE), amount_cents (con signo), date, note
+                created_at, completed_at, archived_at   (at most one emergency pot)
+pot_movements   id, pot_id → pots (CASCADE), amount_cents (signed), date, note
 recurring_items id, name, kind[income|expense], amount_cents (>0), account_id, category_id,
                 frequency[weekly|monthly|quarterly|yearly], interval, start_date,
                 next_due_date, end_date, is_bill, bill_type, auto_register, notes, active
@@ -134,88 +91,110 @@ debt_payments   id, debt_id → debts (CASCADE), date, amount_cents, principal_c
                 interest_cents (principal + interest = amount), transaction_id
 ```
 
-### Decisiones financieras
+Migrations live in `crates/core/migrations/NNNN_name.sql`, are embedded in the binary and
+applied in order inside a transaction when the database opens; `PRAGMA user_version`
+records the last one. A backup from a newer schema is refused.
 
-- **Transferencias**: dos filas `kind='transfer'` con el mismo `transfer_id`, importes
-  opuestos, creadas/editadas/borradas en una transacción. No cuentan como ingreso ni gasto.
-- **Ajustes de saldo**: movimiento `kind='adjustment'` con motivo (pérdida, robo, error,
-  otro). "Fijar saldo a X" calcula la diferencia y crea el ajuste: el historial nunca se
-  reescribe. Los ajustes no cuentan como ingreso ni gasto en informes.
-- **Saldo inicial**: movimiento `kind='opening'`.
-- **Fondo de emergencia y objetivos = apartados virtuales (`pots`)**. El dinero sigue en
-  sus cuentas; el apartado solo lo "reserva". Así:
-  - Patrimonio neto = Σ saldos de cuentas − Σ deuda pendiente (el apartado no suma).
-  - Capital disponible = Σ saldos de cuentas líquidas − Σ apartados.
-  - Nunca se cuenta el mismo euro dos veces. Si lo reservado supera lo líquido se avisa.
-- **Gastos esenciales mensuales**: valor manual si la usuaria lo fija; si no, media de los
-  gastos en categorías esenciales de los 3 últimos meses completos; si no hay datos, suma
-  de presupuestos esenciales.
-- **Presupuestos**: un importe por categoría y mes. Un mes sin fila hereda el último valor
-  anterior (el presupuesto "se repite" hasta que se cambia, sin perder el histórico).
-  El presupuesto de una categoría padre incluye sus subcategorías.
-- **Deudas**: el pago se reparte en interés (`pendiente × TIN / 12`) y capital; la parte de
-  capital reduce la deuda. El pago genera además un gasto en la cuenta de cargo.
-- **Recurrencias y facturas** comparten `recurring_items`. Las de registro automático se
-  materializan al abrir la app (idempotente: avanza `next_due_date` en la misma
-  transacción). Las manuales aparecen como pendientes para "Marcar como pagada".
+### Financial decisions
 
-## 4. Seguridad
+- **Transfers**: two `kind='transfer'` rows sharing a `transfer_id`, with opposite amounts,
+  created, edited and deleted in one transaction. Never income or expense.
+- **Balance adjustments**: a `kind='adjustment'` movement with a reason (loss, theft,
+  error, other). "Set the balance to X" computes the difference and records it: history is
+  never rewritten. Adjustments are neither income nor expense in reports.
+- **Opening balance**: a `kind='opening'` movement.
+- **Emergency fund and goals are virtual pots**. The money stays in its accounts; a pot
+  only reserves it. So:
+  - Net worth = Σ account balances − Σ outstanding debt (pots do not add up).
+  - Available = Σ liquid account balances − Σ pots.
+  - No euro is counted twice. If pots exceed liquid money, the dashboard warns.
+- **Essential monthly spending**: the user's manual value if set; otherwise the average
+  spending in essential categories over the last 3 full months; with no data, the sum of
+  essential budgets.
+- **Budgets**: one amount per category and month. A month without a row inherits the last
+  earlier value (a budget repeats until changed, keeping history). A parent category's
+  budget includes its subcategories. Alerts at 80 % and above 100 %.
+- **Debts**: a payment is split into interest (`outstanding × rate / 12`) and principal;
+  the principal reduces the debt. The payment can also record an expense in an account.
+- **Recurring items and bills** share `recurring_items`. Auto-registered ones are created
+  when the app opens and on a periodic tick (idempotent: `next_due_date` advances in the
+  same transaction). Manual ones show as pending until marked paid.
 
-- `nodeIntegration: false`, `contextIsolation: true`, `sandbox: true`, `webSecurity: true`.
-- El renderer compilado se sirve desde un protocolo propio (`app://arca`) que no permite
-  salir de su carpeta. Cada respuesta lleva una CSP estricta por cabecera
-  (`default-src 'none'`, `script-src 'self'`, sin `unsafe-eval`, sin orígenes remotos).
-- El sandbox se activa con `app.enableSandbox()` para todos los procesos. Solo las pruebas
-  E2E pueden desactivarlo (`ARCA_E2E_NO_SANDBOX=1`, necesario al ejecutar como root en
-  Linux), y únicamente con la app sin empaquetar: el instalador ignora esa variable.
-- Navegación bloqueada (`will-navigate`), `window.open` denegado, permisos (cámara,
-  notificaciones web, etc.) denegados.
-- El preload expone únicamente los canales declarados. Cada handler comprueba que el frame
-  emisor es la app y valida el payload con Zod antes de ejecutar nada.
-- Consultas siempre parametrizadas (Drizzle / sentencias preparadas).
-- Sin red: ninguna petición saliente, sin telemetría, sin actualizaciones automáticas.
+## 4. Security
 
-### Cifrado frente a bloqueo
+- **Single command surface**: the shell registers one Tauri command, `rpc`. `build.rs`
+  declares it as the only app command and `capabilities/main.json` grants only
+  `allow-rpc` to the main window; no other Tauri or plugin API is reachable from the page
+  (`withGlobalTauri` is off).
+- **Validation in the engine**: `rpc::dispatch` accepts only the channels in `CHANNELS`
+  (a Rust test checks they match `src/shared/ipc/channels.ts`), parses every payload into
+  typed structs (unknown shapes are rejected with the field path) and validates ranges,
+  lengths, dates and ids before running anything.
+- **Parameterized SQL** everywhere (`rusqlite` parameters; `LIKE` searches escape `%`/`_`).
+  Table names in the backup code come only from a fixed list.
+- **CSP** (`tauri.conf.json`): `default-src 'none'`, `script-src 'self'`, no `eval`, no
+  remote origins, `connect-src` limited to Tauri's IPC. `'unsafe-inline'` is allowed only
+  for styles, which Radix and Recharts set inline.
+- **Navigation**: `on_navigation` allows only the bundled app's origin; `on_new_window`
+  denies every new window; dropped files cannot navigate the page.
+- **Single instance**: a second launch focuses the open window instead of opening the
+  database twice.
+- **Offline**: no outgoing requests, no telemetry, no automatic updates. Fonts and icons
+  are bundled.
+- **Test-only code** (`e2e` feature: scripted dialogs and a data folder from
+  `ARCA_USER_DATA_DIR`; the `arca-e2e-bridge` binary) is behind Cargo features that the
+  release build never enables.
 
-|                                         | Cifrado de datos (real)                                                                                             | Bloqueo de pantalla                      |
-| --------------------------------------- | ------------------------------------------------------------------------------------------------------------------- | ---------------------------------------- |
-| Qué protege                             | El fichero `arca.db` y las copias                                                                                   | Lo que se ve en pantalla                 |
-| Mecanismo                               | SQLite3MultipleCiphers (ChaCha20-Poly1305) con clave aleatoria de 256 bits                                          | PIN (hash scrypt) que oculta la interfaz |
-| Clave                                   | Protegida por Windows (DPAPI vía la API asíncrona de `safeStorage`) o por contraseña maestra (scrypt → AES-256-GCM) | —                                        |
-| Si alguien copia el fichero             | No puede leerlo                                                                                                     | No aplica                                |
-| Si alguien usa el PC con la app abierta | Los datos ya están descifrados en memoria                                                                           | Debe conocer el PIN                      |
+### Encryption versus screen lock
 
-Copias de seguridad: volcado JSON de todas las tablas, cifrado con AES-256-GCM y clave
-derivada con scrypt (N=2^17) a partir de la contraseña de copia. Formato:
-`ARCABK01` + cabecera JSON (sal, iv, parámetros) + texto cifrado + etiqueta GCM. Solo se
-usa `node:crypto`; no hay criptografía propia.
+|                                  | Data encryption (real)                                                   | Screen lock                               |
+| -------------------------------- | ------------------------------------------------------------------------ | ----------------------------------------- |
+| Protects                         | `arca.db` and the backups                                                | What is on screen                         |
+| Mechanism                        | SQLCipher (AES-256, HMAC-SHA512 per page) with a random 256-bit key      | A PIN (scrypt hash) that hides the UI     |
+| Key                              | Wrapped by Windows DPAPI, or by a master password (scrypt → AES-256-GCM) | —                                         |
+| Someone copies the file          | Cannot read it                                                           | Not applicable                            |
+| Someone uses the PC with Arca on | The data is already decrypted in memory                                  | Needs the PIN (5 tries, then a 30 s wait) |
 
-## 5. Riesgos
+The keystore (`keystore.json`) has three modes: `os` (DPAPI, with app-specific entropy),
+`password` (scrypt N=2^17 + AES-256-GCM) and `none` (only when the OS offers no
+protection; the UI warns). Switching modes only re-wraps the data key. The key is wiped
+from memory (`zeroize`) when the app closes.
 
-| Riesgo                                    | Mitigación                                                                    |
-| ----------------------------------------- | ----------------------------------------------------------------------------- |
-| Errores de redondeo con decimales         | Céntimos enteros, parseo de texto sin `parseFloat`                            |
-| Saldos desincronizados                    | Saldo derivado de movimientos, nunca almacenado                               |
-| Transferencia a medias si falla algo      | Transacción SQLite; tests de atomicidad                                       |
-| Doble contabilización de ahorros          | Apartados virtuales separados de cuentas                                      |
-| Pérdida de datos por olvido de contraseña | Modo por defecto protegido por Windows; aviso claro; copias cifradas          |
-| Corrupción al restaurar                   | Restauración en transacción con validación previa y copia del estado anterior |
-| Recurrencias duplicadas                   | Materialización idempotente avanzando `next_due_date` en la misma transacción |
-| Fechas fin de mes (31 → febrero)          | Recurrencias ancladas al día original con recorte al último día del mes       |
-| Módulo nativo incompatible con Electron   | Binarios N-API precompilados (independientes de ABI)                          |
-| Inyección vía IPC / XSS                   | Validación Zod, CSP, sandbox, React escapa por defecto                        |
-| `safeStorage` débil en Linux sin llavero  | Se detecta (`basic_text`) y se recomienda contraseña maestra                  |
-| Ficheros CSV con formatos variados        | Detección de separador y formato decimal, vista previa antes de importar      |
+Backups: a JSON dump of every table (blobs in base64), gzip-compressed and encrypted with
+AES-256-GCM under a key derived with scrypt (N=2^17) from the backup password. Format:
+`ARCABK01` | header length | JSON header (salt, nonce, KDF parameters, schema version,
+authenticated as AAD) | ciphertext | GCM tag. Restoring validates the password, format and
+schema in an in-memory staging database first, saves the current state, then replaces
+everything in one transaction with deferred foreign keys and a final
+`foreign_key_check`. This computer's own settings (PIN and auto-lock, backup folder and schedule) are kept.
 
-## 6. Fases
+## 5. Risks
 
-1. **Fundaciones**: scaffold, seguridad de Electron, BD cifrada, migraciones, IPC validado.
-2. **MVP**: cuentas, movimientos, categorías, transferencias, ajustes, presupuestos, fondo
-   de emergencia, dashboard, copias cifradas, onboarding, ajustes de seguridad.
-3. **Módulos secundarios**: objetivos de ahorro, deudas, facturas y suscripciones con
-   calendario, movimientos recurrentes, informes (CSV/PDF), importación/exportación CSV,
-   adjuntos.
-4. **Calidad y distribución**: E2E, CI, instalador NSIS, documentación.
+| Risk                                  | Mitigation                                                                         |
+| ------------------------------------- | ---------------------------------------------------------------------------------- |
+| Rounding errors with decimals         | Integer cents; parsing text without floats                                         |
+| Drifting balances                     | Balances derived from movements, never stored                                      |
+| Half-done transfer if something fails | One SQLite transaction; atomicity test with an injected failure                    |
+| Counting savings twice                | Pots are virtual and separate from accounts                                        |
+| Data loss from a forgotten password   | Windows protection by default; clear warning; encrypted backups                    |
+| Corruption when restoring             | Staging validation, safety copy, single transaction, foreign key check             |
+| Duplicated recurring movements        | Idempotent catch-up that advances `next_due_date` in the same transaction          |
+| Month-end dates (31 → February)       | Recurrences anchored to the original day, clamped to the month's last day          |
+| Injection through IPC / XSS           | Typed parsing and validation in Rust, single command, CSP, React escaping          |
+| No OS key protection available        | Detected (`osWeak`) and a master password is recommended                           |
+| CSV files in many formats             | Delimiter, encoding (UTF-8/Windows-1252) and date detection, preview before import |
+| WebView2 missing on old Windows       | Preinstalled on Windows 10/11; the installer can bootstrap it                      |
 
-Las cuatro fases están implementadas. Las pruebas que las verifican se describen en el
-[README](../README.md#pruebas).
+## 6. Phases
+
+1. **Foundations**: scaffold, encrypted database, migrations, keystore, validated IPC.
+2. **MVP**: accounts, movements, categories, transfers, adjustments, budgets, emergency
+   fund, dashboard, encrypted backups, onboarding, security settings.
+3. **Secondary modules**: savings goals, debts, bills and subscriptions with a calendar,
+   recurring movements, reports (CSV/PDF), CSV import/export, attachments.
+4. **Quality and distribution**: E2E, CI, NSIS installer, documentation.
+5. **Migration to Tauri**: the engine was ported from the Electron main process to Rust
+   with its whole test suite, and Electron was replaced by the Tauri shell.
+
+All phases are implemented. The tests that verify them are described in the
+[README](../README.md#tests).

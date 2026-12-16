@@ -1,6 +1,6 @@
 /**
  * Fechas como texto ISO local "YYYY-MM-DD" y meses como "YYYY-MM".
- * Los cálculos se hacen en UTC para evitar desfases por horario de verano.
+ * Calculations use UTC to avoid daylight-saving shifts.
  */
 
 export type ISODate = string
@@ -81,7 +81,7 @@ export function addDays(date: ISODate, n: number): ISODate {
   return makeDate(dt.getUTCFullYear(), dt.getUTCMonth() + 1, dt.getUTCDate())
 }
 
-/** Suma meses conservando el día de anclaje y recortando al último día del mes. */
+/** Adds months keeping the anchor day, clamped to the last day of the month. */
 export function addMonthsAnchored(date: ISODate, n: number, anchorDay?: number): ISODate {
   const [y, m, d] = splitDate(date)
   const target = addMonthsToMonth(`${pad(y, 4)}-${pad(m)}`, n)
@@ -99,7 +99,7 @@ export function diffDays(from: ISODate, to: ISODate): number {
   return Math.round((Date.UTC(y2, m2 - 1, d2) - Date.UTC(y1, m1 - 1, d1)) / 86_400_000)
 }
 
-/** Número de meses naturales entre dos meses (to - from). */
+/** Number of calendar months between two months (to - from). */
 export function diffMonths(from: ISOMonth, to: ISOMonth): number {
   const [y1, m1] = splitMonth(from)
   const [y2, m2] = splitMonth(to)
@@ -108,7 +108,7 @@ export function diffMonths(from: ISOMonth, to: ISOMonth): number {
 
 export type Frequency = 'weekly' | 'monthly' | 'quarterly' | 'yearly'
 
-/** Siguiente vencimiento de una recurrencia anclada al día de inicio. */
+/** Next due date of a recurrence anchored to its start day. */
 export function nextOccurrence(
   date: ISODate,
   frequency: Frequency,
@@ -127,7 +127,7 @@ export function nextOccurrence(
   }
 }
 
-/** Vencimientos de una recurrencia dentro de [from, to], empezando en `next`. */
+/** Due dates of a recurrence within [from, to], starting at `next`. */
 export function occurrencesBetween(
   next: ISODate,
   frequency: Frequency,
@@ -148,7 +148,7 @@ export function occurrencesBetween(
   return out
 }
 
-/** Equivalente mensual de un importe recurrente (para previsiones). */
+/** Monthly equivalent of a recurring amount (for forecasts). */
 export function monthlyEquivalent(amount: number, frequency: Frequency, interval: number): number {
   switch (frequency) {
     case 'weekly':

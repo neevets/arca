@@ -5,7 +5,7 @@ import { eur, expect, nav, setup, stubDialogs, test } from './fixtures'
 
 const tmp = () => mkdtempSync(join(tmpdir(), 'arca-files-'))
 
-test('objetivos de ahorro: crear y apartar dinero', async ({ ctx: { win } }) => {
+test('savings goals: create one and set money aside', async ({ ctx: { win } }) => {
   await setup(win)
   await nav(win, 'Objetivos')
   await win.getByRole('button', { name: 'Nuevo objetivo' }).first().click()
@@ -31,9 +31,7 @@ test('objetivos de ahorro: crear y apartar dinero', async ({ ctx: { win } }) => 
   )
 })
 
-test('facturas: crear un recibo, marcarlo como pagado y verlo en movimientos', async ({
-  ctx: { win },
-}) => {
+test('bills: create one, mark it paid and see it in movements', async ({ ctx: { win } }) => {
   await setup(win)
   await nav(win, 'Facturas y recibos')
   await win.getByRole('button', { name: 'Nuevo recibo' }).first().click()
@@ -60,7 +58,7 @@ test('facturas: crear un recibo, marcarlo como pagado y verlo en movimientos', a
   await expect(win.getByText(eur('-63,20 €'))).toBeVisible()
 })
 
-test('deudas: registrar un pago reduce lo pendiente y anota el gasto', async ({ ctx: { win } }) => {
+test('debts: a payment lowers what is owed and records the expense', async ({ ctx: { win } }) => {
   await setup(win)
   await nav(win, 'Deudas')
   await win.getByRole('button', { name: 'Nueva deuda' }).first().click()
@@ -85,14 +83,11 @@ test('deudas: registrar un pago reduce lo pendiente y anota el gasto', async ({ 
   await nav(win, 'Resumen')
   const hero = win.getByRole('region', { name: 'Disponible para gastar' })
   await expect(hero).toContainText(eur('2.000,00 €'))
-  // Patrimonio = 2.000 en cuentas − 900 de deuda.
+  // Net worth = 2,000 in accounts − 900 of debt.
   await expect(hero.getByText('Patrimonio neto').locator('..')).toContainText(eur('1.100,00 €'))
 })
 
-test('importar y exportar movimientos en CSV, y adjuntar un archivo', async ({
-  ctx: { win },
-  dataDir,
-}) => {
+test('import and export movements as CSV, and attach a file', async ({ ctx: { win }, dataDir }) => {
   await setup(win)
   const dir = tmp()
   const csv = join(dir, 'banco.csv')
@@ -112,7 +107,7 @@ test('importar y exportar movimientos en CSV, y adjuntar un archivo', async ({
   await dialog.getByRole('button', { name: 'Cerrar' }).last().click()
   await expect(win.locator('li').getByText('Panadería', { exact: true })).toBeVisible()
 
-  // Volver a importar el mismo archivo no duplica.
+  // Importing the same file again creates no duplicates.
   await win.getByRole('button', { name: 'Importar CSV' }).click()
   await dialog.getByRole('button', { name: 'Elegir archivo CSV' }).click()
   await dialog.getByRole('button', { name: 'Importar 2 filas' }).click()
@@ -138,10 +133,7 @@ test('importar y exportar movimientos en CSV, y adjuntar un archivo', async ({
   await expect(win.getByText('Adjuntos:')).toHaveCount(1)
 })
 
-test('informes: totales del periodo y exportación a CSV y PDF', async ({
-  ctx: { win },
-  dataDir,
-}) => {
+test('reports: period totals and export to CSV and PDF', async ({ ctx: { win }, dataDir }) => {
   await setup(win)
   await win.keyboard.press('n')
   await win.keyboard.type('80')
@@ -167,7 +159,7 @@ test('informes: totales del periodo y exportación a CSV y PDF', async ({
   expect(readFileSync(join(dir, 'informe.pdf')).subarray(0, 5).toString()).toBe('%PDF-')
 })
 
-test('todas las secciones cargan sin errores en modo claro y oscuro', async ({ ctx: { win } }) => {
+test('every section loads without errors in light and dark mode', async ({ ctx: { win } }) => {
   await setup(win)
   for (const theme of ['Modo oscuro', 'Modo claro']) {
     for (const page of [
@@ -187,7 +179,7 @@ test('todas las secciones cargan sin errores en modo claro y oscuro', async ({ c
     }
     await win.getByRole('button', { name: theme }).click()
   }
-  // El menú se pliega y se despliega.
+  // The sidebar collapses and expands.
   await win.getByRole('button', { name: 'Plegar menú' }).click()
   await expect(win.getByRole('button', { name: 'Mostrar menú' })).toBeVisible()
   await win.getByRole('button', { name: 'Mostrar menú' }).click()

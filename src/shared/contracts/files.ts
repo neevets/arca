@@ -48,9 +48,9 @@ export const csvImportInput = z
     mapping: z.object({
       date: columnIndex,
       description: columnIndex.nullable(),
-      /** Columna única con signo (negativo = gasto)… */
+      /** A single signed column (negative = expense)… */
       amount: columnIndex.nullable(),
-      /** …o dos columnas separadas de ingresos y gastos. */
+      /** …or two separate income and expense columns. */
       income: columnIndex.nullable(),
       expense: columnIndex.nullable(),
       category: columnIndex.nullable(),

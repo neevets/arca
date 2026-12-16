@@ -34,7 +34,7 @@ export const createAccountInput = accountInput.extend({
 
 export const adjustBalanceInput = z.object({
   accountId: id,
-  /** set: la cuenta pasa a tener este saldo; delta: se suma (o resta) esta cantidad. */
+  /** set: the account ends with this balance; delta: this amount is added (or subtracted). */
   mode: z.enum(['set', 'delta']),
   amountCents: cents,
   reason: z.enum(ADJUSTMENT_REASONS),

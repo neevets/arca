@@ -133,7 +133,7 @@
   }
 }
 
-/* Las sugerencias de descripción se muestran al escribir; sin la flecha de Chromium. */
+/* Description suggestions show while typing; without the browser's arrow. */
 input[list]::-webkit-calendar-picker-indicator {
   display: none !important;
 }

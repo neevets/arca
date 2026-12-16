@@ -97,3 +97,21 @@ pub fn print_to_pdf(
         webview.PrintToPdf(&HSTRING::from(path.as_os_str()), &settings, &handler)
     }
 }
+
+#[cfg(test)]
+mod tests {
+    use super::*;
+
+    #[test]
+    fn dpapi_round_trip() {
+        let key = [7u8; 32];
+        let wrapped = Dpapi.encrypt(&key).unwrap();
+        assert_ne!(&wrapped[..], &key[..]);
+        assert_eq!(&Dpapi.decrypt(&wrapped).unwrap()[..], &key[..]);
+        // Tampered data is rejected by the OS.
+        let mut tampered = wrapped.clone();
+        let last = tampered.len() - 1;
+        tampered[last] ^= 1;
+        assert!(Dpapi.decrypt(&tampered).is_err());
+    }
+}

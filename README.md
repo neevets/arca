@@ -1,89 +1,89 @@
 # Arca
 
-Aplicación de escritorio para Windows para llevar las finanzas personales: cuentas,
-movimientos, presupuestos, fondo de emergencia, objetivos de ahorro, deudas, facturas e
-informes. Todo funciona sin conexión y los datos se guardan cifrados en el propio equipo.
+A Windows desktop app for personal finance: accounts, movements, budgets, emergency fund,
+savings goals, debts, bills and reports. It works fully offline and keeps the data
+encrypted on the computer itself.
 
-- Sin cuentas en la nube, sin telemetría y sin servicios externos: no sale ningún dato del
-  ordenador.
-- No guarda credenciales bancarias. Los movimientos se apuntan a mano o se importan desde
-  un CSV.
-- En español, con euros y formato es-ES (`1.234,56 €`).
+- No cloud accounts, no telemetry and no external services: no data leaves the computer.
+- It never stores bank credentials. Movements are entered by hand or imported from CSV.
+- The interface is in Spanish, with euros and es-ES formatting (`1.234,56 €`).
 
-## Instalación (usuarias)
+Built with [Tauri 2](https://tauri.app): a Rust engine (`crates/core`), a thin desktop
+shell (`src-tauri`) and a React frontend (`src`).
 
-1. Descarga `Arca-Setup-<versión>.exe`. Se genera en GitHub Actions: abre la pestaña
-   **Actions**, entra en la última ejecución de **CI** y descarga el artefacto
-   **Arca-Setup-windows**.
-2. Ejecuta el instalador. No necesita permisos de administrador: se instala solo para el
-   usuario actual y permite elegir la carpeta.
-3. El instalador no está firmado digitalmente, así que Windows SmartScreen puede mostrar
-   «Windows protegió su PC». Pulsa **Más información** y después **Ejecutar de todas
-   formas**.
+## Installing (end users)
 
-Al abrir Arca por primera vez, un asistente de 8 pasos ayuda a configurarla: bienvenida,
-moneda, cuentas y saldos, ingresos habituales, gastos esenciales, un objetivo de ahorro,
-fondo de emergencia y copias de seguridad. Todos los pasos se pueden saltar y cambiar después en **Ajustes**.
+1. Download `Arca_<version>_x64-setup.exe`: open the **Actions** tab, pick the latest **CI**
+   run and download the **Arca-Setup-windows** artifact.
+2. Run the installer. It needs no administrator rights: it installs for the current user.
+3. The installer is not code-signed yet, so Windows SmartScreen may show "Windows protected
+   your PC". Click **More info**, then **Run anyway**.
 
-Atajos de teclado: **N** apunta un gasto, **I** un ingreso y **T** una transferencia;
-**Intro** guarda.
+The first launch opens an 8-step onboarding (name, currency, accounts and balances, usual
+income, essential expenses, a savings goal, emergency fund and backups). Every step can be
+skipped and changed later in **Ajustes**.
 
-### Dónde están los datos
+Keyboard shortcuts: **N** records an expense, **I** an income, **T** a transfer; **Enter**
+saves.
 
-`%APPDATA%\Arca\data\`:
+### Where the data lives
 
-| Fichero o carpeta     | Contenido                                                     |
-| --------------------- | ------------------------------------------------------------- |
-| `arca.db`             | Base de datos SQLite cifrada (movimientos, adjuntos, ajustes) |
-| `keystore.json`       | Clave de la base de datos, protegida por Windows o contraseña |
-| `antes-de-restaurar\` | Copia automática del estado anterior a cada restauración      |
+`%APPDATA%\es.arca.finanzas\`:
 
-Al desinstalar no se borran los datos. Para eliminarlos, borra esa carpeta a mano.
+| File or folder        | Contents                                                       |
+| --------------------- | -------------------------------------------------------------- |
+| `arca.db`             | Encrypted SQLite database (movements, attachments, settings)   |
+| `keystore.json`       | The database key, protected by Windows or by a master password |
+| `antes-de-restaurar\` | Automatic copy of the previous state before each restore       |
 
-### Actualizar a una versión nueva
+Uninstalling keeps the data. To remove it, delete that folder by hand.
 
-No hay actualizaciones automáticas, porque requieren conectarse a un servidor externo.
-Para actualizar, instala el nuevo `Arca-Setup-<versión>.exe` encima del anterior; los
-datos se conservan. Antes, conviene hacer una copia de seguridad desde **Ajustes → Copias
-de seguridad**.
+### Updating
 
-## Seguridad y privacidad
+There are no automatic updates: they would have to contact an update server, which the
+"no external services" rule excludes. To update, install the new setup over the old one;
+the data is kept. Making a backup first from **Ajustes → Copias de
+seguridad** is recommended.
 
-Arca distingue dos protecciones que a menudo se confunden:
+## Security and privacy
 
-|                               | Cifrado de los datos                                   | Bloqueo de pantalla con PIN                |
-| ----------------------------- | ------------------------------------------------------ | ------------------------------------------ |
-| Qué protege                   | El fichero `arca.db` y las copias de seguridad         | Lo que se ve en pantalla                   |
-| Cómo                          | SQLite3MultipleCiphers con clave aleatoria de 256 bits | Oculta la interfaz hasta introducir el PIN |
-| Si alguien copia el fichero   | No puede leerlo                                        | No protege nada                            |
-| Si alguien usa el PC con Arca | Los datos ya están descifrados en memoria              | Tiene que conocer el PIN                   |
+Arca keeps two protections apart that are easy to confuse:
 
-La clave de la base de datos se puede proteger de dos formas (en **Ajustes → Seguridad**):
+|                               | Data encryption                         | PIN screen lock                   |
+| ----------------------------- | --------------------------------------- | --------------------------------- |
+| Protects                      | `arca.db` and the backup files          | What is on the screen             |
+| How                           | SQLCipher with a random 256-bit key     | Hides the interface until the PIN |
+| Someone copies the file       | Cannot read it                          | Offers no protection              |
+| Someone uses the PC with Arca | The data is already decrypted in memory | Needs to know the PIN             |
 
-- **Protegida por Windows** (recomendada): Windows guarda la clave ligada a tu usuario
-  (DPAPI vía `safeStorage` de Electron). Arca se abre sin pedir nada, pero otro usuario
-  del PC o alguien que se lleve el fichero no puede abrirla.
-- **Contraseña maestra**: la clave se cifra con AES-256-GCM a partir de tu contraseña
-  (scrypt). Hay que escribirla cada vez que se abre Arca. **Si se olvida, los datos no se
-  pueden recuperar**, salvo con una copia de seguridad y su contraseña.
+The database key can be protected in two ways (**Ajustes → Seguridad**):
 
-Si Windows no puede proteger la clave, Arca la guarda junto a la base de datos (que sigue
-cifrada) y muestra un aviso en **Ajustes → Seguridad** recomendando una contraseña
-maestra.
+- **Protected by Windows** (default): DPAPI ties the key to the Windows user. Arca opens
+  without asking anything, but another user of the PC, or someone who takes the file away,
+  cannot open it.
+- **Master password**: the key is wrapped with AES-256-GCM using a key derived from the
+  password with scrypt. It is asked every time Arca opens. **If it is forgotten the data
+  cannot be recovered**, except from a backup and its password.
 
-Las **copias de seguridad** (`.arcabackup`) se cifran con su propia contraseña (scrypt +
-AES-256-GCM). Se pueden hacer a mano o automáticamente en una carpeta elegida, por ejemplo
-una unidad USB. Al restaurar se comprueba la contraseña y el formato antes de tocar nada,
-y el estado anterior se guarda en `antes-de-restaurar\`.
+If the operating system offers no protection, the key is stored next to the (still
+encrypted) database and **Ajustes → Seguridad** recommends a master password.
 
-Toda la criptografía usa `node:crypto` y SQLite3MultipleCiphers; no hay algoritmos
-propios. Los detalles del endurecimiento de Electron (sandbox, aislamiento de contexto,
-CSP, validación de IPC) están en [docs/ARCHITECTURE.md](docs/ARCHITECTURE.md#4-seguridad).
+**Backups** (`.arcabackup`) are encrypted with their own password (scrypt + AES-256-GCM).
+They can be made by hand or automatically into a chosen folder, such as a USB drive.
+Restoring checks the password and the format before touching anything, and saves the
+previous state in `antes-de-restaurar\`.
 
-## Desarrollo
+All cryptography comes from established libraries (SQLCipher, RustCrypto's `aes-gcm` and
+`scrypt`, Windows DPAPI); nothing is hand-rolled. The desktop hardening (CSP, a single IPC
+command, capabilities, navigation lock, input validation) is described in
+[docs/ARCHITECTURE.md](docs/ARCHITECTURE.md#4-security).
 
-Requisitos: Node.js 22 o superior y pnpm 10 (`corepack enable` lo activa con la versión
-fijada en `package.json`).
+## Development
+
+Requirements: Rust (stable), Node.js 22+ and pnpm 10 (`corepack enable` picks the version
+pinned in `package.json`). On Windows, the WebView2 runtime (preinstalled on Windows 10/11)
+and the MSVC build tools; on Linux, the
+[Tauri prerequisites](https://tauri.app/start/prerequisites/) (WebKitGTK).
 
 ```bash
 pnpm install
@@ -93,54 +93,46 @@ pnpm install
 pnpm dev
 ```
 
-`pnpm dev` abre Arca con recarga en caliente. Los datos de desarrollo se guardan en la
-carpeta de datos de usuario habitual de Electron. Para usar otra carpeta, define
-`ARCA_USER_DATA_DIR`:
+`pnpm dev` opens Arca with hot reload of the frontend. Development data goes to the usual
+app data folder.
+
+| Command          | What it does                                                          |
+| ---------------- | --------------------------------------------------------------------- |
+| `pnpm dev`       | Runs the desktop app in development mode                              |
+| `pnpm build`     | Builds the Windows installer (NSIS) into `target/release/bundle/nsis` |
+| `pnpm build:web` | Builds only the frontend into `dist/`                                 |
+| `pnpm lint`      | ESLint, no warnings allowed                                           |
+| `pnpm format`    | Prettier (`pnpm format:check` only checks)                            |
+| `pnpm typecheck` | Strict TypeScript                                                     |
+| `pnpm test`      | Frontend unit tests (Vitest)                                          |
+| `pnpm test:rust` | Engine and shell tests (`cargo test --workspace`)                     |
+| `pnpm test:e2e`  | Builds the frontend and the E2E bridge, then runs Playwright          |
+
+### Layout
+
+```
+crates/core/       the engine (pure Rust, no GUI): storage, crypto, finance rules, IPC dispatcher
+  migrations/      SQL migrations, applied in order (PRAGMA user_version)
+  src/modules/     one module per feature: accounts, transactions, budgets, pots, debts…
+  tests/           integration tests that drive the real dispatcher
+src-tauri/         the desktop shell: window, `rpc` command, DPAPI, dialogs, PDF printing
+src/               the React frontend (features/<module>, components, lib)
+  shared/          money in cents, dates, typed IPC contracts
+tests/
+  unit/            Vitest for the frontend helpers
+  e2e/             Playwright: full user flows against the real engine
+docs/ARCHITECTURE.md
+```
+
+The financial logic lives in the engine, never in React components. Amounts are always
+integer cents, and every operation that touches several rows runs in one SQLite
+transaction.
+
+## Tests
 
 ```bash
-ARCA_USER_DATA_DIR=./.datos-dev pnpm dev
+pnpm test:rust
 ```
-
-| Comando            | Qué hace                                                       |
-| ------------------ | -------------------------------------------------------------- |
-| `pnpm dev`         | Arranca la app en modo desarrollo                              |
-| `pnpm build`       | Compila main, preload y renderer en `out/`                     |
-| `pnpm lint`        | ESLint sin avisos permitidos                                   |
-| `pnpm format`      | Formatea con Prettier (`pnpm format:check` solo comprueba)     |
-| `pnpm typecheck`   | TypeScript estricto para main/preload y para el renderer       |
-| `pnpm test`        | Pruebas unitarias y de integración (Vitest)                    |
-| `pnpm test:e2e`    | Compila y ejecuta las pruebas E2E sobre Electron (Playwright)  |
-| `pnpm dist:win`    | Genera el instalador de Windows en `dist/`                     |
-| `pnpm dist:dir`    | Genera la app empaquetada sin instalador (para inspeccionarla) |
-| `pnpm db:generate` | Genera una migración SQL a partir del esquema Drizzle          |
-
-### Estructura
-
-```
-src/
-  shared/     dinero en céntimos, fechas, contratos IPC (Zod), errores
-  main/       proceso principal: seguridad, sesión cifrada, módulos financieros, IPC
-  preload/    puente mínimo: una función por canal permitido
-  renderer/   interfaz React (features/<módulo>, components/ui, lib)
-tests/
-  unit/       Vitest: dominio, servicios, cifrado, copias, CSV, IPC
-  e2e/        Playwright: flujos completos sobre la app compilada
-docs/
-  ARCHITECTURE.md
-```
-
-La lógica financiera vive en el proceso principal (`src/main/modules/*/domain.ts` y
-`service.ts`), nunca en componentes de React. Los importes se manejan siempre como
-céntimos enteros y las operaciones que tocan varias filas van en una transacción SQLite.
-
-### Migraciones
-
-Las migraciones son ficheros SQL en `src/main/core/db/migrations/` y se aplican al abrir la
-base de datos, en orden y dentro de una transacción. `PRAGMA user_version` guarda la
-última aplicada. Para cambiar el esquema: edita `src/main/core/db/schema.ts`, ejecuta
-`pnpm db:generate` y revisa el SQL generado.
-
-## Pruebas
 
 ```bash
 pnpm test
@@ -150,50 +142,35 @@ pnpm test
 pnpm test:e2e
 ```
 
-- **Vitest** cubre las reglas financieras (presupuestos heredados, reparto de pagos de
-  deudas, fondo de emergencia sin doble cómputo, recurrencias a fin de mes), los servicios
-  contra una base de datos SQLite real, el keystore, el formato de copias, el CSV y la
-  validación de IPC.
-- **Playwright** arranca la app compilada en una carpeta de datos temporal y recorre:
-  el asistente inicial; apuntar, buscar, editar y borrar movimientos; transferencias que
-  no cuentan como ingreso ni gasto; ajustes de saldo; alertas de presupuesto; fondo de
-  emergencia y objetivos; facturas; pagos de deudas; importación y exportación CSV;
-  adjuntos; informes en CSV y PDF; contraseña maestra y PIN; copia de seguridad y
-  restauración; y todas las páginas en modo claro y oscuro sin errores de consola.
+- **Rust** (`crates/core`): the finance rules (inherited budgets, debt payment split,
+  emergency fund without double counting, month-end recurrences), every IPC channel
+  end to end through the dispatcher with scripted native dialogs, the keystore modes,
+  the backup format and restore, CSV import/export and validation of malformed input.
+  On Windows it also checks the DPAPI round trip.
+- **Playwright** drives the real UI against the real engine: onboarding; recording,
+  searching, editing and deleting movements; transfers that are neither income nor
+  expense; balance adjustments; budget alerts; emergency fund and goals; bills; debt
+  payments; CSV import and export; attachments; reports to CSV and PDF; master password
+  and PIN; backup and restore; and every page in light and dark mode with no console
+  errors.
 
-En Linux sin pantalla, las pruebas E2E necesitan un servidor X virtual:
+By default the E2E suite runs in Chromium through `arca-e2e-bridge`, a test-only binary
+that serves `dist/` and answers IPC with the real engine. On Windows CI it also runs
+against the real desktop build (`ARCA_E2E_APP=target\debug\arca.exe`, built with the
+test-only `e2e` feature) through WebView2's DevTools protocol, which covers the shell's
+CSP, capability, IPC and real PDF printing.
 
-```bash
-xvfb-run -a pnpm test:e2e
-```
+## Distribution
 
-Si se ejecutan como root (por ejemplo, en un contenedor), las pruebas añaden
-`ARCA_E2E_NO_SANDBOX=1`, porque Chromium no admite el sandbox como root. La app solo
-respeta esa variable sin empaquetar; el instalador siempre activa el sandbox.
+The installer is built by Tauri's bundler (NSIS, per-user, Spanish), configured in
+`src-tauri/tauri.conf.json`.
 
-## Distribución
+- **GitHub Actions**: every push runs the `CI` workflow. The Linux job runs lint, format,
+  types, clippy, all unit and integration tests and the E2E suite. The Windows job runs the
+  Rust tests (including DPAPI), the E2E suite against the real desktop app, builds the
+  installer and uploads it as the **Arca-Setup-windows** artifact.
+- **On a Windows PC**: `pnpm install`, then `pnpm build`.
 
-El instalador se genera con electron-builder (NSIS, x64), configurado en
-`electron-builder.yml`.
-
-- **En GitHub Actions**: cada push ejecuta el workflow `CI`. El job de Ubuntu pasa lint,
-  formato, tipos, pruebas unitarias, build y E2E. Después, el job de Windows vuelve a pasar
-  las pruebas unitarias (así valida el módulo nativo de SQLite cifrado en Windows), genera
-  el instalador y lo publica como artefacto **Arca-Setup-windows**.
-- **En un PC con Windows**:
-
-  ```bash
-  pnpm install
-  ```
-
-  ```bash
-  pnpm dist:win
-  ```
-
-  El resultado queda en `dist\Arca-Setup-<versión>.exe`.
-
-Generarlo desde Linux o macOS requiere Wine; es más fiable usar Windows o el job de CI.
-
-Para publicar una versión nueva, sube `version` en `package.json` y descarga el artefacto
-del CI. Para que SmartScreen no muestre el aviso, el instalador tiene que firmarse con un
-certificado de firma de código (configurable en `electron-builder.yml`, sección `win`).
+To publish a new version, bump `version` in `package.json`, `Cargo.toml` and
+`src-tauri/tauri.conf.json`. To avoid the SmartScreen warning the installer must be signed
+with a code-signing certificate (`bundle.windows` in `tauri.conf.json`).

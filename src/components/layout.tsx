@@ -57,7 +57,7 @@ export function Panel({
   )
 }
 
-/** Estado vacío que explica qué hacer a continuación. */
+/** Empty state that explains what to do next. */
 export function EmptyState({
   icon: Icon,
   title,
@@ -99,7 +99,7 @@ export function ErrorNote({ message }: { message: string }) {
   )
 }
 
-/** Dato con etiqueta: base de las cifras resumen. */
+/** Labelled figure: the base of the summary numbers. */
 export function Stat({
   label,
   value,
@@ -161,7 +161,7 @@ export function MonthPicker({
   )
 }
 
-/** Lista de barras horizontales (una sola serie): reparto por categoría. */
+/** List of horizontal bars (a single series): split by category. */
 export function CategoryBars({
   items,
   total,

@@ -22,7 +22,7 @@ export interface CategoryOption {
   depth: 0 | 1
 }
 
-/** Categorías activas de un tipo, ordenadas con sus subcategorías debajo. */
+/** Active categories of one kind, sorted with their subcategories below. */
 export function categoryOptions(
   all: CategoryDTO[] | undefined,
   kind: CategoryKind,
@@ -38,7 +38,7 @@ export function categoryOptions(
   ])
 }
 
-/** true si el tema efectivo es oscuro. */
+/** true when the effective theme is dark. */
 export function useIsDark(): boolean {
   const theme = useUi((s) => s.theme)
   const [systemDark, setSystemDark] = useState(

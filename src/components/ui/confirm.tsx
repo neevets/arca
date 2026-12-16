@@ -18,7 +18,7 @@ const useConfirmStore = create<{
   set: (request) => set({ request }),
 }))
 
-/** Pide confirmación antes de una acción. Devuelve true si la usuaria acepta. */
+/** Asks for confirmation before an action. Returns true if the user accepts. */
 export function confirm(opts: {
   title: string
   message: string

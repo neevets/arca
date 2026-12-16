@@ -20,7 +20,7 @@ export interface TransactionDTO {
   accountId: number
   accountName: string
   kind: TransactionKind
-  /** Con signo desde el punto de vista de la cuenta. */
+  /** Signed from the account's point of view. */
   amountCents: number
   date: string
   categoryId: number | null
@@ -41,7 +41,7 @@ export const transactionFilters = z.object({
   from: isoDate.optional(),
   to: isoDate.optional(),
   accountId: id.optional(),
-  /** Incluye las subcategorías. */
+  /** Includes subcategories. */
   categoryId: id.optional(),
   kinds: z.array(z.enum(TRANSACTION_KINDS)).max(5).optional(),
   minCents: nonNegativeCents.optional(),
@@ -85,7 +85,7 @@ export const transferInput = z
 
 export interface CreateMovementResult {
   transaction: TransactionDTO
-  /** Presupuestos que esta operación ha llevado al 80 % o por encima del 100 %. */
+  /** Budgets this operation took to 80 % or above 100 %. */
   budgetAlerts: { categoryName: string; percent: number; exceeded: boolean }[]
 }
 

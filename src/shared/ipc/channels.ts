@@ -1,4 +1,4 @@
-/** Canales IPC permitidos. El preload solo expone estos; el tipo se comprueba contra el contrato. */
+/** Channels the engine answers (crates/core/src/rpc.rs must list the same ones, which a Rust test checks). The type is checked against the contract. */
 export const CHANNELS = [
   'app.info',
   'session.status',

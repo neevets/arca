@@ -130,7 +130,7 @@ export function RowMenu({
   )
 }
 
-/** Selector segmentado accesible (grupo de radios). */
+/** Accessible segmented control (a radio group). */
 export function Segmented<T extends string>({
   value,
   onChange,

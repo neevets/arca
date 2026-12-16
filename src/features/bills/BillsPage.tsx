@@ -219,7 +219,7 @@ function Calendar({ month, entries }: { month: string; entries: CalendarEntry[] 
           )
         })}
       </div>
-      {/* Lista equivalente: siempre disponible para lectores de pantalla y ventanas estrechas. */}
+      {/* Equivalent list: always available for screen readers and narrow windows. */}
       <ul className="divide-y md:sr-only">
         {entries.map((e, k) => {
           const s = statusInfo(e)

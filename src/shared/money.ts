@@ -1,12 +1,12 @@
 /**
- * Cantidades monetarias en céntimos enteros. Nunca se usa coma flotante para
- * almacenar ni operar importes; solo para mostrarlos con Intl.
+ * Money amounts are integer cents. Floating point is never used to store or
+ * operate on amounts; only to display them with Intl.
  */
 
 export const DEFAULT_CURRENCY = 'EUR'
 export const LOCALE = 'es-ES'
 
-export const MAX_ABS_CENTS = 999_999_999_999 // ~10.000 millones: muy por debajo de Number.MAX_SAFE_INTEGER
+export const MAX_ABS_CENTS = 999_999_999_999 // ~10 billion euros: far below Number.MAX_SAFE_INTEGER
 
 export function isCents(value: unknown): value is number {
   return (
@@ -15,9 +15,9 @@ export function isCents(value: unknown): value is number {
 }
 
 /**
- * Convierte el texto que escribe la usuaria en céntimos.
+ * Converts the text the user types into cents.
  * Acepta "12", "12,5", "12,50", "1.234,56", "1234.56", "-3,20", "12 €".
- * Devuelve null si el texto no es una cantidad válida o tiene más de 2 decimales.
+ * Returns null when the text is not a valid amount or has more than 2 decimals.
  */
 export function parseMoney(input: string): number | null {
   let text = input.trim().replace(/\s|€|eur/gi, '')
@@ -51,7 +51,7 @@ export function parseMoney(input: string): number | null {
     integerPart = text.slice(0, lastComma)
     decimalPart = text.slice(lastComma + 1)
   } else if (lastDot >= 0) {
-    // En es-ES "1.234" son mil doscientos treinta y cuatro; "12.5" se interpreta como decimal.
+    // In es-ES "1.234" is one thousand two hundred thirty-four; "12.5" is read as a decimal.
     if (/^\d{1,3}(\.\d{3})+$/.test(text)) {
       integerPart = text.split('.').join('')
     } else {
@@ -87,7 +87,7 @@ function formatter(currency: string, signDisplay: 'auto' | 'exceptZero'): Intl.N
       currency,
       minimumFractionDigits: 2,
       maximumFractionDigits: 2,
-      // es-ES no agrupa los números de 4 cifras ("1234 €"); en importes es más legible "1.234 €".
+      // es-ES does not group 4-digit numbers ("1234 €"); for amounts "1.234 €" reads better.
       useGrouping: 'always',
       signDisplay,
     })
@@ -96,7 +96,7 @@ function formatter(currency: string, signDisplay: 'auto' | 'exceptZero'): Intl.N
   return f
 }
 
-/** "1.234,56 €". El paso a número decimal es solo para mostrar. */
+/** "1.234,56 €". Converting to a decimal number is for display only. */
 export function formatMoney(
   cents: number,
   currency: string = DEFAULT_CURRENCY,
@@ -105,7 +105,7 @@ export function formatMoney(
   return formatter(currency, options.signed ? 'exceptZero' : 'auto').format(cents / 100)
 }
 
-/** Valor para rellenar un campo de edición: 123456 → "1234,56". */
+/** Value to fill an edit field: 123456 → "1234,56". */
 export function centsToInput(cents: number): string {
   const sign = cents < 0 ? '-' : ''
   const abs = Math.abs(cents)
@@ -114,13 +114,13 @@ export function centsToInput(cents: number): string {
   return `${sign}${euros},${rest.toString().padStart(2, '0')}`
 }
 
-/** Porcentaje entero (0-100+) redondeado, seguro ante divisiones por cero. */
+/** Rounded integer percentage (0-100+), safe against division by zero. */
 export function percentOf(part: number, total: number): number {
   if (total <= 0) return 0
   return Math.round((part * 100) / total)
 }
 
-/** Ratio en [0, ∞) con 4 decimales de precisión, para tasas como la de ahorro. */
+/** Ratio in [0, ∞) with 4 decimals of precision, for rates such as the savings rate. */
 export function ratio(part: number, total: number): number {
   if (total === 0) return 0
   return Math.round((part / total) * 10_000) / 10_000

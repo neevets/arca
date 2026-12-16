@@ -9,8 +9,8 @@ export interface QueryState<T> {
 }
 
 /**
- * Carga datos del proceso principal y los recarga cuando cambia `key` o cuando
- * cualquier mutación invalida la caché (revision).
+ * Loads data from the engine and reloads it when `key` changes or when
+ * any mutation invalidates the cache (revision).
  */
 export function useQuery<T>(key: string, fetcher: () => Promise<T>): QueryState<T> {
   const revision = useUi((s) => s.revision)
@@ -49,13 +49,13 @@ export function useQuery<T>(key: string, fetcher: () => Promise<T>): QueryState<
     }
   }, [requestKey])
 
-  // Mientras se recarga se mantienen los datos anteriores para que la pantalla no parpadee.
+  // While reloading, the previous data is kept so the screen does not flicker.
   return { data: state.data, error: state.error, loading: state.key !== requestKey }
 }
 
 /**
- * Ejecuta una operación que modifica datos: invalida la caché al terminar y muestra
- * el error en un aviso si falla. Devuelve undefined si hubo error.
+ * Runs an operation that changes data: invalidates the cache when done and shows
+ * the error in a toast if it fails. Returns undefined on error.
  */
 export function useMutation() {
   const invalidate = useUi((s) => s.invalidate)
@@ -80,7 +80,7 @@ export function useMutation() {
     [invalidate, toast],
   )
 
-  /** Como run, pero indica si la operación terminó bien (útil para canales sin resultado). */
+  /** Like run, but tells whether the operation succeeded (for channels without a result). */
   const attempt = useCallback(
     async (op: () => Promise<unknown>, successMessage?: string): Promise<boolean> => {
       let ok = false

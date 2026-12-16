@@ -26,7 +26,7 @@ export function App() {
       const s = await call('session.status')
       if (s.state === 'ready') {
         setCurrency((await call('settings.get')).currency)
-        // Con PIN activado, la app arranca con la pantalla bloqueada.
+        // With a PIN set, the app starts with the screen locked.
         if (firstReady.current && s.pinEnabled) setLocked(true)
         firstReady.current = false
       }
@@ -37,7 +37,7 @@ export function App() {
   }, [setCurrency, setLocked])
 
   useEffect(() => {
-    // Carga inicial asíncrona: el estado se actualiza cuando responde el proceso principal.
+    // Asynchronous initial load: the state updates when the engine answers.
     // eslint-disable-next-line react-hooks/set-state-in-effect
     void refresh()
   }, [refresh])

@@ -17,7 +17,7 @@ import { useIsDark } from '@/lib/data'
 import { useMoney } from '@/lib/format'
 import { useUi } from '@/lib/store'
 
-/** Paleta validada (CVD y contraste) para claro y oscuro. */
+/** Palette validated (CVD and contrast) for light and dark. */
 export function useChartColors() {
   const dark = useIsDark()
   return dark
@@ -81,7 +81,7 @@ const axisProps = (color: string) => ({
   axisLine: false,
 })
 
-/** Evolución del patrimonio: una sola serie, sin leyenda. */
+/** Net worth over time: a single series, no legend. */
 export function NetWorthChart({
   data: raw,
   height = 240,
@@ -90,10 +90,10 @@ export function NetWorthChart({
   height?: number
 }) {
   const c = useChartColors()
-  // Se omiten los meses anteriores a tener datos para no dibujar una subida desde cero.
+  // Months before there was any data are left out so no rise from zero is drawn.
   const first = raw.findIndex((d) => d.netWorthCents !== 0)
   const data = first <= 0 ? raw : raw.slice(first)
-  // Con un solo mes no hay línea que trazar: se marca el punto.
+  // With a single month there is no line to draw: the point is marked.
   const single = data.length === 1
   const money = useMoney()
   const compact = useCompactMoney()
@@ -134,7 +134,7 @@ export function NetWorthChart({
   )
 }
 
-/** Ingresos frente a gastos por mes: dos series, leyenda y tooltip. */
+/** Income versus expenses by month: two series, legend and tooltip. */
 export function FlowsChart({
   data,
   height = 240,

@@ -2,9 +2,7 @@ import { readFileSync } from 'node:fs'
 import { join } from 'node:path'
 import { eur, expect, launch, nav, test } from './fixtures'
 
-test('el asistente inicial configura cuentas, presupuesto, objetivo y fondo', async ({
-  ctx: { win },
-}) => {
+test('onboarding sets up accounts, budget, goal and emergency fund', async ({ ctx: { win } }) => {
   const next = () => win.getByRole('button', { name: /^(Continuar|Empezar a usar Arca)$/ }).click()
   await win.getByLabel('¿Cómo te llamas?').fill('Carmen')
   await next()
@@ -22,7 +20,7 @@ test('el asistente inicial configura cuentas, presupuesto, objetivo y fondo', as
   await next()
   await win.getByLabel('¿Cuánto tienes ya apartado?').fill('800')
   await next()
-  // Validación: la contraseña de las copias es obligatoria si se activan.
+  // Validation: the backup password is required when backups are enabled.
   await next()
   await expect(win.getByText('Debe tener al menos 8 caracteres.')).toBeVisible()
   await win.getByLabel('Contraseña de las copias', { exact: true }).fill('frase segura larga')
@@ -44,7 +42,7 @@ test('el asistente inicial configura cuentas, presupuesto, objetivo y fondo', as
   await expect(win.getByText('Nómina', { exact: true })).toBeVisible()
 })
 
-test('se pueden omitir todos los pasos y la base de datos queda cifrada', async ({
+test('every step can be skipped and the database is encrypted', async ({
   ctx: { win, close },
   dataDir,
 }) => {
@@ -52,11 +50,11 @@ test('se pueden omitir todos los pasos y la base de datos queda cifrada', async 
   await expect(win.getByText('Anota tu primer movimiento')).toBeVisible()
   await close()
 
-  // El archivo no es un SQLite legible: está cifrado.
+  // The file is not readable SQLite: it is encrypted.
   const header = readFileSync(join(dataDir, 'arca.db')).subarray(0, 16).toString('latin1')
   expect(header).not.toContain('SQLite format 3')
 
-  // Al volver a abrir no se repite el asistente.
+  // Reopening does not show the onboarding again.
   const again = await launch(dataDir)
   await expect(again.win.getByText('Disponible para gastar')).toBeVisible()
   await again.close()

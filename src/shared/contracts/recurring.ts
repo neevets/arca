@@ -83,7 +83,7 @@ export interface ForecastDTO {
   paidExpenseCents: number
   pendingExpenseCents: number
   entries: CalendarEntry[]
-  /** Gasto medio mensual de todas las facturas activas. */
+  /** Average monthly cost of all active bills. */
   monthlyBillsCents: number
 }
 
@@ -93,7 +93,7 @@ export const recurringContract = {
   'recurring.update': channel<RecurringDTO>()(z.object({ id, data: recurringInput })),
   'recurring.delete': channel<void>()(z.object({ id })),
   'recurring.setActive': channel<void>()(z.object({ id, active: z.boolean() })),
-  /** Registra el próximo vencimiento como pagado/cobrado (con importe real si difiere). */
+  /** Records the next due date as paid/received (with the actual amount if it differs). */
   'recurring.registerNext': channel<void>()(
     z.object({
       id,

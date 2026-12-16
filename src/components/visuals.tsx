@@ -69,7 +69,7 @@ export const ICON_COMPONENTS: Record<IconName, LucideIcon> = {
   sparkles: Sparkles,
 }
 
-/** Colores de identidad (categorías y cuentas): siempre acompañados del nombre. */
+/** Identity colors (categories and accounts): always shown with the name. */
 export const COLOR_HEX: Record<ColorName, { light: string; dark: string }> = {
   slate: { light: '#64748b', dark: '#94a3b8' },
   red: { light: '#dc4b47', dark: '#f07b77' },

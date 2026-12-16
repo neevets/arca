@@ -10,7 +10,7 @@ export interface BudgetItemDTO {
   icon: IconName
   isEssential: boolean
   budgetCents: number | null
-  /** true si el presupuesto viene de un mes anterior (se repite hasta que se cambie). */
+  /** true when the budget comes from an earlier month (it repeats until changed). */
   inherited: boolean
   spentCents: number
   remainingCents: number
@@ -27,13 +27,13 @@ export interface BudgetOverviewDTO {
   essentialSpentCents: number
   nonEssentialBudgetCents: number
   nonEssentialSpentCents: number
-  /** Gasto en categorías sin presupuesto. */
+  /** Spending in categories without a budget. */
   unbudgetedSpentCents: number
 }
 
 export const budgetsContract = {
   'budgets.overview': channel<BudgetOverviewDTO>()(z.object({ month: isoMonth })),
-  /** amountCents null elimina el presupuesto desde ese mes en adelante. */
+  /** amountCents null removes the budget from that month on. */
   'budgets.set': channel<void>()(
     z.object({ categoryId: id, month: isoMonth, amountCents: nonNegativeCents.nullable() }),
   ),
