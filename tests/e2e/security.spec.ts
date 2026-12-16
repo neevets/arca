@@ -16,7 +16,7 @@ test('contraseña maestra: la app arranca bloqueada y la valida', async ({ ctx, 
   await dialog.getByLabel('Repite la nueva contraseña').fill('mi frase secreta')
   await dialog.getByRole('button', { name: 'Guardar contraseña' }).click()
   await expect(win.getByText('Contraseña maestra guardada')).toBeVisible()
-  await ctx.app.close()
+  await ctx.close()
 
   const again = await launch(dataDir)
   try {
@@ -28,7 +28,7 @@ test('contraseña maestra: la app arranca bloqueada y la valida', async ({ ctx, 
     await again.win.getByRole('button', { name: 'Abrir' }).click()
     await expect(again.win.getByText('Disponible para gastar')).toBeVisible()
   } finally {
-    await again.app.close()
+    await again.close()
   }
   expect(again.errors).toEqual([])
 })
@@ -55,10 +55,10 @@ test('PIN: bloquea la pantalla y solo se desbloquea con el PIN correcto', async 
   await expect(win.getByRole('heading', { name: 'Ajustes' })).toBeVisible()
 })
 
-test('copia de seguridad cifrada y restauración', async ({ ctx: { win, app }, dataDir }) => {
+test('copia de seguridad cifrada y restauración', async ({ ctx: { win }, dataDir }) => {
   await setup(win)
   const folder = mkdtempSync(join(tmpdir(), 'arca-copias-'))
-  await stubDialogs(app, { open: folder })
+  await stubDialogs(dataDir, { open: folder })
 
   await nav(win, 'Ajustes')
   await win.getByRole('button', { name: 'Cambiar carpeta' }).click()
@@ -82,7 +82,7 @@ test('copia de seguridad cifrada y restauración', async ({ ctx: { win, app }, d
   await expect(win.locator('li').getByText('Café', { exact: true })).toBeVisible()
 
   // …desaparece al restaurar.
-  await stubDialogs(app, { open: backup })
+  await stubDialogs(dataDir, { open: backup })
   await nav(win, 'Ajustes')
   await win.getByRole('button', { name: 'Restaurar una copia' }).click()
   const dialog = win.getByRole('dialog', { name: 'Restaurar una copia de seguridad' })
@@ -101,5 +101,5 @@ test('copia de seguridad cifrada y restauración', async ({ ctx: { win, app }, d
   await expect(win.locator('li').getByText('Saldo inicial').first()).toBeVisible()
   await expect(win.locator('li').getByText('Café', { exact: true })).toHaveCount(0)
   // Se guardó el estado anterior por seguridad.
-  expect(readdirSync(join(dataDir, 'data', 'antes-de-restaurar')).length).toBe(1)
+  expect(readdirSync(join(dataDir, 'antes-de-restaurar')).length).toBe(1)
 })

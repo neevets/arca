@@ -1,6 +1,9 @@
 import { defineConfig } from '@playwright/test'
 
-/** Pruebas de extremo a extremo sobre la app de Electron ya compilada (pnpm build). */
+/**
+ * End-to-end tests against the real engine: through the HTTP bridge by default, or the
+ * desktop build when ARCA_E2E_APP is set (see tests/e2e/fixtures.ts).
+ */
 export default defineConfig({
   testDir: './tests/e2e',
   timeout: 60_000,

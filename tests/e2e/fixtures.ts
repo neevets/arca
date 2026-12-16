@@ -1,60 +1,154 @@
-import {
-  _electron as electron,
-  expect,
-  test as base,
-  type ElectronApplication,
-  type Page,
-} from '@playwright/test'
-import { mkdtempSync, rmSync } from 'node:fs'
+import { chromium, expect, test as base, type Browser, type Page } from '@playwright/test'
+import { spawn, type ChildProcess } from 'node:child_process'
+import { mkdtempSync, rmSync, writeFileSync } from 'node:fs'
+import { createServer } from 'node:net'
 import { tmpdir } from 'node:os'
 import { join } from 'node:path'
+import { createInterface } from 'node:readline'
 import type { OnboardingInput } from '../../src/shared/contracts/system'
 
 export const ROOT = join(__dirname, '..', '..')
 
+/**
+ * Two ways to run the suite against the real Rust engine:
+ * - Default: the `arca-e2e-bridge` binary serves `dist/` and answers `POST /rpc`; Chromium
+ *   loads the page with a shim in place of Tauri's IPC. Runs on any OS.
+ * - `ARCA_E2E_APP=<path to arca.exe>` (Windows): the real desktop build (with the `e2e`
+ *   feature) driven through WebView2's DevTools protocol, with its CSP, capabilities and IPC.
+ */
+const DESKTOP_APP = process.env.ARCA_E2E_APP
+const BRIDGE = join(
+  ROOT,
+  'target',
+  'debug',
+  process.platform === 'win32' ? 'arca-e2e-bridge.exe' : 'arca-e2e-bridge',
+)
+
 export interface Launched {
-  app: ElectronApplication
   win: Page
   errors: string[]
+  /** Closes the app, like the user closing its window. */
+  close(): Promise<void>
 }
 
-/** Arranca la app compilada con una carpeta de datos aislada. */
-export async function launch(dataDir: string): Promise<Launched> {
-  const env = { ...process.env, ARCA_USER_DATA_DIR: dataDir, NODE_OPTIONS: '' } as Record<
-    string,
-    string
-  >
-  // En contenedores de CI que se ejecutan como root Chromium no admite su sandbox.
-  if (process.getuid?.() === 0 || process.env.ARCA_E2E_NO_SANDBOX === '1')
-    env.ARCA_E2E_NO_SANDBOX = '1'
-  const app = await electron.launch({ args: [ROOT], env })
-  const win = await app.firstWindow()
+/** Stands in for `window.__TAURI_INTERNALS__` when the page is served by the bridge. */
+function tauriShim() {
+  const internals = {
+    invoke: async (cmd: string, args: { channel: string; input: unknown }) => {
+      if (cmd !== 'rpc') throw new Error(`Unknown command: ${cmd}`)
+      const res = await fetch('/rpc', {
+        method: 'POST',
+        headers: { 'Content-Type': 'application/json' },
+        body: JSON.stringify({ channel: args.channel, input: args.input }),
+      })
+      return res.json()
+    },
+  }
+  Object.defineProperty(globalThis, '__TAURI_INTERNALS__', { value: internals })
+}
+
+function waitForExit(proc: ChildProcess): Promise<void> {
+  if (proc.exitCode !== null || proc.signalCode !== null) return Promise.resolve()
+  return new Promise((resolve) => proc.once('exit', () => resolve()))
+}
+
+async function freePort(): Promise<number> {
+  return new Promise((resolve, reject) => {
+    const server = createServer()
+    server.once('error', reject)
+    server.listen(0, '127.0.0.1', () => {
+      const address = server.address()
+      const port = typeof address === 'object' && address ? address.port : 0
+      server.close(() => resolve(port))
+    })
+  })
+}
+
+function watchErrors(win: Page): string[] {
   const errors: string[] = []
   win.on('pageerror', (e) => errors.push(e.message))
   win.on('console', (m) => {
     if (m.type() === 'error') errors.push(m.text())
   })
-  await win.setViewportSize({ width: 1280, height: 860 })
-  return { app, win, errors }
+  return errors
 }
 
-/** Sustituye los diálogos nativos de abrir/guardar por rutas fijas. */
-export async function stubDialogs(
-  app: ElectronApplication,
-  paths: { open?: string; save?: string },
-) {
-  await app.evaluate(({ dialog }, p) => {
-    if (p.open)
-      dialog.showOpenDialog = (async () => ({
-        canceled: false,
-        filePaths: [p.open!],
-      })) as typeof dialog.showOpenDialog
-    if (p.save)
-      dialog.showSaveDialog = (async () => ({
-        canceled: false,
-        filePath: p.save!,
-      })) as typeof dialog.showSaveDialog
-  }, paths)
+async function launchBridge(dataDir: string): Promise<Launched> {
+  const proc = spawn(BRIDGE, [join(ROOT, 'dist')], {
+    env: { ...process.env, ARCA_USER_DATA_DIR: dataDir },
+    stdio: ['ignore', 'pipe', 'inherit'],
+  })
+  const url = await new Promise<string>((resolve, reject) => {
+    proc.once('error', reject)
+    proc.once('exit', (code) => reject(new Error(`bridge exited with code ${code}`)))
+    createInterface({ input: proc.stdout! }).on('line', (line) => {
+      const match = /listening on (http\S+)/.exec(line)
+      if (match) resolve(match[1]!)
+    })
+  })
+  const browser = await chromium.launch()
+  const context = await browser.newContext({ viewport: { width: 1280, height: 860 } })
+  await context.addInitScript(tauriShim)
+  const win = await context.newPage()
+  const errors = watchErrors(win)
+  await win.goto(url)
+  return {
+    win,
+    errors,
+    close: async () => {
+      await browser.close()
+      proc.kill()
+      await waitForExit(proc)
+    },
+  }
+}
+
+async function launchDesktop(app: string, dataDir: string): Promise<Launched> {
+  const port = await freePort()
+  const proc = spawn(app, [], {
+    env: {
+      ...process.env,
+      ARCA_USER_DATA_DIR: dataDir,
+      WEBVIEW2_USER_DATA_FOLDER: join(dataDir, 'webview'),
+      WEBVIEW2_ADDITIONAL_BROWSER_ARGUMENTS: `--remote-debugging-port=${port}`,
+    },
+    stdio: 'ignore',
+  })
+  let browser: Browser | undefined
+  for (let attempt = 0; attempt < 60 && !browser; attempt++) {
+    try {
+      browser = await chromium.connectOverCDP(`http://127.0.0.1:${port}`)
+    } catch {
+      await new Promise((r) => setTimeout(r, 500))
+    }
+  }
+  if (!browser) throw new Error('The desktop app did not open its DevTools port')
+  const context = browser.contexts()[0]!
+  const win = context.pages()[0] ?? (await context.waitForEvent('page'))
+  const errors = watchErrors(win)
+  await win.waitForLoadState('domcontentloaded')
+  return {
+    win,
+    errors,
+    close: async () => {
+      await browser.close().catch(() => undefined)
+      proc.kill()
+      await waitForExit(proc)
+    },
+  }
+}
+
+/** Starts the app on an isolated data folder. */
+export function launch(dataDir: string): Promise<Launched> {
+  return DESKTOP_APP ? launchDesktop(DESKTOP_APP, dataDir) : launchBridge(dataDir)
+}
+
+/**
+ * Answers the next native open/save dialogs with fixed paths (read by the engine's `e2e`
+ * feature from the data folder). The folder picker uses `open` too.
+ */
+export async function stubDialogs(dataDir: string, paths: { open?: string; save?: string }) {
+  writeFileSync(join(dataDir, 'e2e-dialogs.json'), JSON.stringify(paths))
 }
 
 export const BASIC_SETUP: OnboardingInput = {
@@ -71,17 +165,22 @@ export const BASIC_SETUP: OnboardingInput = {
   backup: { enable: false, password: null },
 }
 
-/** Lo que el preload expone en la página (este fichero se compila sin tipos del DOM). */
-type PageGlobals = { arca: Record<string, (input: unknown) => Promise<{ ok: boolean }>> }
+type Internals = {
+  __TAURI_INTERNALS__: { invoke(cmd: string, args: unknown): Promise<{ ok: boolean }> }
+}
 
-/** Completa el asistente por IPC (sin pasar por la interfaz) y recarga. */
+/** Completes the onboarding through the engine (skipping the UI) and reloads. */
 export async function setup(win: Page, input: OnboardingInput = BASIC_SETUP) {
-  await win.waitForFunction(() => 'arca' in globalThis)
+  await win.waitForFunction(() => '__TAURI_INTERNALS__' in globalThis)
   const res = await win.evaluate(
-    (i) => (globalThis as unknown as PageGlobals).arca['onboarding.complete']?.(i),
+    (i) =>
+      (globalThis as unknown as Internals).__TAURI_INTERNALS__.invoke('rpc', {
+        channel: 'onboarding.complete',
+        input: i,
+      }),
     input,
   )
-  expect(res?.ok).toBe(true)
+  expect(res.ok).toBe(true)
   await win.reload()
   await expect(win.getByText('Disponible para gastar')).toBeVisible()
 }
@@ -95,20 +194,20 @@ export const test = base.extend<{ dataDir: string; ctx: Launched }>({
   dataDir: async ({}, use) => {
     const dir = mkdtempSync(join(tmpdir(), 'arca-e2e-'))
     await use(dir)
-    rmSync(dir, { recursive: true, force: true })
+    rmSync(dir, { recursive: true, force: true, maxRetries: 5 })
   },
   ctx: async ({ dataDir }, use) => {
     const launched = await launch(dataDir)
     await use(launched)
-    await launched.app.close().catch(() => undefined)
-    // Ningún error de JavaScript ni de consola durante la prueba.
+    await launched.close().catch(() => undefined)
+    // No JavaScript or console errors during the test.
     expect(launched.errors).toEqual([])
   },
 })
 
 export { expect }
 
-/** Texto de dinero tal como lo muestra la app (con espacio duro antes de €). */
+/** Money as the app shows it (with a non-breaking space before €). */
 export function eur(text: string): RegExp {
   return new RegExp(text.replace(/[.*+?^${}()|[\]\\]/g, '\\$&').replace(/ /g, '\\s'))
 }

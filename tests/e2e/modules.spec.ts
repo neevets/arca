@@ -90,7 +90,8 @@ test('deudas: registrar un pago reduce lo pendiente y anota el gasto', async ({ 
 })
 
 test('importar y exportar movimientos en CSV, y adjuntar un archivo', async ({
-  ctx: { win, app },
+  ctx: { win },
+  dataDir,
 }) => {
   await setup(win)
   const dir = tmp()
@@ -99,7 +100,7 @@ test('importar y exportar movimientos en CSV, y adjuntar un archivo', async ({
     csv,
     'Fecha;Concepto;Importe\n01/12/2026;Panadería;-3,50\n02/12/2026;Devolución tienda;20,00\n',
   )
-  await stubDialogs(app, { open: csv })
+  await stubDialogs(dataDir, { open: csv })
 
   await nav(win, 'Movimientos')
   await win.getByRole('button', { name: 'Importar CSV' }).click()
@@ -119,7 +120,7 @@ test('importar y exportar movimientos en CSV, y adjuntar un archivo', async ({
   await dialog.getByRole('button', { name: 'Cerrar' }).last().click()
 
   const out = join(dir, 'export.csv')
-  await stubDialogs(app, { save: out })
+  await stubDialogs(dataDir, { save: out })
   await win.getByRole('button', { name: 'Exportar CSV' }).click()
   await expect(win.getByText('4 movimientos exportados.')).toBeVisible()
   const exported = readFileSync(out, 'utf8')
@@ -128,7 +129,7 @@ test('importar y exportar movimientos en CSV, y adjuntar un archivo', async ({
 
   const ticket = join(dir, 'ticket.pdf')
   writeFileSync(ticket, '%PDF-1.4\n% prueba\n')
-  await stubDialogs(app, { open: ticket })
+  await stubDialogs(dataDir, { open: ticket })
   await win.locator('li').getByText('Panadería', { exact: true }).click()
   const edit = win.getByRole('dialog', { name: 'Editar gasto' })
   await edit.getByRole('button', { name: 'Adjuntar archivo' }).click()
@@ -137,7 +138,10 @@ test('importar y exportar movimientos en CSV, y adjuntar un archivo', async ({
   await expect(win.getByText('Adjuntos:')).toHaveCount(1)
 })
 
-test('informes: totales del periodo y exportación a CSV y PDF', async ({ ctx: { win, app } }) => {
+test('informes: totales del periodo y exportación a CSV y PDF', async ({
+  ctx: { win },
+  dataDir,
+}) => {
   await setup(win)
   await win.keyboard.press('n')
   await win.keyboard.type('80')
@@ -151,12 +155,12 @@ test('informes: totales del periodo y exportación a CSV y PDF', async ({ ctx: {
   )
 
   const dir = tmp()
-  await stubDialogs(app, { save: join(dir, 'informe.csv') })
+  await stubDialogs(dataDir, { save: join(dir, 'informe.csv') })
   await win.getByRole('button', { name: 'CSV' }).click()
   await expect(win.getByText('Informe exportado en CSV.')).toBeVisible()
   expect(readFileSync(join(dir, 'informe.csv'), 'utf8')).toContain('Mes;Ingresos;Gastos')
 
-  await stubDialogs(app, { save: join(dir, 'informe.pdf') })
+  await stubDialogs(dataDir, { save: join(dir, 'informe.pdf') })
   await win.getByRole('button', { name: 'PDF' }).click()
   await expect(win.getByText('Informe guardado en PDF.')).toBeVisible()
   expect(existsSync(join(dir, 'informe.pdf'))).toBe(true)

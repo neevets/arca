@@ -3,7 +3,7 @@
 //!
 //! Dialogs read their answer from `e2e-dialogs.json` in the data folder, which the Playwright
 //! fixtures write: `{ "open": "C:\\file.csv", "save": "C:\\out.pdf", "folder": "C:\\dir" }`.
-//! A missing key means "cancelled".
+//! A missing key means "cancelled"; the folder picker falls back to `open`.
 
 use std::path::{Path, PathBuf};
 use std::sync::Arc;
@@ -43,7 +43,8 @@ impl Platform for ScriptedDialogs {
         self.answers().open.into_iter().collect()
     }
     fn pick_folder(&self, _: &str, _: Option<&Path>) -> Option<PathBuf> {
-        self.answers().folder
+        let answers = self.answers();
+        answers.folder.or(answers.open)
     }
     fn save_file(&self, _: &str, _: &Path, _: &[FileFilter]) -> Option<PathBuf> {
         self.answers().save

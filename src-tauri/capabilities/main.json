@@ -1,0 +1,7 @@
+{
+  "$schema": "../gen/schemas/desktop-schema.json",
+  "identifier": "main",
+  "description": "The app window may only call the engine's single `rpc` command.",
+  "windows": ["main"],
+  "permissions": ["allow-rpc"]
+}

@@ -6,15 +6,7 @@ import reactRefresh from 'eslint-plugin-react-refresh'
 
 export default tseslint.config(
   {
-    ignores: [
-      'out',
-      'dist',
-      'release',
-      'node_modules',
-      'playwright-report',
-      'test-results',
-      'src/main/core/db/migrations',
-    ],
+    ignores: ['dist', 'node_modules', 'playwright-report', 'test-results', 'target', 'src-tauri'],
   },
   js.configs.recommended,
   ...tseslint.configs.recommended,
@@ -33,13 +25,13 @@ export default tseslint.config(
     },
   },
   {
-    files: ['src/renderer/**/*.{ts,tsx}'],
+    files: ['src/**/*.{ts,tsx}'],
     languageOptions: { globals: { ...globals.browser } },
     plugins: { 'react-hooks': reactHooks, 'react-refresh': reactRefresh },
     rules: {
       ...reactHooks.configs.recommended.rules,
-      // Solo afecta a la recarga en caliente en desarrollo; los componentes comparten
-      // archivo con sus hooks y constantes a propósito.
+      // Only affects hot reload in development; components share files with their hooks
+      // and constants on purpose.
       'react-refresh/only-export-components': 'off',
     },
   },

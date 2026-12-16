@@ -45,22 +45,20 @@ test('el asistente inicial configura cuentas, presupuesto, objetivo y fondo', as
 })
 
 test('se pueden omitir todos los pasos y la base de datos queda cifrada', async ({
-  ctx: { win, app },
+  ctx: { win, close },
   dataDir,
 }) => {
   for (let i = 0; i < 8; i++) await win.getByRole('button', { name: 'Omitir' }).click()
   await expect(win.getByText('Anota tu primer movimiento')).toBeVisible()
-  await app.close()
+  await close()
 
   // El archivo no es un SQLite legible: está cifrado.
-  const header = readFileSync(join(dataDir, 'data', 'arca.db'))
-    .subarray(0, 16)
-    .toString('latin1')
+  const header = readFileSync(join(dataDir, 'arca.db')).subarray(0, 16).toString('latin1')
   expect(header).not.toContain('SQLite format 3')
 
   // Al volver a abrir no se repite el asistente.
   const again = await launch(dataDir)
   await expect(again.win.getByText('Disponible para gastar')).toBeVisible()
-  await again.app.close()
+  await again.close()
   expect(again.errors).toEqual([])
 })

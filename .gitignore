@@ -1,7 +1,5 @@
 node_modules
-out
 dist
-release
 *.log
 .DS_Store
 playwright-report
@@ -12,3 +10,4 @@ coverage
 
 # Rust
 /target/
+src-tauri/gen/schemas
