@@ -103,8 +103,11 @@ jobs:
             test-results/
           retention-days: 7
 
+      # Release builds are signed for the updater by the Release workflow; this test copy
+      # skips the update files so it needs no signing key.
       - name: Build the installer
-        run: pnpm build
+        shell: bash
+        run: pnpm build --config '{"bundle":{"createUpdaterArtifacts":false}}'
       - uses: actions/upload-artifact@v4
         with:
           name: Arca-Setup-windows

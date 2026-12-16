@@ -1,6 +1,9 @@
 /** Channels the engine answers (crates/core/src/rpc.rs must list the same ones, which a Rust test checks). The type is checked against the contract. */
 export const CHANNELS = [
   'app.info',
+  'updates.status',
+  'updates.check',
+  'updates.install',
   'session.status',
   'session.unlock',
   'settings.get',

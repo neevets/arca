@@ -199,3 +199,37 @@ test('the accent color can be changed and is kept after restarting', async ({ ct
   await expect(win.getByText('Disponible para gastar')).toBeVisible()
   expect(await brand()).toBe(lavender)
 })
+
+test('updates: a published version downloads and installs from the sidebar', async ({
+  ctx: { win },
+  dataDir,
+}) => {
+  await setup(win)
+  await nav(win, 'Ajustes')
+  const updates = win.getByRole('region', { name: 'Actualizaciones' })
+  // The test build cannot update itself and says so instead of offering a button.
+  await expect(updates).toContainText('no se actualiza sola')
+  await expect(win.getByRole('button', { name: 'Actualizar Arca' })).toBeHidden()
+
+  await stubDialogs(dataDir, { update: '9.9.9' })
+  await win.reload()
+  await nav(win, 'Ajustes')
+  await expect(updates.getByRole('status')).toHaveText(
+    'La versión 9.9.9 está lista. Se instalará cuando cierres Arca.',
+  )
+
+  // Turning automatic updates off is remembered.
+  const auto = updates.getByRole('switch', { name: 'Actualizar automáticamente' })
+  await expect(auto).toBeChecked()
+  await auto.click()
+  await win.reload()
+  await nav(win, 'Ajustes')
+  await expect(auto).not.toBeChecked()
+
+  await win.getByRole('button', { name: 'Actualizar Arca' }).click()
+  const dialog = win.getByRole('alertdialog')
+  await expect(dialog).toContainText('¿Instalar la versión 9.9.9?')
+  await dialog.getByRole('button', { name: 'Reiniciar y actualizar' }).click()
+  await expect.poll(() => existsSync(join(dataDir, 'e2e-update-installed'))).toBe(true)
+  expect(readFileSync(join(dataDir, 'e2e-update-installed'), 'utf8')).toBe('9.9.9')
+})

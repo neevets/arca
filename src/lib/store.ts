@@ -1,5 +1,6 @@
 import { create } from 'zustand'
 import { DEFAULT_ACCENT, isHexColor } from '@shared/accent'
+import type { UpdateStatus } from '@shared/contracts/system'
 
 export type Page =
   | 'dashboard'
@@ -33,6 +34,10 @@ interface UiState {
   theme: Theme
   /** Base of the secondary color, chosen in Settings. */
   accent: string
+  /** Look for new versions on start and every few hours (Settings). */
+  autoUpdate: boolean
+  /** Where the app's self-update stands, as the shell last reported it. */
+  update: UpdateStatus | null
   quickAdd: QuickAddKind | null
   toasts: Toast[]
   locked: boolean
@@ -43,6 +48,8 @@ interface UiState {
   toggleSidebar(): void
   setTheme(theme: Theme): void
   setAccent(hex: string): void
+  setAutoUpdate(on: boolean): void
+  setUpdate(update: UpdateStatus): void
   openQuickAdd(kind: QuickAddKind): void
   closeQuickAdd(): void
   toast(message: string, tone?: Toast['tone']): void
@@ -71,6 +78,8 @@ export const useUi = create<UiState>((set, get) => ({
   sidebarCollapsed: localStorage.getItem('arca.sidebar') === 'collapsed',
   theme: stored<Theme>('arca.theme', 'system', ['light', 'dark', 'system']),
   accent: storedAccent(),
+  autoUpdate: localStorage.getItem('arca.autoUpdate') !== 'off',
+  update: null,
   quickAdd: null,
   toasts: [],
   locked: false,
@@ -93,6 +102,11 @@ export const useUi = create<UiState>((set, get) => ({
     localStorage.setItem('arca.accent', accent)
     set({ accent })
   },
+  setAutoUpdate: (autoUpdate) => {
+    localStorage.setItem('arca.autoUpdate', autoUpdate ? 'on' : 'off')
+    set({ autoUpdate })
+  },
+  setUpdate: (update) => set({ update }),
   openQuickAdd: (quickAdd) => set({ quickAdd }),
   closeQuickAdd: () => set({ quickAdd: null }),
   toast: (message, tone = 'success') => {

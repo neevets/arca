@@ -1,4 +1,5 @@
 import {
+  ArrowDownToLine,
   ArrowLeftRight,
   BarChart3,
   CalendarClock,
@@ -19,9 +20,12 @@ import {
 } from 'lucide-react'
 import { useEffect, type ReactNode } from 'react'
 import type { SessionStatus } from '@shared/contracts/system'
+import { confirm } from '@/components/ui/confirm'
 import { Dialog } from '@/components/ui/dialog'
+import { errorMessage } from '@/lib/api'
 import { useIsDark } from '@/lib/data'
 import { useUi, type Page } from '@/lib/store'
+import { installUpdate } from '@/lib/updates'
 import { cn } from '@/lib/utils'
 import { AccountsPage } from '@/features/accounts/AccountsPage'
 import { BillsPage } from '@/features/bills/BillsPage'
@@ -208,6 +212,7 @@ export function Shell({
         </div>
 
         <ul className="mt-4 flex flex-col gap-0.5">
+          <UpdateAction collapsed={sidebarCollapsed} />
           {navItem({ page: 'settings', label: 'Ajustes', icon: Settings })}
           <li>
             <SidebarAction
@@ -272,6 +277,50 @@ function SidebarAction({
       <Icon className="size-[18px] shrink-0" strokeWidth={1.75} aria-hidden />
       {collapsed ? <span className="sr-only">{label}</span> : <span>{label}</span>}
     </button>
+  )
+}
+
+/** Appears once a new version is downloaded, so it can be installed without waiting to close. */
+function UpdateAction({ collapsed }: { collapsed: boolean }) {
+  const update = useUi((s) => s.update)
+  const toast = useUi((s) => s.toast)
+  if (update?.state !== 'ready') return null
+  const label = 'Actualizar Arca'
+
+  const install = async () => {
+    const ok = await confirm({
+      title: `¿Instalar la versión ${update.version ?? ''}?`,
+      message:
+        'Arca se cerrará, instalará la versión nueva y se abrirá otra vez. Tus datos no cambian. Si prefieres seguir ahora, se instalará sola cuando cierres Arca.',
+      confirmLabel: 'Reiniciar y actualizar',
+      tone: 'primary',
+    })
+    if (!ok) return
+    try {
+      await installUpdate()
+    } catch (err) {
+      toast(errorMessage(err), 'error')
+    }
+  }
+
+  return (
+    <li>
+      <button
+        onClick={() => void install()}
+        title={collapsed ? label : undefined}
+        className={cn(
+          'border-brand text-foreground hover:bg-brand-soft flex h-9 w-full items-center gap-3 rounded-md border px-2.5 text-left text-[0.9375rem] font-medium transition-colors',
+          collapsed && 'justify-center px-0',
+        )}
+      >
+        <ArrowDownToLine
+          className="text-brand-ink size-[18px] shrink-0"
+          strokeWidth={1.75}
+          aria-hidden
+        />
+        {collapsed ? <span className="sr-only">{label}</span> : <span>{label}</span>}
+      </button>
+    </li>
   )
 }
 

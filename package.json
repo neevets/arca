@@ -22,6 +22,7 @@
     "format": "prettier --write .",
     "format:check": "prettier --check .",
     "test": "vitest run",
+    "version:set": "node scripts/set-version.mjs",
     "test:rust": "cargo test --workspace",
     "test:e2e": "vite build && pnpm bridge && playwright test",
     "tauri": "tauri"

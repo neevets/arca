@@ -13,8 +13,9 @@ shell (`src-tauri`) and a React frontend (`src`).
 
 ## Installing (end users)
 
-1. Download `Arca_<version>_x64-setup.exe`: open the **Actions** tab, pick the latest **CI**
-   run and download the **Arca-Setup-windows** artifact.
+1. Download `Arca_<version>_x64-setup.exe` from the latest
+   [release](https://github.com/neevets/arca/releases/latest). Test builds are also on every
+   **CI** run in the **Actions** tab, as the **Arca-Setup-windows** artifact.
 2. Run the installer. It needs no administrator rights: it installs for the current user.
 3. The installer is not code-signed yet, so Windows SmartScreen may show "Windows protected
    your PC". Click **More info**, then **Run anyway**.
@@ -40,10 +41,22 @@ Uninstalling keeps the data. To remove it, delete that folder by hand.
 
 ### Updating
 
-There are no automatic updates: they would have to contact an update server, which the
-"no external services" rule excludes. To update, install the new setup over the old one;
-the data is kept. Making a backup first from **Ajustes → Copias de
-seguridad** is recommended.
+The installed app updates itself from this repository's
+[GitHub Releases](https://github.com/neevets/arca/releases):
+
+- When Arca opens, and every 6 hours while it stays open, it downloads
+  `releases/latest/download/latest.json`. That request sends no user data, and it is the
+  only one Arca makes.
+- If a newer version is listed, Arca downloads the installer in the background and checks
+  its signature against the public key built into the app. A file that does not match is
+  refused.
+- The update installs when Arca closes. To install it straight away, use **Actualizar
+  Arca** in the sidebar, which restarts the app. The data is kept.
+- **Ajustes → Actualizaciones** shows the state, checks on demand and can turn automatic
+  checks off. When they are off, Arca makes no connection at all.
+
+The update check needs the releases to be downloadable without signing in, so the
+repository (or at least its releases) must be public.
 
 ## Security and privacy
 
@@ -171,6 +184,37 @@ The installer is built by Tauri's bundler (NSIS, per-user, Spanish), configured 
   installer and uploads it as the **Arca-Setup-windows** artifact.
 - **On a Windows PC**: `pnpm install`, then `pnpm build`.
 
-To publish a new version, bump `version` in `package.json`, `Cargo.toml` and
-`src-tauri/tauri.conf.json`. To avoid the SmartScreen warning the installer must be signed
-with a code-signing certificate (`bundle.windows` in `tauri.conf.json`).
+### Releases
+
+Pushing a tag `vX.Y.Z` runs the `Release` workflow:
+
+1. It checks that the tag matches the version in `package.json`, `Cargo.toml` and
+   `src-tauri/tauri.conf.json`.
+2. It runs the tests and builds the installer, signed for the updater.
+3. It publishes a GitHub Release with the installer, its `.sig` file and `latest.json`
+   (`scripts/update-manifest.mjs`). Installed copies pick the release up on their next
+   check.
+
+To publish a version:
+
+```bash
+pnpm version:set 0.2.0
+```
+
+```bash
+cargo check
+```
+
+Commit the change, then push a tag such as `v0.2.0` from that commit.
+
+Updates are signed with a minisign key pair made by `tauri signer generate`:
+
+- The public key is `plugins.updater.pubkey` in `src-tauri/tauri.conf.json`.
+- The private key goes in the repository secret `TAURI_SIGNING_PRIVATE_KEY`. If the key has
+  a password, it goes in `TAURI_SIGNING_PRIVATE_KEY_PASSWORD`.
+- Keep a copy of the private key outside GitHub. Without it no further update can be
+  published to installed copies, and every user would have to reinstall by hand.
+
+The signature only proves that an update comes from whoever holds this key. To avoid the
+SmartScreen warning, the installer must also be signed with a code-signing certificate
+(`bundle.windows` in `tauri.conf.json`).

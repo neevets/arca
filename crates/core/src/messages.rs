@@ -9,6 +9,8 @@ use crate::money::format_money;
 pub const UNEXPECTED: &str = "Ha ocurrido un error inesperado. Inténtalo de nuevo.";
 pub const INVALID_DATA: &str = "Datos no válidos.";
 pub const INVALID_DATA_TO_SAVE: &str = "Los datos no son válidos para guardarse.";
+pub const UPDATE_NOT_READY: &str = "No hay ninguna actualización lista para instalar.";
+pub const UPDATE_FAILED: &str = "No se ha podido instalar la actualización. Inténtalo más tarde.";
 pub const FORBIDDEN_ORIGIN: &str = "Origen no permitido.";
 
 pub fn not_found(what: &str) -> String {

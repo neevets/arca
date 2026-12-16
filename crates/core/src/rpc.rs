@@ -27,6 +27,9 @@ use crate::session::Session;
 /// Every channel the UI may call. Anything else is rejected.
 pub const CHANNELS: &[&str] = &[
     "app.info",
+    "updates.status",
+    "updates.check",
+    "updates.install",
     "session.status",
     "session.unlock",
     "settings.get",
@@ -276,9 +279,25 @@ impl App {
         let (group, _) = channel.split_once('.').unwrap_or((channel, ""));
         match group {
             "app" | "session" | "settings" | "onboarding" | "security" => self.system(channel, v),
+            "updates" => self.updates(channel),
             "backup" => self.backup(channel, v),
             "reports" | "attachments" | "csv" => self.files(channel, v),
             _ => self.finance(channel, v),
+        }
+    }
+
+    // Updates -----------------------------------------------------------------------------
+
+    /// The app's own updates. They need no data, so they also work while the data is locked.
+    fn updates(&self, channel: &str) -> Result<Value> {
+        match channel {
+            "updates.status" => data(self.platform.update_status()),
+            "updates.check" => data(self.platform.check_for_update()),
+            "updates.install" => {
+                self.platform.install_update()?;
+                data(Value::Null)
+            }
+            _ => Err(AppError::validation(msg::INVALID_DATA)),
         }
     }
 

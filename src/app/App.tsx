@@ -6,6 +6,7 @@ import { call, errorMessage } from '@/lib/api'
 import { useIsDark } from '@/lib/data'
 import { deriveAccent } from '@shared/accent'
 import { useUi } from '@/lib/store'
+import { useUpdateWatcher } from '@/lib/updates'
 import { Onboarding } from './Onboarding'
 import { Shell } from './Shell'
 import { Unlock } from './Unlock'
@@ -18,6 +19,7 @@ export function App() {
   const firstReady = useRef(true)
   const [status, setStatus] = useState<SessionStatus | null>(null)
   const [fatal, setFatal] = useState<string | null>(null)
+  useUpdateWatcher()
 
   useEffect(() => {
     document.documentElement.classList.toggle('dark', isDark)

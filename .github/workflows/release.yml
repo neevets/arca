@@ -1,0 +1,78 @@
+name: Release
+
+# Pushing a tag such as v0.2.0 builds the signed Windows installer and publishes it as a
+# GitHub Release with `latest.json`, the file the installed app reads to update itself.
+
+on:
+  push:
+    tags: ['v*.*.*']
+
+permissions:
+  contents: write
+
+concurrency:
+  group: release
+  cancel-in-progress: false
+
+env:
+  CARGO_TERM_COLOR: always
+
+jobs:
+  release:
+    name: Signed installer and update manifest (Windows)
+    runs-on: windows-latest
+    timeout-minutes: 60
+    steps:
+      - uses: actions/checkout@v4
+      - uses: pnpm/action-setup@v4
+      - uses: actions/setup-node@v4
+        with:
+          node-version: 22
+          cache: pnpm
+      - uses: dtolnay/rust-toolchain@stable
+      - uses: Swatinem/rust-cache@v2
+      - run: pnpm install --frozen-lockfile
+
+      - name: Check the tag, the version and the signing key
+        shell: bash
+        env:
+          TAURI_SIGNING_PRIVATE_KEY: ${{ secrets.TAURI_SIGNING_PRIVATE_KEY }}
+        run: |
+          for file in package.json src-tauri/tauri.conf.json; do
+            version=$(node -p "require('./$file').version")
+            if [ "v$version" != "$GITHUB_REF_NAME" ]; then
+              echo "::error::$file says $version but the tag is $GITHUB_REF_NAME (run pnpm version:set)"
+              exit 1
+            fi
+          done
+          if ! grep -q "^version = \"${GITHUB_REF_NAME#v}\"" Cargo.toml; then
+            echo "::error::Cargo.toml does not say ${GITHUB_REF_NAME#v} (run pnpm version:set)"
+            exit 1
+          fi
+          if [ -z "$TAURI_SIGNING_PRIVATE_KEY" ]; then
+            echo "::error::The TAURI_SIGNING_PRIVATE_KEY secret is missing (see README, Releases)"
+            exit 1
+          fi
+
+      - name: Tests
+        run: |
+          pnpm test
+          cargo test --workspace
+
+      - name: Build and sign the installer
+        env:
+          TAURI_SIGNING_PRIVATE_KEY: ${{ secrets.TAURI_SIGNING_PRIVATE_KEY }}
+          TAURI_SIGNING_PRIVATE_KEY_PASSWORD: ${{ secrets.TAURI_SIGNING_PRIVATE_KEY_PASSWORD }}
+        run: pnpm build
+
+      - name: Write the update manifest
+        run: node scripts/update-manifest.mjs "$env:GITHUB_REF_NAME" "$env:GITHUB_REPOSITORY" target/release/bundle/nsis
+
+      - name: Publish the release
+        shell: bash
+        env:
+          GH_TOKEN: ${{ github.token }}
+        run: |
+          cd target/release/bundle/nsis
+          gh release create "$GITHUB_REF_NAME" --title "Arca $GITHUB_REF_NAME" --generate-notes \
+            *-setup.exe *-setup.exe.sig latest.json

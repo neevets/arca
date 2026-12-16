@@ -1,26 +1,29 @@
-//! The engine's view of the desktop: native dialogs, the default app for a file, PDF printing
-//! and well-known folders, implemented with Tauri and its official plugins.
+//! The engine's view of the desktop: native dialogs, the default app for a file, PDF printing,
+//! well-known folders and self-updates, implemented with Tauri and its official plugins.
 
 use std::path::{Path, PathBuf};
+use std::sync::Arc;
 #[cfg(windows)]
 use std::time::Duration;
 
 use arca_core::error::{AppError, Result};
 use arca_core::messages as msg;
-use arca_core::platform::{FileFilter, Platform};
+use arca_core::platform::{FileFilter, Platform, UpdateStatus};
 use tauri::{AppHandle, Manager};
 use tauri_plugin_dialog::{DialogExt, FileDialogBuilder};
 use tauri_plugin_opener::OpenerExt;
 
+use crate::updates::Updates;
 use crate::MAIN_WINDOW;
 
 pub struct TauriPlatform {
     handle: AppHandle,
+    updates: Arc<Updates>,
 }
 
 impl TauriPlatform {
-    pub fn new(handle: AppHandle) -> Self {
-        Self { handle }
+    pub fn new(handle: AppHandle, updates: Arc<Updates>) -> Self {
+        Self { handle, updates }
     }
 
     /// A dialog that is modal to the main window.
@@ -113,5 +116,17 @@ impl Platform for TauriPlatform {
 
     fn downloads_dir(&self) -> PathBuf {
         self.handle.path().download_dir().unwrap_or_else(|_| self.home())
+    }
+
+    fn update_status(&self) -> UpdateStatus {
+        self.updates.status()
+    }
+
+    fn check_for_update(&self) -> UpdateStatus {
+        self.updates.check()
+    }
+
+    fn install_update(&self) -> Result<()> {
+        self.updates.install_now()
     }
 }

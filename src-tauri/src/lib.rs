@@ -1,8 +1,9 @@
 //! Arca's desktop shell. It is deliberately thin: one window locked to the bundled frontend,
 //! one `rpc` command that hands every request to the engine in `arca-core`, and the
-//! platform services (dialogs, DPAPI, PDF) that the engine asks for.
+//! platform services (dialogs, DPAPI, PDF, self-updates) that the engine asks for.
 
 mod platform;
+mod updates;
 #[cfg(windows)]
 mod windows;
 
@@ -18,6 +19,7 @@ use arca_core::session::Session;
 use serde_json::{json, Value};
 use tauri::webview::NewWindowResponse;
 use tauri::{AppHandle, Manager, RunEvent, State, WebviewUrl, WebviewWindowBuilder};
+use updates::Updates;
 use url::Url;
 
 pub(crate) const MAIN_WINDOW: &str = "main";
@@ -61,8 +63,8 @@ fn data_dir(handle: &AppHandle) -> tauri::Result<PathBuf> {
     handle.path().app_data_dir()
 }
 
-fn platform(handle: &AppHandle, _data_dir: &std::path::Path) -> Arc<dyn Platform> {
-    let native: Arc<dyn Platform> = Arc::new(platform::TauriPlatform::new(handle.clone()));
+fn platform(handle: &AppHandle, updates: Arc<Updates>, _data_dir: &std::path::Path) -> Arc<dyn Platform> {
+    let native: Arc<dyn Platform> = Arc::new(platform::TauriPlatform::new(handle.clone(), updates));
     #[cfg(feature = "e2e")]
     return Arc::new(arca_core::e2e::ScriptedDialogs::new(native, _data_dir));
     #[cfg(not(feature = "e2e"))]
@@ -106,6 +108,8 @@ pub fn run() {
     builder
         .plugin(tauri_plugin_dialog::init())
         .plugin(tauri_plugin_opener::init())
+        // Used from Rust only: the window is granted none of its commands.
+        .plugin(tauri_plugin_updater::Builder::new().build())
         .invoke_handler(tauri::generate_handler![rpc])
         .setup(|app| {
             let handle = app.handle().clone();
@@ -113,7 +117,9 @@ pub fn run() {
             std::fs::create_dir_all(&dir)?;
             let version = app.package_info().version.to_string();
             let session = Session::new(&dir, os_protector(), version);
-            let engine = Arc::new(App::new(session, platform(&handle, &dir)));
+            let updates = Updates::new(handle.clone());
+            app.manage(updates.clone());
+            let engine = Arc::new(App::new(session, platform(&handle, updates, &dir)));
             if let Err(error) = engine.start() {
                 // The UI asks `session.status` and shows the problem to the user.
                 eprintln!("could not open the data: {}", error.message);
@@ -144,6 +150,8 @@ pub fn run() {
             if let RunEvent::Exit = event {
                 // Wipes the key from memory and removes temporary copies of attachments.
                 handle.state::<Arc<App>>().shutdown();
+                // A downloaded version installs now, with the data already closed.
+                handle.state::<Arc<Updates>>().install_on_exit();
             }
         });
 }

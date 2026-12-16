@@ -139,8 +139,16 @@ records the last one. A backup from a newer schema is refused.
   denies every new window; dropped files cannot navigate the page.
 - **Single instance**: a second launch focuses the open window instead of opening the
   database twice.
-- **Offline**: no outgoing requests, no telemetry, no automatic updates. Fonts and icons
-  are bundled.
+- **Offline**: no telemetry, and fonts and icons are bundled. The only outgoing request is
+  the update check, and it can be turned off in Ajustes:
+  - The Rust shell (`src-tauri/src/updates.rs`, Tauri's updater plugin) downloads
+    `latest.json` from the repository's GitHub Releases, sending no user data.
+  - The webview cannot make that request: the CSP and its capabilities are unchanged, and the
+    window is granted none of the plugin's commands.
+  - A downloaded installer runs only if its minisign signature matches the public key in
+    `tauri.conf.json`.
+  - The data is closed before the installer starts.
+  - Development builds, the `e2e` build and non-Windows systems never check.
 - **Test-only code** (`e2e` feature: scripted dialogs and a data folder from
   `ARCA_USER_DATA_DIR`; the `arca-e2e-bridge` binary) is behind Cargo features that the
   release build never enables.

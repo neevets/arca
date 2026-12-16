@@ -48,6 +48,15 @@ export interface AppInfo {
   platform: string
 }
 
+export type UpdateState =
+  'unsupported' | 'idle' | 'checking' | 'downloading' | 'ready' | 'upToDate' | 'failed'
+
+export interface UpdateStatus {
+  state: UpdateState
+  /** The new version, once one has been found. */
+  version: string | null
+}
+
 export const CURRENCIES = ['EUR', 'USD', 'GBP', 'CHF', 'MXN', 'ARS', 'COP', 'CLP', 'PEN'] as const
 
 export const MIN_PASSWORD = 8
@@ -100,6 +109,9 @@ export type OnboardingInput = z.infer<typeof onboardingInput>
 
 export const systemContract = {
   'app.info': channel<AppInfo>()(z.undefined()),
+  'updates.status': channel<UpdateStatus>()(z.undefined()),
+  'updates.check': channel<UpdateStatus>()(z.undefined()),
+  'updates.install': channel<null>()(z.undefined()),
   'session.status': channel<SessionStatus>()(z.undefined()),
   'session.unlock': channel<SessionStatus>()(z.object({ password: z.string().min(1).max(256) })),
   'settings.get': channel<AppSettings>()(z.undefined()),

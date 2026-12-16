@@ -12,6 +12,7 @@ import { AccentPicker } from './AccentPicker'
 import { BackupSection } from './BackupSection'
 import { CategoriesSection } from './CategoriesSection'
 import { SecuritySection } from './SecuritySection'
+import { UpdatesSection } from './UpdatesSection'
 
 export function Section({
   title,
@@ -87,6 +88,12 @@ export function SettingsPage() {
         description="Copias cifradas de todos tus datos para no perder nada si se estropea el equipo."
       >
         <BackupSection />
+      </Section>
+      <Section
+        title="Actualizaciones"
+        description="Arca solo consulta en GitHub si hay una versión nueva. No envía ningún dato tuyo."
+      >
+        <UpdatesSection version={info.data?.version} />
       </Section>
       <Section title="Acerca de Arca">
         <dl className="grid grid-cols-[10rem_1fr] gap-y-2 text-sm">

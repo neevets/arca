@@ -159,9 +159,13 @@ export function launch(dataDir: string): Promise<Launched> {
 
 /**
  * Answers the next native open/save dialogs with fixed paths (read by the engine's `e2e`
- * feature from the data folder). The folder picker uses `open` too.
+ * feature from the data folder). The folder picker uses `open` too. `update` pretends that
+ * version was published, so a check finds it and installing it writes `e2e-update-installed`.
  */
-export async function stubDialogs(dataDir: string, paths: { open?: string; save?: string }) {
+export async function stubDialogs(
+  dataDir: string,
+  paths: { open?: string; save?: string; update?: string },
+) {
   writeFileSync(join(dataDir, 'e2e-dialogs.json'), JSON.stringify(paths))
 }
 
