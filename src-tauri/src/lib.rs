@@ -69,6 +69,25 @@ fn platform(handle: &AppHandle, _data_dir: &std::path::Path) -> Arc<dyn Platform
     native
 }
 
+/// End-to-end runs drive the real WebView2 through its DevTools port. Each run gets its own
+/// browser profile, since WebView2 shares one browser process per profile and would ignore
+/// the arguments of a second launch.
+#[cfg(feature = "e2e")]
+fn e2e_webview<'a>(
+    window: WebviewWindowBuilder<'a, tauri::Wry, tauri::App>,
+    dir: &std::path::Path,
+) -> WebviewWindowBuilder<'a, tauri::Wry, tauri::App> {
+    let window = window.data_directory(dir.join("webview"));
+    match std::env::var("ARCA_E2E_CDP_PORT") {
+        // The first flag repeats what Tauri passes by default when no arguments are given.
+        Ok(port) => window.additional_browser_args(&format!(
+            "--disable-features=msWebOOUI,msPdfOOUI,msSmartScreenProtection --remote-debugging-port={port}"
+        )),
+        Err(_) => window,
+    }
+}
+
+#[cfg_attr(feature = "e2e", allow(dead_code))]
 fn focus_main(handle: &AppHandle) {
     if let Some(window) = handle.get_webview_window(MAIN_WINDOW) {
         let _ = window.unminimize();
@@ -78,9 +97,13 @@ fn focus_main(handle: &AppHandle) {
 }
 
 pub fn run() {
-    tauri::Builder::default()
-        // A second launch focuses the open window instead of opening the database twice.
-        .plugin(tauri_plugin_single_instance::init(|handle, _, _| focus_main(handle)))
+    let builder = tauri::Builder::default();
+    // A second launch focuses the open window instead of opening the database twice. End-to-end
+    // runs start one copy per test on its own data folder, so a copy still closing must not
+    // swallow the next one.
+    #[cfg(not(feature = "e2e"))]
+    let builder = builder.plugin(tauri_plugin_single_instance::init(|handle, _, _| focus_main(handle)));
+    builder
         .plugin(tauri_plugin_dialog::init())
         .plugin(tauri_plugin_opener::init())
         .invoke_handler(tauri::generate_handler![rpc])
@@ -102,7 +125,10 @@ pub fn run() {
                 engine.tick();
             });
 
-            WebviewWindowBuilder::new(app, MAIN_WINDOW, WebviewUrl::App("index.html".into()))
+            let window = WebviewWindowBuilder::new(app, MAIN_WINDOW, WebviewUrl::App("index.html".into()));
+            #[cfg(feature = "e2e")]
+            let window = e2e_webview(window, &dir);
+            window
                 .title("Arca")
                 .inner_size(1280.0, 820.0)
                 .min_inner_size(960.0, 640.0)

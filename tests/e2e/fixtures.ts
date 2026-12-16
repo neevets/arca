@@ -105,24 +105,34 @@ async function launchBridge(dataDir: string): Promise<Launched> {
 
 async function launchDesktop(app: string, dataDir: string): Promise<Launched> {
   const port = await freePort()
+  // The `e2e` build opens WebView2's DevTools port and keeps its browser profile in the data folder.
   const proc = spawn(app, [], {
-    env: {
-      ...process.env,
-      ARCA_USER_DATA_DIR: dataDir,
-      WEBVIEW2_USER_DATA_FOLDER: join(dataDir, 'webview'),
-      WEBVIEW2_ADDITIONAL_BROWSER_ARGUMENTS: `--remote-debugging-port=${port}`,
-    },
+    env: { ...process.env, ARCA_USER_DATA_DIR: dataDir, ARCA_E2E_CDP_PORT: String(port) },
     stdio: 'ignore',
   })
+  const stop = async () => {
+    if (proc.exitCode === null) {
+      proc.kill()
+      await waitForExit(proc)
+    }
+  }
   let browser: Browser | undefined
-  for (let attempt = 0; attempt < 60 && !browser; attempt++) {
+  for (let attempt = 0; attempt < 60 && !browser && proc.exitCode === null; attempt++) {
     try {
       browser = await chromium.connectOverCDP(`http://127.0.0.1:${port}`)
     } catch {
       await new Promise((r) => setTimeout(r, 500))
     }
   }
-  if (!browser) throw new Error('The desktop app did not open its DevTools port')
+  if (!browser) {
+    const exited = proc.exitCode
+    await stop()
+    throw new Error(
+      exited === null
+        ? 'The desktop app did not open its DevTools port'
+        : `The desktop app exited with code ${exited} before opening its DevTools port`,
+    )
+  }
   const context = browser.contexts()[0]!
   const win = context.pages()[0] ?? (await context.waitForEvent('page'))
   const errors = watchErrors(win)
@@ -132,8 +142,7 @@ async function launchDesktop(app: string, dataDir: string): Promise<Launched> {
     errors,
     close: async () => {
       await browser.close().catch(() => undefined)
-      proc.kill()
-      await waitForExit(proc)
+      await stop()
     },
   }
 }
