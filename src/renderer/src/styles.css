@@ -132,3 +132,8 @@
     height: auto !important;
   }
 }
+
+/* Las sugerencias de descripción se muestran al escribir; sin la flecha de Chromium. */
+input[list]::-webkit-calendar-picker-indicator {
+  display: none !important;
+}

@@ -92,7 +92,9 @@ export function NetWorthChart({
   const c = useChartColors()
   // Se omiten los meses anteriores a tener datos para no dibujar una subida desde cero.
   const first = raw.findIndex((d) => d.netWorthCents !== 0)
-  const data = first <= 0 ? raw : raw.slice(Math.min(first, raw.length - 2))
+  const data = first <= 0 ? raw : raw.slice(first)
+  // Con un solo mes no hay línea que trazar: se marca el punto.
+  const single = data.length === 1
   const money = useMoney()
   const compact = useCompactMoney()
   return (
@@ -122,7 +124,7 @@ export function NetWorthChart({
             dataKey="netWorthCents"
             stroke={c.line}
             strokeWidth={2}
-            dot={false}
+            dot={single ? { r: 5, fill: c.line, strokeWidth: 2, stroke: 'var(--surface)' } : false}
             activeDot={{ r: 5, strokeWidth: 2, stroke: 'var(--surface)' }}
             isAnimationActive={false}
           />

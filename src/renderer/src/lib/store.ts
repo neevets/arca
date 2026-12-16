@@ -81,7 +81,9 @@ export const useUi = create<UiState>((set, get) => ({
   closeQuickAdd: () => set({ quickAdd: null }),
   toast: (message, tone = 'success') => {
     const id = ++toastId
-    set({ toasts: [...get().toasts, { id, message, tone }] })
+    // Un aviso repetido sustituye al anterior y nunca se acumulan más de tres.
+    const rest = get().toasts.filter((t) => t.message !== message || t.tone !== tone)
+    set({ toasts: [...rest, { id, message, tone }].slice(-3) })
     setTimeout(() => get().dismissToast(id), tone === 'error' ? 7000 : 4500)
   },
   dismissToast: (id) => set({ toasts: get().toasts.filter((t) => t.id !== id) }),
