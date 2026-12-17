@@ -4,7 +4,7 @@
   "version": "0.1.1",
   "description": "Personal finance, local and private.",
   "author": "Arca",
-  "license": "UNLICENSED",
+  "license": "MIT",
   "private": true,
   "packageManager": "pnpm@10.28.0",
   "engines": {
